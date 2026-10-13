@@ -21,6 +21,16 @@ data State = State (List Word64) Word64 BS.ByteString BS.ByteString
 
 data Exhausted = Exhausted
 
+{-# INLINE ceildiv #-}
+ceildiv :: Word64 -> Word64 -> Word64
+ceildiv a b =
+    (a - 1) `div` b + 1
+
+{-# INLINE pow2 #-}
+pow2 :: Int64 -> Word64
+pow2 e =
+    shiftL 1 (fromIntegral e)
+
 defaultTarget :: Word64
 defaultTarget = 100000003
 
@@ -160,6 +170,18 @@ solve target level =
                                 ceildiv (3 * n) (pow2 (t + 1) * (pow2 (lb - t - i) + 1))
                             | otherwise -> panic "Unreachable in `slant`"
 
+newtype Panic = Panic String
+
+instance Show Panic where
+    show (Panic message) =
+        message
+
+instance Exception Panic
+
+panic :: String -> a
+panic message =
+    throw (Panic message)
+
 prepend64 :: BS.ByteString -> Word64 -> BS.ByteString
 prepend64 memo candidate =
     packedWord64 candidate <> memo
@@ -189,25 +211,3 @@ packedWord64 value =
         , fromIntegral (shiftR value 48)
         , fromIntegral (shiftR value 56)
         ]
-
-{-# INLINE ceildiv #-}
-ceildiv :: Word64 -> Word64 -> Word64
-ceildiv a b =
-    (a - 1) `div` b + 1
-
-{-# INLINE pow2 #-}
-pow2 :: Int64 -> Word64
-pow2 e =
-    shiftL 1 (fromIntegral e)
-
-newtype Panic = Panic String
-
-instance Show Panic where
-    show (Panic message) =
-        message
-
-instance Exception Panic
-
-panic :: String -> a
-panic message =
-    throw (Panic message)
