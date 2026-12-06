@@ -8,6 +8,8 @@ import com.mycompany.app.Port.Consumer;
 import com.mycompany.app.Port.Producer;
 import com.mycompany.app.Primitives.StrictOp1;
 import com.mycompany.app.Primitives.StrictOp2;
+import java.util.ArrayDeque;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
@@ -17,21 +19,6 @@ import java.util.concurrent.atomic.LongAdder;
 import java.util.stream.Collectors;
 
 public final class Motor {
-    private sealed interface Bounce permits Thunk, Await, Halt {
-    }
-
-    @FunctionalInterface
-    private non-sealed interface Thunk extends Bounce {
-        Bounce run();
-    }
-
-    private record Await(CompletableFuture<?> future, Thunk resume) implements Bounce {
-    }
-
-    private enum Halt implements Bounce {
-        HALT
-    }
-
     private static final int HEARTBEAT = 64; // empirically established
 
     private static final boolean STATS = Boolean.getBoolean("motor.stats");
@@ -74,77 +61,6 @@ public final class Motor {
         }
     }
 
-    // Whether to forke a right operand or reduce it inline depends on whether the work performed by
-    // the right operand will outweigh the cost of scheduling, which we cannot know in advance. As a
-    // solution to this problem, we adopt so-called "heartbeat scheduling" [1] for strict binary
-    // operators: instead of forking the right operand eagerly, we instead push it to a queue &
-    // promote the oldest pending one to a parallel task once every `HEARTBEAT` trampoline steps,
-    // thereby controlling the number of realized forks by performed machine work. Unlike other
-    // approaches, heartbeat scheduling is shown to be resistant to adversarial scenarios, which
-    // are so abundant in interaction-net workloads.
-    //
-    // [1] Acar, Umut A., et al. "Heartbeat scheduling: Provable efficiency for nested parallelism."
-    // Proceedings of the 39th ACM SIGPLAN Conference on Programming Language Design and
-    // Implementation. 2018.
-    private static final class Heart {
-        // How many trampoline iterations must happen until the next frame promotion.
-        private int fuel;
-        // The doubly-linked list of promotable frames.
-        private Promotable oldest, newest;
-
-        private Heart(final int fuel) {
-            this.fuel = fuel;
-        }
-
-        private Promotable push(final Consumer right) {
-            final var frame = new Promotable(right);
-            frame.older = newest;
-            if (newest == null) {
-                oldest = frame;
-            } else {
-                newest.newer = frame;
-            }
-            newest = frame;
-            return frame;
-        }
-
-        private Promotable pollOldest() {
-            final Promotable frame = oldest;
-            if (frame != null) {
-                unlink(frame);
-            }
-            return frame;
-        }
-
-        private void unlink(final Promotable frame) {
-            if (frame.older == null) {
-                oldest = frame.newer;
-            } else {
-                frame.older.newer = frame.newer;
-            }
-            if (frame.newer == null) {
-                newest = frame.older;
-            } else {
-                frame.newer.older = frame.older;
-            }
-            frame.older = null;
-            frame.newer = null;
-        }
-    }
-
-    private static final class Promotable {
-        // The right operand to consider for parallel evaluation.
-        private final Consumer right;
-        // Null if not promoted, otherwise the spawned evaluation of right.
-        private CompletableFuture<Agent> future;
-        // The intrusive doubly-linked list of promotables.
-        private Promotable older, newer;
-
-        private Promotable(final Consumer right) {
-            this.right = right;
-        }
-    }
-
     public static String whnf(final Consumer root) {
         if (BOOK == null) {
             throw new IllegalStateException("The machine is not initialized");
@@ -159,255 +75,286 @@ public final class Motor {
     }
 
     private static CompletableFuture<Agent> whnfAsync(final Consumer root) {
-        final var result = new CompletableFuture<Agent>();
-        final var heart = new Heart(HEARTBEAT);
-        schedule(heart, () -> reduce(root, () -> {
-            result.complete(root.chase());
-            return Halt.HALT;
-        }, heart));
-        return result;
+        final var machine = new Machine(root);
+        POOL.execute(machine);
+        return machine.result;
     }
 
-    private static void drive(Bounce bounce, final Heart heart) {
-        try {
-            for (;;) {
-                switch (bounce) {
-                    case Thunk thunk -> {
-                        bounce = thunk.run();
-                        beat(heart);
+    private static final byte REDUCE = 0; // consumer
+    private static final byte INTERACT = 1; // consumer
+    private static final byte OFFER = 2; // left consumer, right consumer
+    private static final byte FORCE_RIGHT = 3; // none
+    private static final byte DUPLICATE = 4; // consumer
+    private static final byte AWAIT = 5; // completion future
+    private static final byte FINISH = 6; // root consumer
+
+    private static final class Machine implements Runnable {
+        private final CompletableFuture<Agent> result;
+        private final ArrayList<Byte> code;
+        private final ArrayList<Consumer> operands;
+        private final ArrayList<CompletableFuture<?>> futures;
+        private final ArrayDeque<Consumer> offers; // unpromoted `FORCE_RIGHT` operands, in offer
+                                                   // order
+        private int fuel;
+
+        private Machine(final Consumer root) {
+            this.result = new CompletableFuture<>();
+            this.code = new ArrayList<>();
+            this.operands = new ArrayList<>();
+            this.futures = new ArrayList<>();
+            this.offers = new ArrayDeque<>();
+            this.fuel = HEARTBEAT;
+            emit(FINISH, root);
+            emit(REDUCE, root);
+        }
+
+        private void emit(final byte op, final Consumer rand) {
+            operands.add(rand);
+            code.add(op);
+        }
+
+        private void emit(final byte op, final Consumer first, final Consumer second) {
+            operands.add(first);
+            operands.add(second);
+            code.add(op);
+        }
+
+        @Override
+        public void run() {
+            try {
+                for (;;) {
+                    switch (code.removeLast()) {
+                        case REDUCE -> {
+                            plan(operands.removeLast());
+                        }
+                        case INTERACT -> {
+                            final var demand = operands.removeLast();
+                            countInteraction();
+                            interact(demand);
+                            beat();
+                            plan(demand);
+                        }
+                        case OFFER -> {
+                            final var right = operands.removeLast();
+                            final var left = operands.removeLast();
+                            offers.addLast(right);
+                            code.add(FORCE_RIGHT);
+                            plan(left);
+                        }
+                        case FORCE_RIGHT -> {
+                            if (!offers.isEmpty()) {
+                                plan(offers.removeLast());
+                            } else {
+                                code.add(AWAIT);
+                            }
+                        }
+                        case DUPLICATE -> {
+                            final var demand = operands.removeLast();
+                            final var dup = (ADuplicator) demand.chase();
+                            countInteraction();
+                            dup.interact();
+                            dup.sync.get().complete(null);
+                            beat();
+                            plan(demand);
+                        }
+                        case AWAIT -> {
+                            final var future = futures.removeLast();
+                            if (future.isDone()) {
+                                continue;
+                            }
+                            future.thenRunAsync(this, POOL);
+                            return;
+                        }
+                        case FINISH -> {
+                            final var root = operands.removeLast();
+                            assert code.isEmpty();
+                            assert operands.isEmpty();
+                            assert futures.isEmpty();
+                            assert offers.isEmpty();
+                            result.complete(root.chase());
+                            return;
+                        }
+                        default -> {
+                            throw new IllegalStateException("Invalid reduction opcode");
+                        }
                     }
-                    case Await(var future, var resume) when future.isDone() -> {
-                        bounce = resume;
+                }
+            } catch (final Panic e) {
+                System.err.println("Panic: " + e.getMessage());
+                Runtime.getRuntime().halt(1);
+            } catch (final RuntimeException e) {
+                e.printStackTrace();
+                Runtime.getRuntime().halt(1);
+            }
+        }
+
+        private void plan(final Consumer demand) {
+            final Agent agent = demand.chase();
+            switch (agent.kind) {
+                case K_STRICT_OP1 -> {
+                    final var op = (AStrictOp1) agent;
+                    force(demand, op.a);
+                }
+                case K_STRICT_OP2 -> {
+                    final var op = (AStrictOp2) agent;
+                    force(demand, op.a, op.c);
+                }
+                case K_IF_THEN_ELSE -> {
+                    final var op = (AIfThenElse) agent;
+                    force(demand, op.a);
+                }
+                case K_NOT -> {
+                    final var op = (ANot) agent;
+                    force(demand, op.a);
+                }
+                case K_AND -> {
+                    final var op = (AAnd) agent;
+                    force(demand, op.a);
+                }
+                case K_OR -> {
+                    final var op = (AOr) agent;
+                    force(demand, op.a);
+                }
+                case K_DO_UPDATE -> {
+                    final var op = (ADoUpdate) agent;
+                    force(demand, op.a, op.c);
+                }
+                case K_DO_INSERT -> {
+                    final var op = (ADoInsert) agent;
+                    force(demand, op.a, op.c);
+                }
+                case K_DO_RANGE -> {
+                    final var op = (ADoRange) agent;
+                    force(demand, op.a, op.c);
+                }
+                case K_DO_RANGE_FROM -> {
+                    final var op = (ADoRangeFrom) agent;
+                    force(demand, op.a);
+                }
+                case K_DO_RANGE_TO -> {
+                    final var op = (ADoRangeTo) agent;
+                    force(demand, op.a);
+                }
+                case K_APPLICATOR -> {
+                    final var op = (AApplicator) agent;
+                    force(demand, op.a);
+                }
+                case K_STRICT_APPLICATOR -> {
+                    final var op = (AStrictApplicator) agent;
+                    force(demand, op.a, op.c);
+                }
+                case K_RESOLVER -> {
+                    final var op = (AResolver) agent;
+                    force(demand, op.a);
+                }
+                case K_CAPTURE -> {
+                    final var op = (ACapture) agent;
+                    force(demand, op.a, op.d);
+                }
+                case K_MATCH -> {
+                    final var op = (AMatcher) agent;
+                    force(demand, op.a);
+                }
+                case K_CONSTRUCTOR_RESOLVER -> {
+                    final var op = (AConstructorResolver) agent;
+                    force(demand, op.a);
+                }
+                case K_SELECT -> {
+                    final var op = (ASelector) agent;
+                    force(demand, op.a);
+                }
+                case K_REFERENCE, K_EXPANSION -> {
+                    emit(INTERACT, demand);
+                }
+                case K_DUPLICATOR -> {
+                    final var dup = (ADuplicator) agent;
+                    final var owner = dup.sync.compareAndExchange(null, new CompletableFuture<>());
+                    if (owner == null) {
+                        emit(DUPLICATE, demand);
+                        emit(REDUCE, dup.a);
+                    } else {
+                        emit(REDUCE, demand);
+                        futures.add(owner);
+                        code.add(AWAIT);
                     }
-                    case Await(var future, var resume) -> {
-                        future.thenRun(() -> schedule(heart, resume));
-                        return;
-                    }
-                    case Halt _ -> {
-                        return;
+                }
+                default -> {
+                    if (!isWhnf(agent)) {
+                        crash("No such agent kind: %d", (int) agent.kind);
                     }
                 }
             }
-        } catch (final Panic e) {
-            System.err.println("Panic: " + e.getMessage());
-            Runtime.getRuntime().halt(1);
-        } catch (final RuntimeException e) {
-            e.printStackTrace();
-            Runtime.getRuntime().halt(1);
         }
-    }
 
-    private static void schedule(final Heart heart, final Thunk thunk) {
-        POOL.execute(() -> drive(thunk, heart));
-    }
-
-    // Beat the heart; when the remaining fuel is zero, promote the oldest frame, if it exists. This
-    // is where logical threads are spawned.
-    private static void beat(final Heart heart) {
-        if (--heart.fuel == 0) {
-            heart.fuel = HEARTBEAT;
-            final Promotable frame = heart.pollOldest();
-            if (frame != null) {
-                frame.future = whnfAsync(frame.right);
+        private static void interact(final Consumer demand) {
+            final Agent agent = demand.chase();
+            switch (agent.kind) {
+                case K_REFERENCE -> ((AReference) agent).interact(demand);
+                case K_EXPANSION -> ((AExpansion) agent).interact(demand);
+                case K_STRICT_OP1 -> ((AStrictOp1) agent).interact();
+                case K_STRICT_OP2 -> ((AStrictOp2) agent).interact();
+                case K_IF_THEN_ELSE -> ((AIfThenElse) agent).interact();
+                case K_NOT -> ((ANot) agent).interact();
+                case K_AND -> ((AAnd) agent).interact();
+                case K_OR -> ((AOr) agent).interact();
+                case K_DO_UPDATE -> ((ADoUpdate) agent).interact();
+                case K_DO_INSERT -> ((ADoInsert) agent).interact();
+                case K_DO_RANGE -> ((ADoRange) agent).interact();
+                case K_DO_RANGE_FROM -> ((ADoRangeFrom) agent).interact();
+                case K_DO_RANGE_TO -> ((ADoRangeTo) agent).interact();
+                case K_APPLICATOR -> ((AApplicator) agent).interact();
+                case K_STRICT_APPLICATOR -> ((AStrictApplicator) agent).interact();
+                case K_RESOLVER -> ((AResolver) agent).interact();
+                case K_CAPTURE -> ((ACapture) agent).interact();
+                case K_MATCH -> ((AMatcher) agent).interact();
+                case K_CONSTRUCTOR_RESOLVER -> ((AConstructorResolver) agent).interact();
+                case K_SELECT -> ((ASelector) agent).interact();
+                default -> crash("Unexpected agent for INTERACT: %s", describe(agent));
             }
         }
-    }
 
-    private static Bounce reduce(final Consumer p, final Thunk thunk, final Heart heart) {
-        final Agent agent = p.chase();
-        return switch (agent.kind) {
-            case K_STRICT_OP1 -> {
-                final var rator = (AStrictOp1) agent;
-                yield simplex(rator.a, rator::interact, p, thunk, heart);
+        private void force(final Consumer demand, final Consumer rand) {
+            emit(INTERACT, demand);
+            if (!isWhnf(rand.chase())) {
+                emit(REDUCE, rand);
             }
-            case K_IF_THEN_ELSE -> {
-                final var rator = (AIfThenElse) agent;
-                yield simplex(rator.a, rator::interact, p, thunk, heart);
+        }
+
+        private void force(final Consumer demand, final Consumer left, final Consumer right) {
+            emit(INTERACT, demand);
+            final boolean leftReady = isWhnf(left.chase());
+            final boolean rightReady = isWhnf(right.chase());
+            if (!leftReady && !rightReady) {
+                emit(OFFER, left, right);
+            } else if (!leftReady) {
+                emit(REDUCE, left);
+            } else if (!rightReady) {
+                emit(REDUCE, right);
             }
-            case K_NOT -> {
-                final var rator = (ANot) agent;
-                yield simplex(rator.a, rator::interact, p, thunk, heart);
-            }
-            case K_AND -> {
-                final var rator = (AAnd) agent;
-                yield simplex(rator.a, rator::interact, p, thunk, heart);
-            }
-            case K_OR -> {
-                final var rator = (AOr) agent;
-                yield simplex(rator.a, rator::interact, p, thunk, heart);
-            }
-            case K_APPLICATOR -> {
-                final var rator = (AApplicator) agent;
-                yield simplex(rator.a, rator::interact, p, thunk, heart);
-            }
-            case K_STRICT_APPLICATOR -> {
-                final var rator = (AStrictApplicator) agent;
-                yield duplex(rator.a, rator.c, rator::interact, p, thunk, heart);
-            }
-            case K_RESOLVER -> {
-                final var rator = (AResolver) agent;
-                yield simplex(rator.a, rator::interact, p, thunk, heart);
-            }
-            case K_CAPTURE -> {
-                final var rator = (ACapture) agent;
-                yield duplex(rator.a, rator.d, rator::interact, p, thunk, heart);
-            }
-            case K_STRICT_OP2 -> {
-                final var rator = (AStrictOp2) agent;
-                yield duplex(rator.a, rator.c, rator::interact, p, thunk, heart);
-            }
-            case K_DO_UPDATE -> {
-                final var rator = (ADoUpdate) agent;
-                yield duplex(rator.a, rator.c, rator::interact, p, thunk, heart);
-            }
-            case K_DO_INSERT -> {
-                final var rator = (ADoInsert) agent;
-                yield duplex(rator.a, rator.c, rator::interact, p, thunk, heart);
-            }
-            case K_DO_RANGE -> {
-                final var rator = (ADoRange) agent;
-                yield duplex(rator.a, rator.c, rator::interact, p, thunk, heart);
-            }
-            case K_DO_RANGE_FROM -> {
-                final var rator = (ADoRangeFrom) agent;
-                yield simplex(rator.a, rator::interact, p, thunk, heart);
-            }
-            case K_DO_RANGE_TO -> {
-                final var rator = (ADoRangeTo) agent;
-                yield simplex(rator.a, rator::interact, p, thunk, heart);
-            }
-            case K_MATCH -> {
-                final var rator = (AMatcher) agent;
-                yield simplex(rator.a, rator::interact, p, thunk, heart);
-            }
-            case K_CONSTRUCTOR_RESOLVER -> {
-                final var rator = (AConstructorResolver) agent;
-                yield simplex(rator.a, rator::interact, p, thunk, heart);
-            }
-            case K_SELECT -> {
-                final var rator = (ASelector) agent;
-                yield simplex(rator.a, rator::interact, p, thunk, heart);
-            }
-            case K_DUPLICATOR -> {
-                yield sync((ADuplicator) agent, p, thunk, heart);
-            }
-            case K_REFERENCE -> {
-                final var ref = (AReference) agent;
-                yield (Thunk) () -> {
-                    countInteraction();
-                    ref.interact(p);
-                    return reduce(p, thunk, heart);
-                };
-            }
-            case K_EXPANSION -> {
-                final var exp = (AExpansion) agent;
-                yield (Thunk) () -> {
-                    countInteraction();
-                    exp.interact(p);
-                    return reduce(p, thunk, heart);
-                };
-            }
-            default -> {
-                if (isWhnf(agent)) {
-                    yield thunk;
+        }
+
+        // Whether to forke a right operand or reduce it inline depends on whether the work
+        // performed by the right operand will outweigh the cost of scheduling, which we cannot know
+        // in advance. As a solution to this problem, we adopt so-called "heartbeat scheduling" [1]
+        // for strict binary operators: instead of forking the right operand eagerly, we instead
+        // push it to a queue & promote the oldest pending one to a parallel task once every
+        // `HEARTBEAT` interactions (not VM instructions), thereby controlling the number of
+        // realized forks by performed machine work. Unlike other approaches, heartbeat scheduling
+        // is shown to be resistant to adversarial scenarios, which are so abundant in
+        // interaction-net workloads.
+        //
+        // [1] Acar, Umut A., et al. "Heartbeat scheduling: Provable efficiency for nested
+        // parallelism." Proceedings of the 39th ACM SIGPLAN Conference on Programming Language
+        // Design and Implementation. 2018.
+        private void beat() {
+            fuel--;
+            if (fuel == 0) {
+                fuel = HEARTBEAT;
+                if (!offers.isEmpty()) {
+                    futures.add(whnfAsync(offers.removeFirst()));
                 }
-                yield crash("No such agent kind: %d", (int) agent.kind);
             }
-        };
-    }
-
-    private static Thunk simplex(
-            final Consumer target,
-            final Runnable interactor,
-            final Consumer p,
-            final Thunk thunk,
-            final Heart heart) {
-        if (isWhnf(target.chase())) {
-            return () -> {
-                countInteraction();
-                interactor.run();
-                return reduce(p, thunk, heart);
-            };
         }
-        return () -> reduce(target, () -> {
-            countInteraction();
-            interactor.run();
-            return reduce(p, thunk, heart);
-        }, heart);
-    }
-
-    private static Thunk duplex(
-            final Consumer left,
-            final Consumer right,
-            final Runnable interactor,
-            final Consumer p,
-            final Thunk thunk,
-            final Heart heart) {
-        final boolean isLeftWhnf = isWhnf(left.chase());
-        final boolean isRightWhnf = isWhnf(right.chase());
-        if (isLeftWhnf && isRightWhnf) {
-            return () -> {
-                countInteraction();
-                interactor.run();
-                return reduce(p, thunk, heart);
-            };
-        }
-        if (isRightWhnf) {
-            return () -> reduce(left, () -> {
-                countInteraction();
-                interactor.run();
-                return reduce(p, thunk, heart);
-            }, heart);
-        }
-        if (isLeftWhnf) {
-            return () -> reduce(right, () -> {
-                countInteraction();
-                interactor.run();
-                return reduce(p, thunk, heart);
-            }, heart);
-        }
-        return () -> {
-            final Promotable frame = heart.push(right);
-            return reduce(left, () -> {
-                final CompletableFuture<Agent> future = frame.future;
-                // If not null, the frame has been promoted; await the future & run the interaction
-                // once it is ready.
-                if (future != null) {
-                    return new Await(future, () -> {
-                        countInteraction();
-                        interactor.run();
-                        return reduce(p, thunk, heart);
-                    });
-                }
-                // The frame has not been promoted; unlinke the frame from the list & reduce the
-                // right operand inline.
-                heart.unlink(frame);
-                return reduce(right, () -> {
-                    countInteraction();
-                    interactor.run();
-                    return reduce(p, thunk, heart);
-                }, heart);
-            }, heart);
-        };
-    }
-
-    private static Bounce sync(
-            final ADuplicator dup,
-            final Consumer p,
-            final Thunk thunk,
-            final Heart heart) {
-        final var mine = new CompletableFuture<Void>();
-        // A compare-and-exchange fast path does not deliver a measurable change in wall time.
-        final var owner = dup.sync.compareAndExchange(null, mine);
-        if (owner == null) {
-            return (Thunk) () -> reduce(dup.a, () -> {
-                countInteraction();
-                dup.interact();
-                mine.complete(null);
-                return reduce(p, thunk, heart);
-            }, heart);
-        }
-        return new Await(owner, () -> reduce(p, thunk, heart));
     }
 
     private static final byte
