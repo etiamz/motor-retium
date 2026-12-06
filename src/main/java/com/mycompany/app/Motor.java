@@ -80,15 +80,13 @@ public final class Motor {
         return machine.result;
     }
 
-    private static final byte REDUCE = 0; // consumer
-    private static final byte INTERACT = 1; // consumer
-    private static final byte OFFER = 2; // left consumer, right consumer
-    private static final byte FORCE_RIGHT = 3; // none
-    private static final byte DUPLICATE = 4; // consumer
-    private static final byte AWAIT = 5; // completion future
-    private static final byte FINISH = 6; // root consumer
+    private static final byte REDUCE = 0; // plan the work needed to bring a demand to WHNF
+    private static final byte INTERACT = 1; // performe one rewrite, then revisit the same demand
+    private static final byte FORCE_RIGHT = 2; // reduce the right operand inline or await
+    private static final byte AWAIT = 3; // suspend if the top future is still pending
 
     private static final class Machine implements Runnable {
+        private final Consumer root;
         private final CompletableFuture<Agent> result;
         private final ArrayList<Byte> code;
         private final ArrayList<Consumer> operands;
@@ -98,13 +96,13 @@ public final class Motor {
         private int fuel;
 
         private Machine(final Consumer root) {
+            this.root = root;
             this.result = new CompletableFuture<>();
             this.code = new ArrayList<>();
             this.operands = new ArrayList<>();
             this.futures = new ArrayList<>();
             this.offers = new ArrayDeque<>();
             this.fuel = HEARTBEAT;
-            emit(FINISH, root);
             emit(REDUCE, root);
         }
 
@@ -113,16 +111,10 @@ public final class Motor {
             code.add(op);
         }
 
-        private void emit(final byte op, final Consumer first, final Consumer second) {
-            operands.add(first);
-            operands.add(second);
-            code.add(op);
-        }
-
         @Override
         public void run() {
             try {
-                for (;;) {
+                while (!code.isEmpty()) {
                     switch (code.removeLast()) {
                         case REDUCE -> {
                             plan(operands.removeLast());
@@ -134,28 +126,12 @@ public final class Motor {
                             beat();
                             plan(demand);
                         }
-                        case OFFER -> {
-                            final Consumer right = operands.removeLast();
-                            final Consumer left = operands.removeLast();
-                            offers.addLast(right);
-                            code.add(FORCE_RIGHT);
-                            plan(left);
-                        }
                         case FORCE_RIGHT -> {
                             if (!offers.isEmpty()) {
                                 plan(offers.removeLast());
                             } else {
                                 code.add(AWAIT);
                             }
-                        }
-                        case DUPLICATE -> {
-                            final Consumer demand = operands.removeLast();
-                            final var dup = (ADuplicator) demand.chase();
-                            countInteraction();
-                            dup.interact();
-                            dup.sync.get().complete(null);
-                            beat();
-                            plan(demand);
                         }
                         case AWAIT -> {
                             final var future = futures.removeLast();
@@ -165,20 +141,15 @@ public final class Motor {
                             future.thenRunAsync(this, POOL);
                             return;
                         }
-                        case FINISH -> {
-                            final Consumer root = operands.removeLast();
-                            assert code.isEmpty();
-                            assert operands.isEmpty();
-                            assert futures.isEmpty();
-                            assert offers.isEmpty();
-                            result.complete(root.chase());
-                            return;
-                        }
                         default -> {
                             throw new IllegalStateException("Invalid reduction opcode");
                         }
                     }
                 }
+                assert operands.isEmpty();
+                assert futures.isEmpty();
+                assert offers.isEmpty();
+                result.complete(root.chase());
             } catch (final Panic e) {
                 System.err.println("Panic: " + e.getMessage());
                 Runtime.getRuntime().halt(1);
@@ -268,13 +239,14 @@ public final class Motor {
                 }
                 case K_DUPLICATOR -> {
                     final var dup = (ADuplicator) agent;
-                    final var owner = dup.sync.compareAndExchange(null, new CompletableFuture<>());
-                    if (owner == null) {
-                        emit(DUPLICATE, demand);
-                        emit(REDUCE, dup.a);
+                    final var completion = dup.tryClaim();
+                    if (completion == null) {
+                        // This worker claimed the interaction; reduce the duplicand inline.
+                        force(demand, dup.a);
                     } else {
+                        // Another worker claimed the interaction; await its completion.
                         emit(REDUCE, demand);
-                        futures.add(owner);
+                        futures.add(completion);
                         code.add(AWAIT);
                     }
                 }
@@ -309,6 +281,7 @@ public final class Motor {
                 case K_MATCH -> ((AMatcher) agent).interact();
                 case K_CONSTRUCTOR_RESOLVER -> ((AConstructorResolver) agent).interact();
                 case K_SELECT -> ((ASelector) agent).interact();
+                case K_DUPLICATOR -> ((ADuplicator) agent).interact();
                 default -> crash("Unexpected agent for INTERACT: %s", describe(agent));
             }
         }
@@ -324,9 +297,11 @@ public final class Motor {
             emit(INTERACT, demand);
             final boolean leftReady = isWhnf(left.chase());
             final boolean rightReady = isWhnf(right.chase());
-            if (!leftReady && !rightReady) {
-                emit(OFFER, left, right);
-            } else if (!leftReady) {
+            if (!leftReady) {
+                if (!rightReady) {
+                    offers.addLast(right);
+                    code.add(FORCE_RIGHT);
+                }
                 emit(REDUCE, left);
             } else if (!rightReady) {
                 emit(REDUCE, right);
@@ -2454,6 +2429,11 @@ public final class Motor {
             this.c = new Producer(this);
         }
 
+        // Return null if this worker claimed the interaction, otherwise the future to await.
+        private CompletableFuture<Void> tryClaim() {
+            return sync.compareAndExchange(null, new CompletableFuture<>());
+        }
+
         private void interact() {
             final ADuplicator dup = this;
             final Agent data = dup.a.chase();
@@ -2569,6 +2549,7 @@ public final class Motor {
                     }
                 }
             }
+            sync.get().complete(null);
         }
     }
 
