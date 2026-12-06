@@ -103,12 +103,8 @@ public final class Motor {
             this.futures = new ArrayList<>();
             this.offers = new ArrayDeque<>();
             this.fuel = HEARTBEAT;
-            emit(REDUCE, root);
-        }
-
-        private void emit(final byte op, final Consumer rand) {
-            operands.add(rand);
-            code.add(op);
+            operands.add(root);
+            code.add(REDUCE);
         }
 
         @Override
@@ -235,7 +231,8 @@ public final class Motor {
                     force(demand, op.a);
                 }
                 case K_REFERENCE, K_EXPANSION -> {
-                    emit(INTERACT, demand);
+                    operands.add(demand);
+                    code.add(INTERACT);
                 }
                 case K_DUPLICATOR -> {
                     final var dup = (ADuplicator) agent;
@@ -245,7 +242,8 @@ public final class Motor {
                         force(demand, dup.a);
                     } else {
                         // Another worker claimed the interaction; await its completion.
-                        emit(REDUCE, demand);
+                        operands.add(demand);
+                        code.add(REDUCE);
                         futures.add(completion);
                         code.add(AWAIT);
                     }
@@ -287,14 +285,17 @@ public final class Motor {
         }
 
         private void force(final Consumer demand, final Consumer rand) {
-            emit(INTERACT, demand);
+            operands.add(demand);
+            code.add(INTERACT);
             if (!isWhnf(rand.chase())) {
-                emit(REDUCE, rand);
+                operands.add(rand);
+                code.add(REDUCE);
             }
         }
 
         private void force(final Consumer demand, final Consumer left, final Consumer right) {
-            emit(INTERACT, demand);
+            operands.add(demand);
+            code.add(INTERACT);
             final boolean leftReady = isWhnf(left.chase());
             final boolean rightReady = isWhnf(right.chase());
             if (!leftReady) {
@@ -302,9 +303,11 @@ public final class Motor {
                     offers.addLast(right);
                     code.add(FORCE_RIGHT);
                 }
-                emit(REDUCE, left);
+                operands.add(left);
+                code.add(REDUCE);
             } else if (!rightReady) {
-                emit(REDUCE, right);
+                operands.add(right);
+                code.add(REDUCE);
             }
         }
 
