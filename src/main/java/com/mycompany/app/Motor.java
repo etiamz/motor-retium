@@ -128,15 +128,15 @@ public final class Motor {
                             plan(operands.removeLast());
                         }
                         case INTERACT -> {
-                            final var demand = operands.removeLast();
+                            final Consumer demand = operands.removeLast();
                             countInteraction();
                             interact(demand);
                             beat();
                             plan(demand);
                         }
                         case OFFER -> {
-                            final var right = operands.removeLast();
-                            final var left = operands.removeLast();
+                            final Consumer right = operands.removeLast();
+                            final Consumer left = operands.removeLast();
                             offers.addLast(right);
                             code.add(FORCE_RIGHT);
                             plan(left);
@@ -149,7 +149,7 @@ public final class Motor {
                             }
                         }
                         case DUPLICATE -> {
-                            final var demand = operands.removeLast();
+                            final Consumer demand = operands.removeLast();
                             final var dup = (ADuplicator) demand.chase();
                             countInteraction();
                             dup.interact();
@@ -166,7 +166,7 @@ public final class Motor {
                             return;
                         }
                         case FINISH -> {
-                            final var root = operands.removeLast();
+                            final Consumer root = operands.removeLast();
                             assert code.isEmpty();
                             assert operands.isEmpty();
                             assert futures.isEmpty();
