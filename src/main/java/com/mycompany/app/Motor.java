@@ -159,76 +159,76 @@ public final class Motor {
             final Agent agent = demand.chase();
             switch (agent.kind) {
                 case K_STRICT_OP1 -> {
-                    final var op = (AStrictOp1) agent;
-                    force(demand, op.a);
+                    final var rator = (AStrictOp1) agent;
+                    force(demand, rator.a);
                 }
                 case K_STRICT_OP2 -> {
-                    final var op = (AStrictOp2) agent;
-                    force(demand, op.a, op.c);
+                    final var rator = (AStrictOp2) agent;
+                    force(demand, rator.a, rator.c);
                 }
                 case K_IF_THEN_ELSE -> {
-                    final var op = (AIfThenElse) agent;
-                    force(demand, op.a);
+                    final var rator = (AIfThenElse) agent;
+                    force(demand, rator.a);
                 }
                 case K_NOT -> {
-                    final var op = (ANot) agent;
-                    force(demand, op.a);
+                    final var rator = (ANot) agent;
+                    force(demand, rator.a);
                 }
                 case K_AND -> {
-                    final var op = (AAnd) agent;
-                    force(demand, op.a);
+                    final var rator = (AAnd) agent;
+                    force(demand, rator.a);
                 }
                 case K_OR -> {
-                    final var op = (AOr) agent;
-                    force(demand, op.a);
+                    final var rator = (AOr) agent;
+                    force(demand, rator.a);
                 }
                 case K_DO_UPDATE -> {
-                    final var op = (ADoUpdate) agent;
-                    force(demand, op.a, op.c);
+                    final var rator = (ADoUpdate) agent;
+                    force(demand, rator.a, rator.c);
                 }
                 case K_DO_INSERT -> {
-                    final var op = (ADoInsert) agent;
-                    force(demand, op.a, op.c);
+                    final var rator = (ADoInsert) agent;
+                    force(demand, rator.a, rator.c);
                 }
                 case K_DO_RANGE -> {
-                    final var op = (ADoRange) agent;
-                    force(demand, op.a, op.c);
+                    final var rator = (ADoRange) agent;
+                    force(demand, rator.a, rator.c);
                 }
                 case K_DO_RANGE_FROM -> {
-                    final var op = (ADoRangeFrom) agent;
-                    force(demand, op.a);
+                    final var rator = (ADoRangeFrom) agent;
+                    force(demand, rator.a);
                 }
                 case K_DO_RANGE_TO -> {
-                    final var op = (ADoRangeTo) agent;
-                    force(demand, op.a);
+                    final var rator = (ADoRangeTo) agent;
+                    force(demand, rator.a);
                 }
                 case K_APPLICATOR -> {
-                    final var op = (AApplicator) agent;
-                    force(demand, op.a);
+                    final var rator = (AApplicator) agent;
+                    force(demand, rator.a);
                 }
                 case K_STRICT_APPLICATOR -> {
-                    final var op = (AStrictApplicator) agent;
-                    force(demand, op.a, op.c);
+                    final var rator = (AStrictApplicator) agent;
+                    force(demand, rator.a, rator.c);
                 }
                 case K_RESOLVER -> {
-                    final var op = (AResolver) agent;
-                    force(demand, op.a);
+                    final var rator = (AResolver) agent;
+                    force(demand, rator.a);
                 }
                 case K_CAPTURE -> {
-                    final var op = (ACapture) agent;
-                    force(demand, op.a, op.d);
+                    final var rator = (ACapture) agent;
+                    force(demand, rator.a, rator.d);
                 }
                 case K_MATCH -> {
-                    final var op = (AMatcher) agent;
-                    force(demand, op.a);
+                    final var rator = (AMatcher) agent;
+                    force(demand, rator.a);
                 }
                 case K_CONSTRUCTOR_RESOLVER -> {
-                    final var op = (AConstructorResolver) agent;
-                    force(demand, op.a);
+                    final var rator = (AConstructorResolver) agent;
+                    force(demand, rator.a);
                 }
                 case K_SELECT -> {
-                    final var op = (ASelector) agent;
-                    force(demand, op.a);
+                    final var rator = (ASelector) agent;
+                    force(demand, rator.a);
                 }
                 case K_REFERENCE, K_EXPANSION -> {
                     operands.add(demand);
