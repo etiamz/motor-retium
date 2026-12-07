@@ -315,9 +315,9 @@ public final class Motor {
         // performed by the right operand will outweigh the cost of scheduling, which we cannot know
         // in advance. As a solution to this problem, we adopt so-called "heartbeat scheduling" [1]
         // for strict binary operators: instead of forking the right operand eagerly, we instead
-        // push it to a queue & promote the oldest pending one to a parallel task once every
-        // `HEARTBEAT` interactions (not VM instructions), thereby controlling the number of
-        // realized forks by performed machine work. Unlike other approaches, heartbeat scheduling
+        // push it to a queue. After `HEARTBEAT` interactions, the machine is ready to promote
+        // the oldest pending operand. If the queue is empty, the machine stays ready until a
+        // promotion restarts the countdown. Unlike other approaches, heartbeat scheduling
         // is shown to be resistant to adversarial scenarios, which are so abundant in
         // interaction-net workloads.
         //
@@ -325,12 +325,14 @@ public final class Motor {
         // parallelism." Proceedings of the 39th ACM SIGPLAN Conference on Programming Language
         // Design and Implementation. 2018.
         private void beat() {
-            fuel--;
-            if (fuel == 0) {
+            fuel = Math.max(0, fuel - 1);
+            if (fuel != 0) {
+                return;
+            }
+            final var offer = offers.pollFirst();
+            if (offer != null) {
+                futures.add(whnfAsync(offer));
                 fuel = HEARTBEAT;
-                if (!offers.isEmpty()) {
-                    futures.add(whnfAsync(offers.removeFirst()));
-                }
             }
         }
     }
