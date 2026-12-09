@@ -351,6 +351,11 @@ public final class Template {
                 // Data.
                 ALambda, ATrue, AFalse, AInteger, ABigInteger, AString, ARangeFull, AIdentity,
                 AConstructor {
+            // Enumerate each consumer port in the order used by `Template.materialize`.
+            List<Consumer> consumers();
+
+            // Enumerate each producer port in the order used by `Template.materialize`.
+            List<Producer> producers();
         }
 
         // if-then-else & case-of. Our rationale here is to elide duplicators for same-variable
@@ -382,6 +387,14 @@ public final class Template {
             public Consumer a() {
                 return a;
             }
+
+            public List<Consumer> consumers() {
+                return List.of(a);
+            }
+
+            public List<Producer> producers() {
+                return List.of();
+            }
         }
 
         public static final class AReference implements Agent {
@@ -395,6 +408,14 @@ public final class Template {
 
             public Producer a() {
                 return a;
+            }
+
+            public List<Consumer> consumers() {
+                return List.of();
+            }
+
+            public List<Producer> producers() {
+                return List.of(a);
             }
         }
 
@@ -415,6 +436,14 @@ public final class Template {
 
             public Producer b() {
                 return b;
+            }
+
+            public List<Consumer> consumers() {
+                return List.of(a);
+            }
+
+            public List<Producer> producers() {
+                return List.of(b);
             }
         }
 
@@ -441,6 +470,14 @@ public final class Template {
 
             public Consumer c() {
                 return c;
+            }
+
+            public List<Consumer> consumers() {
+                return List.of(a, c);
+            }
+
+            public List<Producer> producers() {
+                return List.of(b);
             }
         }
 
@@ -491,6 +528,26 @@ public final class Template {
             public Producer binder(final int slot, final int branch) {
                 return binders[slot][branch];
             }
+
+            public List<Consumer> consumers() {
+                final var result = new ArrayList<Consumer>();
+                result.add(a);
+                result.add(c);
+                result.add(d);
+                result.addAll(List.of(values));
+                return result;
+            }
+
+            public List<Producer> producers() {
+                final var result = new ArrayList<Producer>();
+                result.add(b);
+                for (int j = 0; j < 2; j++) {
+                    for (final var row : binders) {
+                        result.add(row[j]);
+                    }
+                }
+                return result;
+            }
         }
 
         public static final class AExpansion implements Agent {
@@ -514,6 +571,14 @@ public final class Template {
             public Consumer imported(final String name) {
                 return imports.get(name);
             }
+
+            public List<Consumer> consumers() {
+                return List.copyOf(imports.values());
+            }
+
+            public List<Producer> producers() {
+                return List.of(a);
+            }
         }
 
         public static final class ANot implements Agent {
@@ -531,6 +596,14 @@ public final class Template {
 
             public Producer b() {
                 return b;
+            }
+
+            public List<Consumer> consumers() {
+                return List.of(a);
+            }
+
+            public List<Producer> producers() {
+                return List.of(b);
             }
         }
 
@@ -556,6 +629,14 @@ public final class Template {
             public Consumer c() {
                 return c;
             }
+
+            public List<Consumer> consumers() {
+                return List.of(a, c);
+            }
+
+            public List<Producer> producers() {
+                return List.of(b);
+            }
         }
 
         public static final class AOr implements Agent {
@@ -579,6 +660,14 @@ public final class Template {
 
             public Consumer c() {
                 return c;
+            }
+
+            public List<Consumer> consumers() {
+                return List.of(a, c);
+            }
+
+            public List<Producer> producers() {
+                return List.of(b);
             }
         }
 
@@ -604,6 +693,14 @@ public final class Template {
             public Consumer c() {
                 return c;
             }
+
+            public List<Consumer> consumers() {
+                return List.of(a, c);
+            }
+
+            public List<Producer> producers() {
+                return List.of(b);
+            }
         }
 
         public static final class ADoInsert implements Agent {
@@ -627,6 +724,14 @@ public final class Template {
 
             public Consumer c() {
                 return c;
+            }
+
+            public List<Consumer> consumers() {
+                return List.of(a, c);
+            }
+
+            public List<Producer> producers() {
+                return List.of(b);
             }
         }
 
@@ -654,6 +759,14 @@ public final class Template {
             public Consumer c() {
                 return c;
             }
+
+            public List<Consumer> consumers() {
+                return List.of(a, c);
+            }
+
+            public List<Producer> producers() {
+                return List.of(b);
+            }
         }
 
         public static final class ADoRangeFrom implements Agent {
@@ -671,6 +784,14 @@ public final class Template {
 
             public Producer b() {
                 return b;
+            }
+
+            public List<Consumer> consumers() {
+                return List.of(a);
+            }
+
+            public List<Producer> producers() {
+                return List.of(b);
             }
         }
 
@@ -691,6 +812,14 @@ public final class Template {
 
             public Producer b() {
                 return b;
+            }
+
+            public List<Consumer> consumers() {
+                return List.of(a);
+            }
+
+            public List<Producer> producers() {
+                return List.of(b);
             }
         }
 
@@ -715,6 +844,14 @@ public final class Template {
 
             public Consumer c() {
                 return c;
+            }
+
+            public List<Consumer> consumers() {
+                return List.of(a, c);
+            }
+
+            public List<Producer> producers() {
+                return List.of(b);
             }
         }
 
@@ -742,6 +879,14 @@ public final class Template {
 
             public Consumer c() {
                 return c;
+            }
+
+            public List<Consumer> consumers() {
+                return List.of(a, c);
+            }
+
+            public List<Producer> producers() {
+                return List.of(b);
             }
         }
 
@@ -772,6 +917,14 @@ public final class Template {
 
             public Consumer d() {
                 return d;
+            }
+
+            public List<Consumer> consumers() {
+                return List.of(a, d);
+            }
+
+            public List<Producer> producers() {
+                return List.of(b, c);
             }
         }
 
@@ -834,6 +987,28 @@ public final class Template {
             public Producer binder(final int slot, final int branch) {
                 return binders[slot][branch];
             }
+
+            public List<Consumer> consumers() {
+                final var result = new ArrayList<Consumer>();
+                result.add(a);
+                result.addAll(List.of(handlers));
+                result.addAll(List.of(values));
+                return result;
+            }
+
+            public List<Producer> producers() {
+                final var result = new ArrayList<Producer>();
+                result.add(b);
+                for (final var row : parameters) {
+                    result.addAll(List.of(row));
+                }
+                for (int j = 0; j < names.length; j++) {
+                    for (final var row : binders) {
+                        result.add(row[j]);
+                    }
+                }
+                return result;
+            }
         }
 
         public static final class ASelector implements Agent {
@@ -855,6 +1030,14 @@ public final class Template {
 
             public Producer b() {
                 return b;
+            }
+
+            public List<Consumer> consumers() {
+                return List.of(a);
+            }
+
+            public List<Producer> producers() {
+                return List.of(b);
             }
         }
 
@@ -880,6 +1063,14 @@ public final class Template {
             public Producer c() {
                 return c;
             }
+
+            public List<Consumer> consumers() {
+                return List.of(a);
+            }
+
+            public List<Producer> producers() {
+                return List.of(b, c);
+            }
         }
 
         public static final class ALambda implements Agent {
@@ -904,6 +1095,14 @@ public final class Template {
             public Consumer c() {
                 return c;
             }
+
+            public List<Consumer> consumers() {
+                return List.of(c);
+            }
+
+            public List<Producer> producers() {
+                return List.of(a, b);
+            }
         }
 
         public static final class ATrue implements Agent {
@@ -916,6 +1115,14 @@ public final class Template {
             public Producer a() {
                 return a;
             }
+
+            public List<Consumer> consumers() {
+                return List.of();
+            }
+
+            public List<Producer> producers() {
+                return List.of(a);
+            }
         }
 
         public static final class AFalse implements Agent {
@@ -927,6 +1134,14 @@ public final class Template {
 
             public Producer a() {
                 return a;
+            }
+
+            public List<Consumer> consumers() {
+                return List.of();
+            }
+
+            public List<Producer> producers() {
+                return List.of(a);
             }
         }
 
@@ -942,6 +1157,14 @@ public final class Template {
             public Producer a() {
                 return a;
             }
+
+            public List<Consumer> consumers() {
+                return List.of();
+            }
+
+            public List<Producer> producers() {
+                return List.of(a);
+            }
         }
 
         public static final class ABigInteger implements Agent {
@@ -955,6 +1178,14 @@ public final class Template {
 
             public Producer a() {
                 return a;
+            }
+
+            public List<Consumer> consumers() {
+                return List.of();
+            }
+
+            public List<Producer> producers() {
+                return List.of(a);
             }
         }
 
@@ -970,6 +1201,14 @@ public final class Template {
             public Producer a() {
                 return a;
             }
+
+            public List<Consumer> consumers() {
+                return List.of();
+            }
+
+            public List<Producer> producers() {
+                return List.of(a);
+            }
         }
 
         public static final class ARangeFull implements Agent {
@@ -982,6 +1221,14 @@ public final class Template {
             public Producer a() {
                 return a;
             }
+
+            public List<Consumer> consumers() {
+                return List.of();
+            }
+
+            public List<Producer> producers() {
+                return List.of(a);
+            }
         }
 
         public static final class AIdentity implements Agent {
@@ -993,6 +1240,14 @@ public final class Template {
 
             public Producer a() {
                 return a;
+            }
+
+            public List<Consumer> consumers() {
+                return List.of();
+            }
+
+            public List<Producer> producers() {
+                return List.of(a);
             }
         }
 
@@ -1020,6 +1275,14 @@ public final class Template {
 
             public boolean isNullary() {
                 return arguments.length == 0;
+            }
+
+            public List<Consumer> consumers() {
+                return List.of(arguments);
+            }
+
+            public List<Producer> producers() {
+                return List.of(a);
             }
         }
 
@@ -1150,102 +1413,6 @@ public final class Template {
             return imports.computeIfAbsent(name, _ -> new Producer(null));
         }
 
-        private static List<Consumer> consumers(final Agent agent) {
-            return switch (agent) {
-                case ARoot root -> List.of(root.a);
-                case AStrictOp1 op1 -> List.of(op1.a);
-                case AStrictOp2 op2 -> List.of(op2.a, op2.c);
-                case AIfThenElse ite -> {
-                    final var result = new ArrayList<Consumer>();
-                    result.add(ite.a);
-                    result.add(ite.c);
-                    result.add(ite.d);
-                    result.addAll(List.of(ite.values));
-                    yield result;
-                }
-                case AExpansion exp -> List.copyOf(exp.imports.values());
-                case ANot not -> List.of(not.a);
-                case AAnd and -> List.of(and.a, and.c);
-                case AOr or -> List.of(or.a, or.c);
-                case ADoUpdate doUpd -> List.of(doUpd.a, doUpd.c);
-                case ADoInsert doIns -> List.of(doIns.a, doIns.c);
-                case ADoRange doRng -> List.of(doRng.a, doRng.c);
-                case ADoRangeFrom doRng -> List.of(doRng.a);
-                case ADoRangeTo doRng -> List.of(doRng.a);
-                case AApplicator app -> List.of(app.a, app.c);
-                case AStrictApplicator sapp -> List.of(sapp.a, sapp.c);
-                case ACapture cap -> List.of(cap.a, cap.d);
-                case AMatcher mat -> {
-                    final var result = new ArrayList<Consumer>();
-                    result.add(mat.a);
-                    result.addAll(List.of(mat.handlers));
-                    result.addAll(List.of(mat.values));
-                    yield result;
-                }
-                case ASelector sel -> List.of(sel.a);
-                case ADuplicator dup -> List.of(dup.a);
-                case ALambda lam -> List.of(lam.c);
-                case AConstructor ctr -> List.of(ctr.arguments);
-                case AReference _,ATrue _,AFalse _,AInteger _,ABigInteger _,AString _,ARangeFull _,AIdentity _ ->
-                    List.of();
-            };
-        }
-
-        private static List<Producer> producers(final Agent agent) {
-            return switch (agent) {
-                case ARoot _ -> List.of();
-                case AReference ref -> List.of(ref.a);
-                case AStrictOp1 op1 -> List.of(op1.b);
-                case AStrictOp2 op2 -> List.of(op2.b);
-                case AIfThenElse ite -> {
-                    final var result = new ArrayList<Producer>();
-                    result.add(ite.b);
-                    for (int j = 0; j < 2; j++) {
-                        for (final var row : ite.binders) {
-                            result.add(row[j]);
-                        }
-                    }
-                    yield result;
-                }
-                case AExpansion exp -> List.of(exp.a);
-                case ANot not -> List.of(not.b);
-                case AAnd and -> List.of(and.b);
-                case AOr or -> List.of(or.b);
-                case ADoUpdate doUpd -> List.of(doUpd.b);
-                case ADoInsert doIns -> List.of(doIns.b);
-                case ADoRange doRng -> List.of(doRng.b);
-                case ADoRangeFrom doRng -> List.of(doRng.b);
-                case ADoRangeTo doRng -> List.of(doRng.b);
-                case AApplicator app -> List.of(app.b);
-                case AStrictApplicator sapp -> List.of(sapp.b);
-                case ACapture cap -> List.of(cap.b, cap.c);
-                case AMatcher mat -> {
-                    final var result = new ArrayList<Producer>();
-                    result.add(mat.b);
-                    for (final var row : mat.parameters) {
-                        result.addAll(List.of(row));
-                    }
-                    for (int j = 0; j < mat.names.length; j++) {
-                        for (final var row : mat.binders) {
-                            result.add(row[j]);
-                        }
-                    }
-                    yield result;
-                }
-                case ASelector sel -> List.of(sel.b);
-                case ADuplicator dup -> List.of(dup.b, dup.c);
-                case ALambda lam -> List.of(lam.a, lam.b);
-                case ATrue b -> List.of(b.a);
-                case AFalse b -> List.of(b.a);
-                case AInteger i -> List.of(i.a);
-                case ABigInteger i -> List.of(i.a);
-                case AString s -> List.of(s.a);
-                case ARangeFull rng -> List.of(rng.a);
-                case AIdentity id -> List.of(id.a);
-                case AConstructor ctr -> List.of(ctr.a);
-            };
-        }
-
         private static Payload payload(final Agent agent) {
             return switch (agent) {
                 case ARoot _ -> new PRoot();
@@ -1297,14 +1464,14 @@ public final class Template {
                 while (!pending.isEmpty()) {
                     final Agent agent = pending.poll();
                     payloads.add(payload(agent));
-                    for (final Consumer consumer : consumers(agent)) {
+                    for (final Consumer consumer : agent.consumers()) {
                         consumerIndex.put(consumer, i++);
                         final Agent owner = consumer.chase();
                         if (owner != null && visitedSet.add(owner)) {
                             pending.add(owner);
                         }
                     }
-                    for (final Producer producer : producers(agent)) {
+                    for (final Producer producer : agent.producers()) {
                         producerIndex.put(producer, j++);
                     }
                 }
