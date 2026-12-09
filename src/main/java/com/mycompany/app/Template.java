@@ -6,13 +6,11 @@ import com.mycompany.app.Term.StrictnessSource;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.HashSet;
 import java.util.IdentityHashMap;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.SequencedMap;
-import java.util.Set;
 
 public final class Template {
     private sealed interface Payload permits
@@ -353,10 +351,6 @@ public final class Template {
                 // Data.
                 ALambda, ATrue, AFalse, AInteger, ABigInteger, AString, ARangeFull, AIdentity,
                 AConstructor {
-        }
-
-        // Data agents that can stand in the function position of an application.
-        public sealed interface Callable permits ALambda, AIdentity {
         }
 
         // if-then-else & case-of. Our rationale here is to elide duplicators for same-variable
@@ -725,6 +719,7 @@ public final class Template {
         }
 
         public static final class AStrictApplicator implements Agent {
+            @SuppressWarnings("unused")
             private final StrictnessSource source;
             private final Consumer a;
             private final Producer b;
@@ -887,7 +882,7 @@ public final class Template {
             }
         }
 
-        public static final class ALambda implements Agent, Callable {
+        public static final class ALambda implements Agent {
             private final Producer a;
             private final Producer b;
             private final Consumer c;
@@ -989,7 +984,7 @@ public final class Template {
             }
         }
 
-        public static final class AIdentity implements Agent, Callable {
+        public static final class AIdentity implements Agent {
             private final Producer a;
 
             private AIdentity() {
@@ -1285,399 +1280,7 @@ public final class Template {
             };
         }
 
-        private static final class Optimizer {
-            private static final boolean RESOLVE_CAPTURES = Boolean
-                    .parseBoolean(System.getProperty("motor.resolveCaptures", "true"));
-            private static final boolean DUPLICATE_ATOMS = Boolean
-                    .parseBoolean(System.getProperty("motor.duplicateAtoms", "true"));
-            private static final boolean BETA_REDUCE = Boolean
-                    .parseBoolean(System.getProperty("motor.betaReduce", "true"));
-
-            // Set whenever a rewrite fires during a pass.
-            private boolean proceed;
-
-            public Optimizer() {
-                this.proceed = false;
-            }
-
-            public void optimize(final Consumer root) {
-                do {
-                    proceed = false;
-                    if (RESOLVE_CAPTURES) {
-                        resolveCaptures(root, new HashSet<>());
-                    }
-                    if (DUPLICATE_ATOMS) {
-                        duplicateAtoms(root, new HashSet<>());
-                    }
-                    if (BETA_REDUCE) {
-                        betaReduce(root, new HashSet<>());
-                    }
-                } while (proceed);
-            }
-
-            // Interact captures with WHNF data; see the cases of `Motor.ACapture.interact`.
-            private void resolveCaptures(final Consumer p, final Set<Agent> visitedSet) {
-                final Agent agent = p.chase();
-                if (agent == null || !visitedSet.add(agent)) {
-                    return;
-                }
-                switch (agent) {
-                    case AStrictOp1 op1 -> {
-                        resolveCaptures(op1.a, visitedSet);
-                    }
-                    case AStrictOp2 op2 -> {
-                        resolveCaptures(op2.a, visitedSet);
-                        resolveCaptures(op2.c, visitedSet);
-                    }
-                    case AIfThenElse ite -> {
-                        resolveCaptures(ite.a, visitedSet);
-                        resolveCaptures(ite.c, visitedSet);
-                        resolveCaptures(ite.d, visitedSet);
-                        for (final Consumer value : ite.values) {
-                            resolveCaptures(value, visitedSet);
-                        }
-                    }
-                    case AExpansion exp -> {
-                        for (final Consumer imported : exp.imports.values()) {
-                            resolveCaptures(imported, visitedSet);
-                        }
-                    }
-                    case ANot not -> {
-                        resolveCaptures(not.a, visitedSet);
-                    }
-                    case AAnd and -> {
-                        resolveCaptures(and.a, visitedSet);
-                        resolveCaptures(and.c, visitedSet);
-                    }
-                    case AOr or -> {
-                        resolveCaptures(or.a, visitedSet);
-                        resolveCaptures(or.c, visitedSet);
-                    }
-                    case ADoUpdate doUpd -> {
-                        resolveCaptures(doUpd.a, visitedSet);
-                        resolveCaptures(doUpd.c, visitedSet);
-                    }
-                    case ADoInsert doIns -> {
-                        resolveCaptures(doIns.a, visitedSet);
-                        resolveCaptures(doIns.c, visitedSet);
-                    }
-                    case ADoRange doRng -> {
-                        resolveCaptures(doRng.a, visitedSet);
-                        resolveCaptures(doRng.c, visitedSet);
-                    }
-                    case ADoRangeFrom doRng -> {
-                        resolveCaptures(doRng.a, visitedSet);
-                    }
-                    case ADoRangeTo doRng -> {
-                        resolveCaptures(doRng.a, visitedSet);
-                    }
-                    case AApplicator app -> {
-                        resolveCaptures(app.a, visitedSet);
-                        resolveCaptures(app.c, visitedSet);
-                    }
-                    case AStrictApplicator sapp -> {
-                        resolveCaptures(sapp.a, visitedSet);
-                        resolveCaptures(sapp.c, visitedSet);
-                    }
-                    case ACapture cap -> {
-                        resolveCaptures(cap.a, visitedSet);
-                        resolveCaptures(cap.d, visitedSet);
-                        final boolean whnf = switch (cap.a.chase()) {
-                            case ALambda lam when cap.a.producer() == lam.a -> true;
-                            case ATrue _ -> true;
-                            case AFalse _ -> true;
-                            case AInteger _ -> true;
-                            case ABigInteger _ -> true;
-                            case AString _ -> true;
-                            case ARangeFull _ -> true;
-                            case AIdentity _ -> true;
-                            case AConstructor _ -> true;
-                            case ARoot _,AReference _,AStrictOp1 _,AStrictOp2 _,AIfThenElse _,AExpansion _,ANot _,AAnd _,AOr _,ADoUpdate _,ADoInsert _,ADoRange _,ADoRangeFrom _,ADoRangeTo _,AApplicator _,AStrictApplicator _,ACapture _,AMatcher _,ASelector _,ADuplicator _,ALambda _ ->
-                                false;
-                            case null -> false;
-                        };
-                        if (whnf) {
-                            cap.c.forward(cap.a.producer());
-                            cap.b.forward(cap.d.producer());
-                            proceed = true;
-                        }
-                    }
-                    case AMatcher mat -> {
-                        resolveCaptures(mat.a, visitedSet);
-                        for (final Consumer handler : mat.handlers) {
-                            resolveCaptures(handler, visitedSet);
-                        }
-                        for (final Consumer value : mat.values) {
-                            resolveCaptures(value, visitedSet);
-                        }
-                    }
-                    case ASelector sel -> {
-                        resolveCaptures(sel.a, visitedSet);
-                    }
-                    case ADuplicator dup -> {
-                        resolveCaptures(dup.a, visitedSet);
-                    }
-                    case ALambda lam -> {
-                        resolveCaptures(lam.c, visitedSet);
-                    }
-                    case AConstructor ctr -> {
-                        for (final Consumer argument : ctr.arguments) {
-                            resolveCaptures(argument, visitedSet);
-                        }
-                    }
-                    case ARoot _,AReference _,ATrue _,AFalse _,AInteger _,ABigInteger _,AString _,ARangeFull _,AIdentity _ ->
-                        {
-                        }
-                }
-            }
-
-            // Duplicates atomic values, including nullary constructors. The rationale is to reduce
-            // the number of duplicators in the template.
-            private void duplicateAtoms(final Consumer p, final Set<Agent> visitedSet) {
-                final Agent agent = p.chase();
-                if (agent == null || !visitedSet.add(agent)) {
-                    return;
-                }
-                switch (agent) {
-                    case AStrictOp1 op1 -> {
-                        duplicateAtoms(op1.a, visitedSet);
-                    }
-                    case AStrictOp2 op2 -> {
-                        duplicateAtoms(op2.a, visitedSet);
-                        duplicateAtoms(op2.c, visitedSet);
-                    }
-                    case AIfThenElse ite -> {
-                        duplicateAtoms(ite.a, visitedSet);
-                        duplicateAtoms(ite.c, visitedSet);
-                        duplicateAtoms(ite.d, visitedSet);
-                        for (final Consumer value : ite.values) {
-                            duplicateAtoms(value, visitedSet);
-                        }
-                    }
-                    case AExpansion exp -> {
-                        for (final Consumer imported : exp.imports.values()) {
-                            duplicateAtoms(imported, visitedSet);
-                        }
-                    }
-                    case ANot not -> {
-                        duplicateAtoms(not.a, visitedSet);
-                    }
-                    case AAnd and -> {
-                        duplicateAtoms(and.a, visitedSet);
-                        duplicateAtoms(and.c, visitedSet);
-                    }
-                    case AOr or -> {
-                        duplicateAtoms(or.a, visitedSet);
-                        duplicateAtoms(or.c, visitedSet);
-                    }
-                    case ADoUpdate doUpd -> {
-                        duplicateAtoms(doUpd.a, visitedSet);
-                        duplicateAtoms(doUpd.c, visitedSet);
-                    }
-                    case ADoInsert doIns -> {
-                        duplicateAtoms(doIns.a, visitedSet);
-                        duplicateAtoms(doIns.c, visitedSet);
-                    }
-                    case ADoRange doRng -> {
-                        duplicateAtoms(doRng.a, visitedSet);
-                        duplicateAtoms(doRng.c, visitedSet);
-                    }
-                    case ADoRangeFrom doRng -> {
-                        duplicateAtoms(doRng.a, visitedSet);
-                    }
-                    case ADoRangeTo doRng -> {
-                        duplicateAtoms(doRng.a, visitedSet);
-                    }
-                    case AApplicator app -> {
-                        duplicateAtoms(app.a, visitedSet);
-                        duplicateAtoms(app.c, visitedSet);
-                    }
-                    case AStrictApplicator sapp -> {
-                        duplicateAtoms(sapp.a, visitedSet);
-                        duplicateAtoms(sapp.c, visitedSet);
-                    }
-                    case ACapture cap -> {
-                        duplicateAtoms(cap.a, visitedSet);
-                        duplicateAtoms(cap.d, visitedSet);
-                    }
-                    case AMatcher mat -> {
-                        duplicateAtoms(mat.a, visitedSet);
-                        for (final Consumer handler : mat.handlers) {
-                            duplicateAtoms(handler, visitedSet);
-                        }
-                        for (final Consumer value : mat.values) {
-                            duplicateAtoms(value, visitedSet);
-                        }
-                    }
-                    case ASelector sel -> {
-                        duplicateAtoms(sel.a, visitedSet);
-                    }
-                    case ADuplicator dup -> {
-                        duplicateAtoms(dup.a, visitedSet);
-                        final Producer copy = switch (dup.a.chase()) {
-                            case ATrue _ -> new ATrue().a;
-                            case AFalse _ -> new AFalse().a;
-                            case AInteger i -> new AInteger(i.value).a;
-                            case ABigInteger i -> new ABigInteger(i.value).a;
-                            case AString s -> new AString(s.value).a;
-                            case ARangeFull _ -> new ARangeFull().a;
-                            case AIdentity _ -> new AIdentity().a;
-                            case AConstructor ctr when ctr.isNullary() ->
-                                new AConstructor(ctr.name, 0).a;
-                            case ARoot _,AReference _,AStrictOp1 _,AStrictOp2 _,AIfThenElse _,AExpansion _,ANot _,AAnd _,AOr _,ADoUpdate _,ADoInsert _,ADoRange _,ADoRangeFrom _,ADoRangeTo _,AApplicator _,AStrictApplicator _,ACapture _,AMatcher _,ASelector _,ADuplicator _,ALambda _,AConstructor _ ->
-                                null;
-                            case null -> null;
-                        };
-                        if (copy != null) {
-                            dup.b.forward(dup.a.producer());
-                            dup.c.forward(copy);
-                            proceed = true;
-                        }
-                    }
-                    case ALambda lam -> {
-                        duplicateAtoms(lam.c, visitedSet);
-                    }
-                    case AConstructor ctr -> {
-                        for (final Consumer argument : ctr.arguments) {
-                            duplicateAtoms(argument, visitedSet);
-                        }
-                    }
-                    case ARoot _,AReference _,ATrue _,AFalse _,AInteger _,ABigInteger _,AString _,ARangeFull _,AIdentity _ ->
-                        {
-                        }
-                }
-            }
-
-            // Static beta reductions. Onely reduce non-strict applications & strict applications
-            // _inferred_ by the analyzer, because reducing user-specified strict applications could
-            // remove diverging arguments.
-            private void betaReduce(final Consumer p, final Set<Agent> visitedSet) {
-                final Agent agent = p.chase();
-                if (agent == null || !visitedSet.add(agent)) {
-                    return;
-                }
-                switch (agent) {
-                    case AStrictOp1 op1 -> {
-                        betaReduce(op1.a, visitedSet);
-                    }
-                    case AStrictOp2 op2 -> {
-                        betaReduce(op2.a, visitedSet);
-                        betaReduce(op2.c, visitedSet);
-                    }
-                    case AIfThenElse ite -> {
-                        betaReduce(ite.a, visitedSet);
-                        betaReduce(ite.c, visitedSet);
-                        betaReduce(ite.d, visitedSet);
-                        for (final Consumer value : ite.values) {
-                            betaReduce(value, visitedSet);
-                        }
-                    }
-                    case AExpansion exp -> {
-                        for (final Consumer imported : exp.imports.values()) {
-                            betaReduce(imported, visitedSet);
-                        }
-                    }
-                    case ANot not -> {
-                        betaReduce(not.a, visitedSet);
-                    }
-                    case AAnd and -> {
-                        betaReduce(and.a, visitedSet);
-                        betaReduce(and.c, visitedSet);
-                    }
-                    case AOr or -> {
-                        betaReduce(or.a, visitedSet);
-                        betaReduce(or.c, visitedSet);
-                    }
-                    case ADoUpdate doUpd -> {
-                        betaReduce(doUpd.a, visitedSet);
-                        betaReduce(doUpd.c, visitedSet);
-                    }
-                    case ADoInsert doIns -> {
-                        betaReduce(doIns.a, visitedSet);
-                        betaReduce(doIns.c, visitedSet);
-                    }
-                    case ADoRange doRng -> {
-                        betaReduce(doRng.a, visitedSet);
-                        betaReduce(doRng.c, visitedSet);
-                    }
-                    case ADoRangeFrom doRng -> {
-                        betaReduce(doRng.a, visitedSet);
-                    }
-                    case ADoRangeTo doRng -> {
-                        betaReduce(doRng.a, visitedSet);
-                    }
-                    case AApplicator app -> {
-                        betaReduce(app.a, visitedSet);
-                        betaReduce(app.c, visitedSet);
-                        beta(app.a, app.b, app.c);
-                    }
-                    case AStrictApplicator sapp -> {
-                        betaReduce(sapp.a, visitedSet);
-                        betaReduce(sapp.c, visitedSet);
-                        switch (sapp.source) {
-                            case USER_SPECIFIED -> {
-                            }
-                            case INFERRED -> beta(sapp.a, sapp.b, sapp.c);
-                        }
-                    }
-                    case ACapture cap -> {
-                        betaReduce(cap.a, visitedSet);
-                        betaReduce(cap.d, visitedSet);
-                    }
-                    case AMatcher mat -> {
-                        betaReduce(mat.a, visitedSet);
-                        for (final Consumer handler : mat.handlers) {
-                            betaReduce(handler, visitedSet);
-                        }
-                        for (final Consumer value : mat.values) {
-                            betaReduce(value, visitedSet);
-                        }
-                    }
-                    case ASelector sel -> {
-                        betaReduce(sel.a, visitedSet);
-                    }
-                    case ADuplicator dup -> {
-                        betaReduce(dup.a, visitedSet);
-                    }
-                    case ALambda lam -> {
-                        betaReduce(lam.c, visitedSet);
-                    }
-                    case AConstructor ctr -> {
-                        for (final Consumer argument : ctr.arguments) {
-                            betaReduce(argument, visitedSet);
-                        }
-                    }
-                    case ARoot _,AReference _,ATrue _,AFalse _,AInteger _,ABigInteger _,AString _,ARangeFull _,AIdentity _ ->
-                        {
-                        }
-                }
-            }
-
-            private void beta(
-                    final Consumer function,
-                    final Producer output,
-                    final Consumer argument) {
-                if (!(function.chase() instanceof Callable data)) {
-                    return;
-                }
-                switch (data) {
-                    case ALambda lam when function.producer() == lam.a -> {
-                        output.forward(lam.c.producer());
-                        lam.b.forward(argument.producer());
-                        proceed = true;
-                    }
-                    case ALambda _ -> {
-                    }
-                    case AIdentity _ -> {
-                        output.forward(argument.producer());
-                        proceed = true;
-                    }
-                }
-            }
-        }
-
         public Template build() {
-            new Optimizer().optimize(root.a);
             // The payloads for the agents, in the order they will materialize.
             final var payloads = new ArrayList<Payload>();
             // The map from each consumer to its creation index in `Template.materialize`.
@@ -1715,7 +1318,7 @@ public final class Template {
             for (final var entry : consumerIndex.entrySet()) {
                 final Consumer consumer = entry.getKey();
                 final int index = entry.getValue();
-                // Resolve the producer chains introduced by the optimizations.
+                // Resolve the producer chain so that `consumer.producer` is definite.
                 consumer.chase();
                 links[index] = producerIndex.get(consumer.producer);
             }
