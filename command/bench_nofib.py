@@ -70,9 +70,7 @@ def _timings(rete: Path) -> _Timings:
         "motor-retium OpenJDK ParallelGC": _motor_openjdk_parallel_gc(rete),
         "motor-retium GraalVM G1": _motor_graalvm_g1_gc(rete),
         "motor-retium GraalVM ParallelGC": _motor_graalvm_parallel_gc(rete),
-        "GHC -O0": _ghc_o0(haskell),
-        "GHC -O2": _ghc_o2(haskell),
-        "GHC bytecode": _ghc_bytecode(haskell),
+        "GHC -O0 -fstrictness": _ghc(haskell),
     }
 
 
@@ -101,19 +99,12 @@ def _motor(rete: Path, jvm: str, gc: str) -> _Seconds:
     return _measure([jvm, gc, "-jar", JAR], input=source)
 
 
-def _ghc_o0(haskell: Path) -> _Seconds:
-    return _ghc(haskell, "-O0")
-
-
-def _ghc_o2(haskell: Path) -> _Seconds:
-    return _ghc(haskell, "-O2")
-
-
-def _ghc(haskell: Path, level: str) -> _Seconds:
+def _ghc(haskell: Path) -> _Seconds:
     with tempfile.TemporaryDirectory() as directory:
         binary = Path(directory) / "benchmark"
         flags = [
-            level,
+            "-O0",
+            "-fstrictness",
             "-package",
             "bytestring",
             "-outputdir",
@@ -123,10 +114,6 @@ def _ghc(haskell: Path, level: str) -> _Seconds:
         ]
         run(["ghc", *flags, haskell])
         return _measure([binary])
-
-
-def _ghc_bytecode(haskell: Path) -> _Seconds:
-    return _measure(["runghc", "-package=bytestring", "--", haskell])
 
 
 def _measure(command: Command, **kwargs) -> _Seconds:
