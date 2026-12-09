@@ -1413,7 +1413,7 @@ public final class Template {
             return imports.computeIfAbsent(name, _ -> new Producer(null));
         }
 
-        private static Payload payload(final Agent agent) {
+        private static Payload buildPayload(final Agent agent) {
             return switch (agent) {
                 case ARoot _ -> new PRoot();
                 case AReference ref -> new PReference(ref.name);
@@ -1463,7 +1463,7 @@ public final class Template {
                 pending.add(root);
                 while (!pending.isEmpty()) {
                     final Agent agent = pending.poll();
-                    payloads.add(payload(agent));
+                    payloads.add(buildPayload(agent));
                     for (final Consumer consumer : agent.consumers()) {
                         consumerIndex.put(consumer, i++);
                         final Agent owner = consumer.chase();
