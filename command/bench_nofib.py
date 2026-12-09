@@ -9,6 +9,7 @@ import sys
 import tempfile
 import time
 from pathlib import Path
+from statistics import median
 
 import cpuinfo
 
@@ -20,6 +21,10 @@ type _Seconds = float
 type _Timings = dict[str, _Seconds]
 
 type _Benchmarks = dict[str, _Timings]
+
+
+# The number of runs for each benchmark to take the median of.
+_RUNS = 3
 
 
 def main() -> None:
@@ -118,9 +123,12 @@ def _ghc(haskell: Path) -> _Seconds:
 
 def _measure(command: Command, **kwargs) -> _Seconds:
     print(f"Measuring `{show_command(command)}`...", file=sys.stderr)
-    start = time.perf_counter()
-    run(command, **kwargs)
-    wall = round(time.perf_counter() - start, 2)  # seconds
+    samples = []
+    for _ in range(_RUNS):
+        start = time.perf_counter()
+        run(command, **kwargs)
+        samples.append(time.perf_counter() - start)
+    wall = round(median(samples), 2)  # seconds
     print(f"Wall: {wall:.2f} s", file=sys.stderr)
     return wall
 
