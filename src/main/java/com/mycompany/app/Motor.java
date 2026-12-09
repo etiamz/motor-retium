@@ -210,20 +210,12 @@ public final class Motor {
                     final var rator = (AStrictApplicator) agent;
                     force(demand, rator.a, rator.c);
                 }
-                case K_RESOLVER -> {
-                    final var rator = (AResolver) agent;
-                    force(demand, rator.a);
-                }
                 case K_CAPTURE -> {
                     final var rator = (ACapture) agent;
                     force(demand, rator.a, rator.d);
                 }
                 case K_MATCH -> {
                     final var rator = (AMatcher) agent;
-                    force(demand, rator.a);
-                }
-                case K_CONSTRUCTOR_RESOLVER -> {
-                    final var rator = (AConstructorResolver) agent;
                     force(demand, rator.a);
                 }
                 case K_SELECT -> {
@@ -274,10 +266,8 @@ public final class Motor {
                 case K_DO_RANGE_TO -> ((ADoRangeTo) agent).interact();
                 case K_APPLICATOR -> ((AApplicator) agent).interact();
                 case K_STRICT_APPLICATOR -> ((AStrictApplicator) agent).interact();
-                case K_RESOLVER -> ((AResolver) agent).interact();
                 case K_CAPTURE -> ((ACapture) agent).interact();
                 case K_MATCH -> ((AMatcher) agent).interact();
-                case K_CONSTRUCTOR_RESOLVER -> ((AConstructorResolver) agent).interact();
                 case K_SELECT -> ((ASelector) agent).interact();
                 case K_DUPLICATOR -> ((ADuplicator) agent).interact();
                 default -> crash("Unexpected agent for INTERACT: %s", describe(agent));
@@ -342,22 +332,21 @@ public final class Motor {
     K_REFERENCE = 0, K_STRICT_OP1 = 1, K_STRICT_OP2 = 2, K_IF_THEN_ELSE = 3, K_EXPANSION = 4,
             K_NOT = 5, K_AND = 6, K_OR = 7, K_DO_UPDATE = 8, K_DO_INSERT = 9, K_DO_RANGE = 10,
             K_DO_RANGE_FROM = 11, K_DO_RANGE_TO = 12, K_APPLICATOR = 13, K_STRICT_APPLICATOR = 14,
-            K_RESOLVER = 15, K_CAPTURE = 16, K_MATCH = 17, K_CONSTRUCTOR_RESOLVER = 18,
-            K_SELECT = 19, K_DUPLICATOR = 20,
+            K_CAPTURE = 15, K_MATCH = 16, K_SELECT = 17, K_DUPLICATOR = 18,
             // Data.
-            K_LAMBDA = 21, K_END_OF_LIST = 22, K_TRUE = 23, K_FALSE = 24, K_INTEGER = 25,
-            K_BIG_INTEGER = 26, K_STRING = 27, K_UPDATE = 28, K_INSERT = 29, K_RANGE = 30,
-            K_RANGE_FROM = 31, K_RANGE_TO = 32, K_RANGE_FULL = 33, K_IDENTITY = 34,
-            K_CONSTRUCTOR = 35, K_SUPERPOSITION = 36;
+            K_LAMBDA = 19, K_TRUE = 20, K_FALSE = 21, K_INTEGER = 22, K_BIG_INTEGER = 23,
+            K_STRING = 24, K_UPDATE = 25, K_INSERT = 26, K_RANGE = 27, K_RANGE_FROM = 28,
+            K_RANGE_TO = 29, K_RANGE_FULL = 30, K_IDENTITY = 31, K_CONSTRUCTOR = 32,
+            K_SUPERPOSITION = 33;
 
     public abstract static sealed class Agent permits
             // Operators.
             AReference, AStrictOp1, AStrictOp2, AIfThenElse, AExpansion, ANot, AAnd, AOr, ADoUpdate,
-            ADoInsert, ADoRange, ADoRangeFrom, ADoRangeTo, AApplicator, AStrictApplicator,
-            AResolver, ACapture, AMatcher, AConstructorResolver, ASelector, ADuplicator,
+            ADoInsert, ADoRange, ADoRangeFrom, ADoRangeTo, AApplicator, AStrictApplicator, ACapture,
+            AMatcher, ASelector, ADuplicator,
             // Data.
-            ALambda, AEndOfList, ATrue, AFalse, AInteger, ABigInteger, AString, AUpdate, AInsert,
-            ARange, ARangeFrom, ARangeTo, ARangeFull, AIdentity, AConstructor, ASuperposition {
+            ALambda, ATrue, AFalse, AInteger, ABigInteger, AString, AUpdate, AInsert, ARange,
+            ARangeFrom, ARangeTo, ARangeFull, AIdentity, AConstructor, ASuperposition {
         // The agent kind for faster dispatch.
         public final byte kind;
 
@@ -2017,59 +2006,6 @@ public final class Motor {
         }
     }
 
-    public static final class AResolver extends Agent {
-        public final Consumer a;
-        public final Producer b;
-        public final Producer c;
-        public final Consumer d;
-
-        public AResolver() {
-            super(K_RESOLVER);
-            this.a = new Consumer(null);
-            this.b = new Producer(this);
-            this.c = new Producer(this);
-            this.d = new Consumer(null);
-        }
-
-        private void interact() {
-            final AResolver res = this;
-            final Agent data = res.a.chase();
-            switch (data) {
-                case AEndOfList _ -> {
-                    final var lam = new ALambda();
-                    res.b.forward(lam.a);
-                    res.c.forward(lam.b);
-                    lam.c.setProducer(res.d.producer());
-                }
-                case ASuperposition sup -> {
-                    final var resx = new AResolver();
-                    final var resxx = new AResolver();
-                    final var supx = sup; // reuse
-                    final var supxx = new ASuperposition();
-                    final var dup = new ADuplicator(Label.DELTA);
-                    res.b.forward(supx.a);
-                    res.c.forward(supxx.a);
-                    dup.a.setProducer(res.d.producer());
-                    resx.a.setProducer(sup.b.producer());
-                    resxx.a.setProducer(sup.c.producer());
-                    supx.b.setProducer(resx.b);
-                    supx.c.setProducer(resxx.b);
-                    supxx.b.setProducer(resx.c);
-                    supxx.c.setProducer(resxx.c);
-                    resx.d.setProducer(dup.b);
-                    resxx.d.setProducer(dup.c);
-                }
-                default -> {
-                    if (isOperator(data)) {
-                        crash("Operand unresolved: %s", describe(data));
-                    } else {
-                        throw new IllegalStateException();
-                    }
-                }
-            }
-        }
-    }
-
     public static final class ACapture extends Agent {
         public final Consumer a;
         public final Producer b;
@@ -2087,8 +2023,8 @@ public final class Motor {
         private void interact() {
             final ACapture cap = this;
             final Agent data = cap.a.chase();
-            // NOTE: this `switch` must handle all the data agents, except impossible machine data
-            // like `AEndOfList`.
+            // NOTE: this `switch` must handle all the data agents, because a capture can receive
+            // any user value or a superposition.
             switch (data) {
                 case ALambda lam -> {
                     cap.c.forward(lam.a);
@@ -2306,67 +2242,6 @@ public final class Motor {
         }
     }
 
-    public static final class AConstructorResolver extends Agent {
-        public final String name; // interned
-        public final Consumer a;
-        public final Producer b;
-        public final Consumer[] arguments;
-
-        public AConstructorResolver(final String name, final int arity) {
-            super(K_CONSTRUCTOR_RESOLVER);
-            assert name == name.intern()
-                    : String.format("Constructor name not interned: `%s`", name);
-            this.name = name;
-            this.a = new Consumer(null);
-            this.b = new Producer(this);
-            this.arguments = new Consumer[arity];
-            for (int i = 0; i < arity; i++) {
-                arguments[i] = new Consumer(null);
-            }
-        }
-
-        public int arity() {
-            return arguments.length;
-        }
-
-        private void interact() {
-            final AConstructorResolver res = this;
-            final Agent data = res.a.chase();
-            switch (data) {
-                case AEndOfList _ -> {
-                    final var ctr = new AConstructor(res.name, res.arity());
-                    for (int i = 0; i < res.arity(); i++) {
-                        ctr.arguments[i].setProducer(res.arguments[i].producer());
-                    }
-                    res.b.forward(ctr.a);
-                }
-                case ASuperposition sup -> {
-                    final var resx = new AConstructorResolver(res.name, res.arity());
-                    final var resxx = new AConstructorResolver(res.name, res.arity());
-                    final var supx = sup; // reuse
-                    res.b.forward(supx.a);
-                    resx.a.setProducer(sup.b.producer());
-                    resxx.a.setProducer(sup.c.producer());
-                    supx.b.setProducer(resx.b);
-                    supx.c.setProducer(resxx.b);
-                    for (int i = 0; i < res.arity(); i++) {
-                        final var dup = new ADuplicator(Label.DELTA);
-                        dup.a.setProducer(res.arguments[i].producer());
-                        resx.arguments[i].setProducer(dup.b);
-                        resxx.arguments[i].setProducer(dup.c);
-                    }
-                }
-                default -> {
-                    if (isOperator(data)) {
-                        crash("Operand unresolved: %s", describe(data));
-                    } else {
-                        throw new IllegalStateException();
-                    }
-                }
-            }
-        }
-    }
-
     // For a constructor `name`, forwards the output port to its field at position `index`, checking
     // that the constructor is named as expected.
     public static final class ASelector extends Agent {
@@ -2494,10 +2369,6 @@ public final class Motor {
                     dup.b.forward(lamx.a);
                     dup.c.forward(lamxx.a);
                 }
-                case AEndOfList _ -> {
-                    dup.b.forward(AEndOfList.INSTANCE.a);
-                    dup.c.forward(AEndOfList.INSTANCE.a);
-                }
                 case ATrue _ -> {
                     dup.b.forward(ATrue.INSTANCE.a);
                     dup.c.forward(ATrue.INSTANCE.a);
@@ -2568,17 +2439,6 @@ public final class Motor {
             this.a = new Producer(this);
             this.b = new Producer(this);
             this.c = new Consumer(null);
-        }
-    }
-
-    public static final class AEndOfList extends Agent {
-        public static final AEndOfList INSTANCE = new AEndOfList();
-
-        public final Producer a;
-
-        private AEndOfList() {
-            super(K_END_OF_LIST);
-            this.a = new Producer(this);
         }
     }
 
@@ -2804,9 +2664,9 @@ public final class Motor {
 
     private static boolean isOperator(final Agent agent) {
         return switch (agent) {
-            case AReference _,AStrictOp1 _,AStrictOp2 _,AIfThenElse _,AExpansion _,ANot _,AAnd _,AOr _,ADoUpdate _,ADoInsert _,ADoRange _,ADoRangeFrom _,ADoRangeTo _,AApplicator _,AStrictApplicator _,AResolver _,ACapture _,AMatcher _,AConstructorResolver _,ASelector _,ADuplicator _ ->
+            case AReference _,AStrictOp1 _,AStrictOp2 _,AIfThenElse _,AExpansion _,ANot _,AAnd _,AOr _,ADoUpdate _,ADoInsert _,ADoRange _,ADoRangeFrom _,ADoRangeTo _,AApplicator _,AStrictApplicator _,ACapture _,AMatcher _,ASelector _,ADuplicator _ ->
                 true;
-            case ALambda _,AEndOfList _,ATrue _,AFalse _,AInteger _,ABigInteger _,AString _,AUpdate _,AInsert _,ARange _,ARangeFrom _,ARangeTo _,ARangeFull _,AIdentity _,AConstructor _,ASuperposition _ ->
+            case ALambda _,ATrue _,AFalse _,AInteger _,ABigInteger _,AString _,AUpdate _,AInsert _,ARange _,ARangeFrom _,ARangeTo _,ARangeFull _,AIdentity _,AConstructor _,ASuperposition _ ->
                 false;
         };
     }
@@ -2815,7 +2675,7 @@ public final class Motor {
         return switch (agent) {
             case ALambda _,ATrue _,AFalse _,AInteger _,ABigInteger _,AString _,AUpdate _,AInsert _,ARange _,ARangeFrom _,ARangeTo _,ARangeFull _,AIdentity _,AConstructor _ ->
                 true;
-            case AReference _,AStrictOp1 _,AStrictOp2 _,AIfThenElse _,AExpansion _,ANot _,AAnd _,AOr _,ADoUpdate _,ADoInsert _,ADoRange _,ADoRangeFrom _,ADoRangeTo _,AApplicator _,AStrictApplicator _,AResolver _,ACapture _,AMatcher _,AConstructorResolver _,ASelector _,ADuplicator _,AEndOfList _,ASuperposition _ ->
+            case AReference _,AStrictOp1 _,AStrictOp2 _,AIfThenElse _,AExpansion _,ANot _,AAnd _,AOr _,ADoUpdate _,ADoInsert _,ADoRange _,ADoRangeFrom _,ADoRangeTo _,AApplicator _,AStrictApplicator _,ACapture _,AMatcher _,ASelector _,ADuplicator _,ASuperposition _ ->
                 false;
         };
     }
@@ -2845,16 +2705,12 @@ public final class Motor {
             case ADoRangeTo _ -> "to-range construction";
             case AApplicator _ -> "an applicator";
             case AStrictApplicator _ -> "a strict applicator";
-            case AResolver _ -> "a variable-list resolver";
             case ACapture _ -> "a captured variable";
             case AMatcher _ -> "a case-of expression";
-            case AConstructorResolver res ->
-                "a variable-list constructor resolver for `" + res.name + "`";
             case ASelector sel ->
                 String.format("a field selector for `%s` at %d", sel.name, sel.index);
             case ADuplicator _ -> "a duplicator";
             case ALambda _ -> "a lambda function";
-            case AEndOfList _ -> "an end-of-variables marker";
             case ATrue _ -> "the true value";
             case AFalse _ -> "the false value";
             case AInteger i -> Primitives.describe(i.ty());

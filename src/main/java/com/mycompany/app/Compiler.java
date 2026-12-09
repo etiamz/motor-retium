@@ -63,13 +63,12 @@ public final class Compiler {
                 final var result = new Consumer(null);
                 final var fvSet = compile(builder, t, result);
                 final var usages = fvSet.remove(x);
-                final var agent = builder.mkResolver();
-                // This line must goe before setting `agent.d()`'s producer, because it guarantees
+                final var agent = builder.mkLambda();
+                // This line must goe before setting `agent.c()`'s producer, because it guarantees
                 // `result`'s producer to be set.
-                final var captures = capture(builder, agent.a(), fvSet);
-                output.setProducer(agent.b());
-                bind(builder, agent.c(), usages == null ? List.of() : usages);
-                agent.d().setProducer(result.producer());
+                final var captures = capture(builder, output, fvSet, agent.a());
+                bind(builder, agent.b(), usages == null ? List.of() : usages);
+                agent.c().setProducer(result.producer());
                 yield captures;
             }
             case Term.Let(var x, var e, var t) -> {
@@ -112,10 +111,9 @@ public final class Compiler {
                 for (int i = 0; i < arity; i++) {
                     merge(fvSet, compile(builder, ts.get(i), results[i]));
                 }
-                final var agent = builder.mkConstructorResolver(internedName, arity);
+                final var agent = builder.mkConstructor(internedName, arity);
                 // See the same line in the lambda case for the ordering constraint.
-                final var captures = capture(builder, agent.a(), fvSet);
-                output.setProducer(agent.b());
+                final var captures = capture(builder, output, fvSet, agent.a());
                 for (int i = 0; i < arity; i++) {
                     agent.argument(i).setProducer(results[i].producer());
                 }
@@ -365,7 +363,8 @@ public final class Compiler {
     private static TermInterface capture(
             final Template.Builder builder,
             final Consumer head,
-            final TermInterface captures) {
+            final TermInterface captures,
+            final Producer value) {
         Consumer tail = head;
         final var myCaptures = new TermInterface();
         for (final var entry : captures.entrySet()) {
@@ -375,7 +374,7 @@ public final class Compiler {
             bind(builder, cap.c(), entry.getValue());
             tail = cap.d();
         }
-        tail.setProducer(builder.mkEndOfList().a());
+        tail.setProducer(value);
         return myCaptures;
     }
 

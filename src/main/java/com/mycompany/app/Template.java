@@ -20,11 +20,11 @@ public final class Template {
             PRoot,
             // Operators.
             PReference, PStrictOp1, PStrictOp2, PIfThenElse, PExpansion, PNot, PAnd, POr, PDoUpdate,
-            PDoInsert, PDoRange, PDoRangeFrom, PDoRangeTo, PApplicator, PStrictApplicator,
-            PResolver, PCapture, PMatch, PConstructorResolver, PSelect, PDuplicator,
+            PDoInsert, PDoRange, PDoRangeFrom, PDoRangeTo, PApplicator, PStrictApplicator, PCapture,
+            PMatch, PSelect, PDuplicator,
             // Data.
-            PLambda, PEndOfList, PTrue, PFalse, PInteger, PBigInteger, PString, PRangeFull,
-            PIdentity, PConstructor {
+            PLambda, PTrue, PFalse, PInteger, PBigInteger, PString, PRangeFull, PIdentity,
+            PConstructor {
     }
 
     private record PRoot() implements Payload {
@@ -75,18 +75,12 @@ public final class Template {
     private record PStrictApplicator() implements Payload {
     }
 
-    private record PResolver() implements Payload {
-    }
-
     private record PCapture() implements Payload {
     }
 
     private record PMatch(String[] names /* interned */, int[] arities, int nshared)
             implements
                 Payload {
-    }
-
-    private record PConstructorResolver(String name /* interned */, int arity) implements Payload {
     }
 
     private record PSelect(String name /* interned */, int index) implements Payload {
@@ -96,9 +90,6 @@ public final class Template {
     }
 
     private record PLambda() implements Payload {
-    }
-
-    private record PEndOfList() implements Payload {
     }
 
     private record PTrue() implements Payload {
@@ -249,13 +240,6 @@ public final class Template {
                     producers[j++] = agent.b;
                     consumers[i++] = agent.c;
                 }
-                case PResolver _ -> {
-                    final var agent = new Motor.AResolver();
-                    consumers[i++] = agent.a;
-                    producers[j++] = agent.b;
-                    producers[j++] = agent.c;
-                    consumers[i++] = agent.d;
-                }
                 case PCapture _ -> {
                     final var agent = new Motor.ACapture();
                     consumers[i++] = agent.a;
@@ -280,14 +264,6 @@ public final class Template {
                         producers[j++] = port;
                     }
                 }
-                case PConstructorResolver p -> {
-                    final var agent = new Motor.AConstructorResolver(p.name, p.arity);
-                    consumers[i++] = agent.a;
-                    producers[j++] = agent.b;
-                    for (final var port : agent.arguments) {
-                        consumers[i++] = port;
-                    }
-                }
                 case PSelect p -> {
                     final var agent = new Motor.ASelector(p.name, p.index);
                     consumers[i++] = agent.a;
@@ -305,7 +281,6 @@ public final class Template {
                     producers[j++] = agent.b;
                     consumers[i++] = agent.c;
                 }
-                case PEndOfList _ -> producers[j++] = Motor.AEndOfList.INSTANCE.a;
                 case PTrue _ -> producers[j++] = Motor.ATrue.INSTANCE.a;
                 case PFalse _ -> producers[j++] = Motor.AFalse.INSTANCE.a;
                 case PInteger p -> producers[j++] = new Motor.AInteger(p.value).a;
@@ -374,11 +349,10 @@ public final class Template {
                 // Operators.
                 AReference, AStrictOp1, AStrictOp2, AIfThenElse, AExpansion, ANot, AAnd, AOr,
                 ADoUpdate, ADoInsert, ADoRange, ADoRangeFrom, ADoRangeTo, AApplicator,
-                AStrictApplicator, AResolver, ACapture, AMatcher, AConstructorResolver, ASelector,
-                ADuplicator,
+                AStrictApplicator, ACapture, AMatcher, ASelector, ADuplicator,
                 // Data.
-                ALambda, AEndOfList, ATrue, AFalse, AInteger, ABigInteger, AString, ARangeFull,
-                AIdentity, AConstructor {
+                ALambda, ATrue, AFalse, AInteger, ABigInteger, AString, ARangeFull, AIdentity,
+                AConstructor {
         }
 
         // Data agents that can stand in the function position of an application.
@@ -776,36 +750,6 @@ public final class Template {
             }
         }
 
-        public static final class AResolver implements Agent {
-            private final Consumer a;
-            private final Producer b;
-            private final Producer c;
-            private final Consumer d;
-
-            private AResolver() {
-                this.a = new Consumer(null);
-                this.b = new Producer(this);
-                this.c = new Producer(this);
-                this.d = new Consumer(null);
-            }
-
-            public Consumer a() {
-                return a;
-            }
-
-            public Producer b() {
-                return b;
-            }
-
-            public Producer c() {
-                return c;
-            }
-
-            public Consumer d() {
-                return d;
-            }
-        }
-
         public static final class ACapture implements Agent {
             private final Consumer a;
             private final Producer b;
@@ -897,35 +841,6 @@ public final class Template {
             }
         }
 
-        public static final class AConstructorResolver implements Agent {
-            private final String name;
-            private final Consumer a;
-            private final Producer b;
-            private final Consumer[] arguments;
-
-            private AConstructorResolver(final String name, final int arity) {
-                this.name = name.intern();
-                this.a = new Consumer(null);
-                this.b = new Producer(this);
-                this.arguments = new Consumer[arity];
-                for (int i = 0; i < arity; i++) {
-                    this.arguments[i] = new Consumer(null);
-                }
-            }
-
-            public Consumer a() {
-                return a;
-            }
-
-            public Producer b() {
-                return b;
-            }
-
-            public Consumer argument(final int i) {
-                return arguments[i];
-            }
-        }
-
         public static final class ASelector implements Agent {
             private final String name;
             private final int index;
@@ -993,18 +908,6 @@ public final class Template {
 
             public Consumer c() {
                 return c;
-            }
-        }
-
-        public static final class AEndOfList implements Agent {
-            private final Producer a;
-
-            private AEndOfList() {
-                this.a = new Producer(this);
-            }
-
-            public Producer a() {
-                return a;
             }
         }
 
@@ -1196,20 +1099,12 @@ public final class Template {
             return new AStrictApplicator(source);
         }
 
-        public AResolver mkResolver() {
-            return new AResolver();
-        }
-
         public ACapture mkCapture() {
             return new ACapture();
         }
 
         public AMatcher mkMatcher(final String[] names, final int[] arities, final int nshared) {
             return new AMatcher(names, arities, nshared);
-        }
-
-        public AConstructorResolver mkConstructorResolver(final String name, final int arity) {
-            return new AConstructorResolver(name, arity);
         }
 
         public ASelector mkSelector(final String name, final int index) {
@@ -1222,10 +1117,6 @@ public final class Template {
 
         public ALambda mkLambda() {
             return new ALambda();
-        }
-
-        public AEndOfList mkEndOfList() {
-            return new AEndOfList();
         }
 
         public ATrue mkTrue() {
@@ -1288,7 +1179,6 @@ public final class Template {
                 case ADoRangeTo doRng -> List.of(doRng.a);
                 case AApplicator app -> List.of(app.a, app.c);
                 case AStrictApplicator sapp -> List.of(sapp.a, sapp.c);
-                case AResolver res -> List.of(res.a, res.d);
                 case ACapture cap -> List.of(cap.a, cap.d);
                 case AMatcher mat -> {
                     final var result = new ArrayList<Consumer>();
@@ -1297,17 +1187,11 @@ public final class Template {
                     result.addAll(List.of(mat.values));
                     yield result;
                 }
-                case AConstructorResolver res -> {
-                    final var result = new ArrayList<Consumer>();
-                    result.add(res.a);
-                    result.addAll(List.of(res.arguments));
-                    yield result;
-                }
                 case ASelector sel -> List.of(sel.a);
                 case ADuplicator dup -> List.of(dup.a);
                 case ALambda lam -> List.of(lam.c);
                 case AConstructor ctr -> List.of(ctr.arguments);
-                case AReference _,AEndOfList _,ATrue _,AFalse _,AInteger _,ABigInteger _,AString _,ARangeFull _,AIdentity _ ->
+                case AReference _,ATrue _,AFalse _,AInteger _,ABigInteger _,AString _,ARangeFull _,AIdentity _ ->
                     List.of();
             };
         }
@@ -1339,7 +1223,6 @@ public final class Template {
                 case ADoRangeTo doRng -> List.of(doRng.b);
                 case AApplicator app -> List.of(app.b);
                 case AStrictApplicator sapp -> List.of(sapp.b);
-                case AResolver res -> List.of(res.b, res.c);
                 case ACapture cap -> List.of(cap.b, cap.c);
                 case AMatcher mat -> {
                     final var result = new ArrayList<Producer>();
@@ -1354,11 +1237,9 @@ public final class Template {
                     }
                     yield result;
                 }
-                case AConstructorResolver res -> List.of(res.b);
                 case ASelector sel -> List.of(sel.b);
                 case ADuplicator dup -> List.of(dup.b, dup.c);
                 case ALambda lam -> List.of(lam.a, lam.b);
-                case AEndOfList end -> List.of(end.a);
                 case ATrue b -> List.of(b.a);
                 case AFalse b -> List.of(b.a);
                 case AInteger i -> List.of(i.a);
@@ -1388,15 +1269,11 @@ public final class Template {
                 case ADoRangeTo doRng -> new PDoRangeTo(doRng.inclusive);
                 case AApplicator _ -> new PApplicator();
                 case AStrictApplicator _ -> new PStrictApplicator();
-                case AResolver _ -> new PResolver();
                 case ACapture _ -> new PCapture();
                 case AMatcher mat -> new PMatch(mat.names, mat.arities, mat.values.length);
-                case AConstructorResolver res ->
-                    new PConstructorResolver(res.name, res.arguments.length);
                 case ASelector sel -> new PSelect(sel.name, sel.index);
                 case ADuplicator _ -> new PDuplicator();
                 case ALambda _ -> new PLambda();
-                case AEndOfList _ -> new PEndOfList();
                 case ATrue _ -> new PTrue();
                 case AFalse _ -> new PFalse();
                 case AInteger i -> new PInteger(i.value);
@@ -1411,10 +1288,6 @@ public final class Template {
         private static final class Optimizer {
             private static final boolean RESOLVE_CAPTURES = Boolean
                     .parseBoolean(System.getProperty("motor.resolveCaptures", "true"));
-            private static final boolean RESOLVE_LAMBDAS = Boolean
-                    .parseBoolean(System.getProperty("motor.resolveLambdas", "true"));
-            private static final boolean RESOLVE_CONSTRUCTORS = Boolean
-                    .parseBoolean(System.getProperty("motor.resolveConstructors", "true"));
             private static final boolean DUPLICATE_ATOMS = Boolean
                     .parseBoolean(System.getProperty("motor.duplicateAtoms", "true"));
             private static final boolean BETA_REDUCE = Boolean
@@ -1432,12 +1305,6 @@ public final class Template {
                     proceed = false;
                     if (RESOLVE_CAPTURES) {
                         resolveCaptures(root, new HashSet<>());
-                    }
-                    if (RESOLVE_LAMBDAS) {
-                        resolveLambdas(root, new HashSet<>());
-                    }
-                    if (RESOLVE_CONSTRUCTORS) {
-                        resolveConstructors(root, new HashSet<>());
                     }
                     if (DUPLICATE_ATOMS) {
                         duplicateAtoms(root, new HashSet<>());
@@ -1512,10 +1379,6 @@ public final class Template {
                         resolveCaptures(sapp.a, visitedSet);
                         resolveCaptures(sapp.c, visitedSet);
                     }
-                    case AResolver res -> {
-                        resolveCaptures(res.a, visitedSet);
-                        resolveCaptures(res.d, visitedSet);
-                    }
                     case ACapture cap -> {
                         resolveCaptures(cap.a, visitedSet);
                         resolveCaptures(cap.d, visitedSet);
@@ -1529,7 +1392,7 @@ public final class Template {
                             case ARangeFull _ -> true;
                             case AIdentity _ -> true;
                             case AConstructor _ -> true;
-                            case ARoot _,AReference _,AStrictOp1 _,AStrictOp2 _,AIfThenElse _,AExpansion _,ANot _,AAnd _,AOr _,ADoUpdate _,ADoInsert _,ADoRange _,ADoRangeFrom _,ADoRangeTo _,AApplicator _,AStrictApplicator _,AResolver _,ACapture _,AMatcher _,AConstructorResolver _,ASelector _,ADuplicator _,ALambda _,AEndOfList _ ->
+                            case ARoot _,AReference _,AStrictOp1 _,AStrictOp2 _,AIfThenElse _,AExpansion _,ANot _,AAnd _,AOr _,ADoUpdate _,ADoInsert _,ADoRange _,ADoRangeFrom _,ADoRangeTo _,AApplicator _,AStrictApplicator _,ACapture _,AMatcher _,ASelector _,ADuplicator _,ALambda _ ->
                                 false;
                             case null -> false;
                         };
@@ -1548,12 +1411,6 @@ public final class Template {
                             resolveCaptures(value, visitedSet);
                         }
                     }
-                    case AConstructorResolver res -> {
-                        resolveCaptures(res.a, visitedSet);
-                        for (final Consumer argument : res.arguments) {
-                            resolveCaptures(argument, visitedSet);
-                        }
-                    }
                     case ASelector sel -> {
                         resolveCaptures(sel.a, visitedSet);
                     }
@@ -1568,238 +1425,7 @@ public final class Template {
                             resolveCaptures(argument, visitedSet);
                         }
                     }
-                    case ARoot _,AReference _,AEndOfList _,ATrue _,AFalse _,AInteger _,ABigInteger _,AString _,ARangeFull _,AIdentity _ ->
-                        {
-                        }
-                }
-            }
-
-            // Interacts lambda resolvers with an `AEndOfList` agent, turning the former ones into
-            // ready, capture-free lambdas.
-            private void resolveLambdas(final Consumer p, final Set<Agent> visitedSet) {
-                final Agent agent = p.chase();
-                if (agent == null || !visitedSet.add(agent)) {
-                    return;
-                }
-                switch (agent) {
-                    case AStrictOp1 op1 -> {
-                        resolveLambdas(op1.a, visitedSet);
-                    }
-                    case AStrictOp2 op2 -> {
-                        resolveLambdas(op2.a, visitedSet);
-                        resolveLambdas(op2.c, visitedSet);
-                    }
-                    case AIfThenElse ite -> {
-                        resolveLambdas(ite.a, visitedSet);
-                        resolveLambdas(ite.c, visitedSet);
-                        resolveLambdas(ite.d, visitedSet);
-                        for (final Consumer value : ite.values) {
-                            resolveLambdas(value, visitedSet);
-                        }
-                    }
-                    case AExpansion exp -> {
-                        for (final Consumer imported : exp.imports.values()) {
-                            resolveLambdas(imported, visitedSet);
-                        }
-                    }
-                    case ANot not -> {
-                        resolveLambdas(not.a, visitedSet);
-                    }
-                    case AAnd and -> {
-                        resolveLambdas(and.a, visitedSet);
-                        resolveLambdas(and.c, visitedSet);
-                    }
-                    case AOr or -> {
-                        resolveLambdas(or.a, visitedSet);
-                        resolveLambdas(or.c, visitedSet);
-                    }
-                    case ADoUpdate doUpd -> {
-                        resolveLambdas(doUpd.a, visitedSet);
-                        resolveLambdas(doUpd.c, visitedSet);
-                    }
-                    case ADoInsert doIns -> {
-                        resolveLambdas(doIns.a, visitedSet);
-                        resolveLambdas(doIns.c, visitedSet);
-                    }
-                    case ADoRange doRng -> {
-                        resolveLambdas(doRng.a, visitedSet);
-                        resolveLambdas(doRng.c, visitedSet);
-                    }
-                    case ADoRangeFrom doRng -> {
-                        resolveLambdas(doRng.a, visitedSet);
-                    }
-                    case ADoRangeTo doRng -> {
-                        resolveLambdas(doRng.a, visitedSet);
-                    }
-                    case AApplicator app -> {
-                        resolveLambdas(app.a, visitedSet);
-                        resolveLambdas(app.c, visitedSet);
-                    }
-                    case AStrictApplicator sapp -> {
-                        resolveLambdas(sapp.a, visitedSet);
-                        resolveLambdas(sapp.c, visitedSet);
-                    }
-                    case AResolver res -> {
-                        resolveLambdas(res.a, visitedSet);
-                        resolveLambdas(res.d, visitedSet);
-                        if (res.a.chase() instanceof AEndOfList) {
-                            final var lam = new ALambda();
-                            res.b.forward(lam.a);
-                            res.c.forward(lam.b);
-                            lam.c.setProducer(res.d.producer());
-                            proceed = true;
-                        }
-                    }
-                    case ACapture cap -> {
-                        resolveLambdas(cap.a, visitedSet);
-                        resolveLambdas(cap.d, visitedSet);
-                    }
-                    case AMatcher mat -> {
-                        resolveLambdas(mat.a, visitedSet);
-                        for (final Consumer handler : mat.handlers) {
-                            resolveLambdas(handler, visitedSet);
-                        }
-                        for (final Consumer value : mat.values) {
-                            resolveLambdas(value, visitedSet);
-                        }
-                    }
-                    case AConstructorResolver res -> {
-                        resolveLambdas(res.a, visitedSet);
-                        for (final Consumer argument : res.arguments) {
-                            resolveLambdas(argument, visitedSet);
-                        }
-                    }
-                    case ASelector sel -> {
-                        resolveLambdas(sel.a, visitedSet);
-                    }
-                    case ADuplicator dup -> {
-                        resolveLambdas(dup.a, visitedSet);
-                    }
-                    case ALambda lam -> {
-                        resolveLambdas(lam.c, visitedSet);
-                    }
-                    case AConstructor ctr -> {
-                        for (final Consumer argument : ctr.arguments) {
-                            resolveLambdas(argument, visitedSet);
-                        }
-                    }
-                    case ARoot _,AReference _,AEndOfList _,ATrue _,AFalse _,AInteger _,ABigInteger _,AString _,ARangeFull _,AIdentity _ ->
-                        {
-                        }
-                }
-            }
-
-            // Interacts constructor resolvers with an `AEndOfList` agent, turning the former ones
-            // into ready, capture-free constructors.
-            private void resolveConstructors(final Consumer p, final Set<Agent> visitedSet) {
-                final Agent agent = p.chase();
-                if (agent == null || !visitedSet.add(agent)) {
-                    return;
-                }
-                switch (agent) {
-                    case AStrictOp1 op1 -> {
-                        resolveConstructors(op1.a, visitedSet);
-                    }
-                    case AStrictOp2 op2 -> {
-                        resolveConstructors(op2.a, visitedSet);
-                        resolveConstructors(op2.c, visitedSet);
-                    }
-                    case AIfThenElse ite -> {
-                        resolveConstructors(ite.a, visitedSet);
-                        resolveConstructors(ite.c, visitedSet);
-                        resolveConstructors(ite.d, visitedSet);
-                        for (final Consumer value : ite.values) {
-                            resolveConstructors(value, visitedSet);
-                        }
-                    }
-                    case AExpansion exp -> {
-                        for (final Consumer imported : exp.imports.values()) {
-                            resolveConstructors(imported, visitedSet);
-                        }
-                    }
-                    case ANot not -> {
-                        resolveConstructors(not.a, visitedSet);
-                    }
-                    case AAnd and -> {
-                        resolveConstructors(and.a, visitedSet);
-                        resolveConstructors(and.c, visitedSet);
-                    }
-                    case AOr or -> {
-                        resolveConstructors(or.a, visitedSet);
-                        resolveConstructors(or.c, visitedSet);
-                    }
-                    case ADoUpdate doUpd -> {
-                        resolveConstructors(doUpd.a, visitedSet);
-                        resolveConstructors(doUpd.c, visitedSet);
-                    }
-                    case ADoInsert doIns -> {
-                        resolveConstructors(doIns.a, visitedSet);
-                        resolveConstructors(doIns.c, visitedSet);
-                    }
-                    case ADoRange doRng -> {
-                        resolveConstructors(doRng.a, visitedSet);
-                        resolveConstructors(doRng.c, visitedSet);
-                    }
-                    case ADoRangeFrom doRng -> {
-                        resolveConstructors(doRng.a, visitedSet);
-                    }
-                    case ADoRangeTo doRng -> {
-                        resolveConstructors(doRng.a, visitedSet);
-                    }
-                    case AApplicator app -> {
-                        resolveConstructors(app.a, visitedSet);
-                        resolveConstructors(app.c, visitedSet);
-                    }
-                    case AStrictApplicator sapp -> {
-                        resolveConstructors(sapp.a, visitedSet);
-                        resolveConstructors(sapp.c, visitedSet);
-                    }
-                    case AResolver res -> {
-                        resolveConstructors(res.a, visitedSet);
-                        resolveConstructors(res.d, visitedSet);
-                    }
-                    case ACapture cap -> {
-                        resolveConstructors(cap.a, visitedSet);
-                        resolveConstructors(cap.d, visitedSet);
-                    }
-                    case AMatcher mat -> {
-                        resolveConstructors(mat.a, visitedSet);
-                        for (final Consumer handler : mat.handlers) {
-                            resolveConstructors(handler, visitedSet);
-                        }
-                        for (final Consumer value : mat.values) {
-                            resolveConstructors(value, visitedSet);
-                        }
-                    }
-                    case AConstructorResolver res -> {
-                        resolveConstructors(res.a, visitedSet);
-                        for (final Consumer argument : res.arguments) {
-                            resolveConstructors(argument, visitedSet);
-                        }
-                        if (res.a.chase() instanceof AEndOfList) {
-                            final var ctr = new AConstructor(res.name, res.arguments.length);
-                            for (int i = 0; i < res.arguments.length; i++) {
-                                ctr.arguments[i].setProducer(res.arguments[i].producer());
-                            }
-                            res.b.forward(ctr.a);
-                            proceed = true;
-                        }
-                    }
-                    case ASelector sel -> {
-                        resolveConstructors(sel.a, visitedSet);
-                    }
-                    case ADuplicator dup -> {
-                        resolveConstructors(dup.a, visitedSet);
-                    }
-                    case ALambda lam -> {
-                        resolveConstructors(lam.c, visitedSet);
-                    }
-                    case AConstructor ctr -> {
-                        for (final Consumer argument : ctr.arguments) {
-                            resolveConstructors(argument, visitedSet);
-                        }
-                    }
-                    case ARoot _,AReference _,AEndOfList _,ATrue _,AFalse _,AInteger _,ABigInteger _,AString _,ARangeFull _,AIdentity _ ->
+                    case ARoot _,AReference _,ATrue _,AFalse _,AInteger _,ABigInteger _,AString _,ARangeFull _,AIdentity _ ->
                         {
                         }
                 }
@@ -1870,10 +1496,6 @@ public final class Template {
                         duplicateAtoms(sapp.a, visitedSet);
                         duplicateAtoms(sapp.c, visitedSet);
                     }
-                    case AResolver res -> {
-                        duplicateAtoms(res.a, visitedSet);
-                        duplicateAtoms(res.d, visitedSet);
-                    }
                     case ACapture cap -> {
                         duplicateAtoms(cap.a, visitedSet);
                         duplicateAtoms(cap.d, visitedSet);
@@ -1887,19 +1509,12 @@ public final class Template {
                             duplicateAtoms(value, visitedSet);
                         }
                     }
-                    case AConstructorResolver res -> {
-                        duplicateAtoms(res.a, visitedSet);
-                        for (final Consumer argument : res.arguments) {
-                            duplicateAtoms(argument, visitedSet);
-                        }
-                    }
                     case ASelector sel -> {
                         duplicateAtoms(sel.a, visitedSet);
                     }
                     case ADuplicator dup -> {
                         duplicateAtoms(dup.a, visitedSet);
                         final Producer copy = switch (dup.a.chase()) {
-                            case AEndOfList _ -> new AEndOfList().a;
                             case ATrue _ -> new ATrue().a;
                             case AFalse _ -> new AFalse().a;
                             case AInteger i -> new AInteger(i.value).a;
@@ -1909,7 +1524,7 @@ public final class Template {
                             case AIdentity _ -> new AIdentity().a;
                             case AConstructor ctr when ctr.isNullary() ->
                                 new AConstructor(ctr.name, 0).a;
-                            case ARoot _,AReference _,AStrictOp1 _,AStrictOp2 _,AIfThenElse _,AExpansion _,ANot _,AAnd _,AOr _,ADoUpdate _,ADoInsert _,ADoRange _,ADoRangeFrom _,ADoRangeTo _,AApplicator _,AStrictApplicator _,AResolver _,ACapture _,AMatcher _,AConstructorResolver _,ASelector _,ADuplicator _,ALambda _,AConstructor _ ->
+                            case ARoot _,AReference _,AStrictOp1 _,AStrictOp2 _,AIfThenElse _,AExpansion _,ANot _,AAnd _,AOr _,ADoUpdate _,ADoInsert _,ADoRange _,ADoRangeFrom _,ADoRangeTo _,AApplicator _,AStrictApplicator _,ACapture _,AMatcher _,ASelector _,ADuplicator _,ALambda _,AConstructor _ ->
                                 null;
                             case null -> null;
                         };
@@ -1927,7 +1542,7 @@ public final class Template {
                             duplicateAtoms(argument, visitedSet);
                         }
                     }
-                    case ARoot _,AReference _,AEndOfList _,ATrue _,AFalse _,AInteger _,ABigInteger _,AString _,ARangeFull _,AIdentity _ ->
+                    case ARoot _,AReference _,ATrue _,AFalse _,AInteger _,ABigInteger _,AString _,ARangeFull _,AIdentity _ ->
                         {
                         }
                 }
@@ -2005,10 +1620,6 @@ public final class Template {
                             case INFERRED -> beta(sapp.a, sapp.b, sapp.c);
                         }
                     }
-                    case AResolver res -> {
-                        betaReduce(res.a, visitedSet);
-                        betaReduce(res.d, visitedSet);
-                    }
                     case ACapture cap -> {
                         betaReduce(cap.a, visitedSet);
                         betaReduce(cap.d, visitedSet);
@@ -2020,12 +1631,6 @@ public final class Template {
                         }
                         for (final Consumer value : mat.values) {
                             betaReduce(value, visitedSet);
-                        }
-                    }
-                    case AConstructorResolver res -> {
-                        betaReduce(res.a, visitedSet);
-                        for (final Consumer argument : res.arguments) {
-                            betaReduce(argument, visitedSet);
                         }
                     }
                     case ASelector sel -> {
@@ -2042,7 +1647,7 @@ public final class Template {
                             betaReduce(argument, visitedSet);
                         }
                     }
-                    case ARoot _,AReference _,AEndOfList _,ATrue _,AFalse _,AInteger _,ABigInteger _,AString _,ARangeFull _,AIdentity _ ->
+                    case ARoot _,AReference _,ATrue _,AFalse _,AInteger _,ABigInteger _,AString _,ARangeFull _,AIdentity _ ->
                         {
                         }
                 }
