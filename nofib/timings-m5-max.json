@@ -8,94 +8,94 @@
     "ghc": "The Glorious Glasgow Haskell Compilation System, version 9.10.3",
     "data": {
         "imaginary/peano-exponentiation": {
-            "motor-retium OpenJDK G1": 5.41,
-            "motor-retium OpenJDK ParallelGC": 5.6,
-            "motor-retium GraalVM G1": 4.58,
-            "motor-retium GraalVM ParallelGC": 4.62,
-            "GHC -O0": 0.48,
-            "GHC -O2": 0.48,
-            "GHC bytecode": 0.62
+            "motor-retium OpenJDK G1": 4.11,
+            "motor-retium OpenJDK ParallelGC": 4.36,
+            "motor-retium GraalVM G1": 3.68,
+            "motor-retium GraalVM ParallelGC": 3.55,
+            "GHC -O0": 0.39,
+            "GHC -O2": 0.42,
+            "GHC bytecode": 0.56
         },
         "imaginary/primes": {
-            "motor-retium OpenJDK G1": 5.88,
-            "motor-retium OpenJDK ParallelGC": 6.45,
-            "motor-retium GraalVM G1": 5.03,
-            "motor-retium GraalVM ParallelGC": 5.07,
-            "GHC -O0": 0.43,
-            "GHC -O2": 0.45,
+            "motor-retium OpenJDK G1": 4.99,
+            "motor-retium OpenJDK ParallelGC": 5.48,
+            "motor-retium GraalVM G1": 4.25,
+            "motor-retium GraalVM ParallelGC": 4.34,
+            "GHC -O0": 0.36,
+            "GHC -O2": 0.37,
             "GHC bytecode": 0.35
         },
         "imaginary/queens": {
-            "motor-retium OpenJDK G1": 2.46,
-            "motor-retium OpenJDK ParallelGC": 3.01,
-            "motor-retium GraalVM G1": 2.39,
-            "motor-retium GraalVM ParallelGC": 2.32,
-            "GHC -O0": 0.48,
+            "motor-retium OpenJDK G1": 2.42,
+            "motor-retium OpenJDK ParallelGC": 3.0,
+            "motor-retium GraalVM G1": 2.13,
+            "motor-retium GraalVM ParallelGC": 2.65,
+            "GHC -O0": 0.47,
             "GHC -O2": 0.4,
-            "GHC bytecode": 0.8
+            "GHC bytecode": 0.79
         },
         "imaginary/takeuchi": {
-            "motor-retium OpenJDK G1": 17.55,
-            "motor-retium OpenJDK ParallelGC": 28.67,
-            "motor-retium GraalVM G1": 14.11,
-            "motor-retium GraalVM ParallelGC": 13.08,
-            "GHC -O0": 5.86,
-            "GHC -O2": 0.72,
-            "GHC bytecode": 57.57
+            "motor-retium OpenJDK G1": 40.77,
+            "motor-retium OpenJDK ParallelGC": 27.72,
+            "motor-retium GraalVM G1": 13.81,
+            "motor-retium GraalVM ParallelGC": 12.56,
+            "GHC -O0": 5.51,
+            "GHC -O2": 0.73,
+            "GHC bytecode": 57.08
         },
         "parallel/coins": {
-            "motor-retium OpenJDK G1": 14.37,
-            "motor-retium OpenJDK ParallelGC": 9.33,
-            "motor-retium GraalVM G1": 7.39,
-            "motor-retium GraalVM ParallelGC": 7.09,
-            "GHC -O0": 3.48,
-            "GHC -O2": 0.76,
-            "GHC bytecode": 41.22
+            "motor-retium OpenJDK G1": 10.6,
+            "motor-retium OpenJDK ParallelGC": 8.58,
+            "motor-retium GraalVM G1": 7.28,
+            "motor-retium GraalVM ParallelGC": 6.92,
+            "GHC -O0": 3.31,
+            "GHC -O2": 0.66,
+            "GHC bytecode": 41.81
         },
         "parallel/fibonacci": {
-            "motor-retium OpenJDK G1": 17.48,
-            "motor-retium OpenJDK ParallelGC": 22.07,
-            "motor-retium GraalVM G1": 12.29,
-            "motor-retium GraalVM ParallelGC": 11.92,
-            "GHC -O0": 15.05,
-            "GHC -O2": 0.89,
-            "GHC bytecode": 149.87
+            "motor-retium OpenJDK G1": 17.82,
+            "motor-retium OpenJDK ParallelGC": 19.09,
+            "motor-retium GraalVM G1": 12.15,
+            "motor-retium GraalVM ParallelGC": 11.94,
+            "GHC -O0": 15.04,
+            "GHC -O2": 0.87,
+            "GHC bytecode": 150.88
         },
         "parallel/matrix-multiplication": {
-            "motor-retium OpenJDK G1": 1.98,
-            "motor-retium OpenJDK ParallelGC": 2.65,
-            "motor-retium GraalVM G1": 1.77,
-            "motor-retium GraalVM ParallelGC": 1.7,
+            "motor-retium OpenJDK G1": 1.99,
+            "motor-retium OpenJDK ParallelGC": 2.33,
+            "motor-retium GraalVM G1": 1.78,
+            "motor-retium GraalVM ParallelGC": 1.77,
             "GHC -O0": 0.48,
-            "GHC -O2": 0.47,
-            "GHC bytecode": 0.93
+            "GHC -O2": 0.46,
+            "GHC bytecode": 0.87
         },
         "spectral/gcd": {
-            "motor-retium OpenJDK G1": 1.44,
-            "motor-retium OpenJDK ParallelGC": 1.62,
-            "motor-retium GraalVM G1": 1.29,
-            "motor-retium GraalVM ParallelGC": 1.22,
-            "GHC -O0": 0.35,
-            "GHC -O2": 0.38,
+            "motor-retium OpenJDK G1": 1.17,
+            "motor-retium OpenJDK ParallelGC": 1.44,
+            "motor-retium GraalVM G1": 1.07,
+            "motor-retium GraalVM ParallelGC": 1.05,
+            "GHC -O0": 0.34,
+            "GHC -O2": 0.36,
             "GHC bytecode": 0.3
         },
         "spectral/lcss": {
-            "motor-retium OpenJDK G1": 4.9,
-            "motor-retium OpenJDK ParallelGC": 4.98,
-            "motor-retium GraalVM G1": 5.21,
-            "motor-retium GraalVM ParallelGC": 4.84,
-            "GHC -O0": 0.55,
-            "GHC -O2": 0.53,
-            "GHC bytecode": 1.02
+            "motor-retium OpenJDK G1": 4.32,
+            "motor-retium OpenJDK ParallelGC": 4.29,
+            "motor-retium GraalVM G1": 3.82,
+            "motor-retium GraalVM ParallelGC": 3.61,
+            "GHC -O0": 0.47,
+            "GHC -O2": 0.58,
+            "GHC bytecode": 1.01
         },
         "spectral/life": {
-            "motor-retium OpenJDK G1": 1.56,
-            "motor-retium OpenJDK ParallelGC": 1.9,
-            "motor-retium GraalVM G1": 1.37,
-            "motor-retium GraalVM ParallelGC": 1.32,
-            "GHC -O0": 0.37,
-            "GHC -O2": 0.44,
-            "GHC bytecode": 0.35
+            "motor-retium OpenJDK G1": 1.4,
+            "motor-retium OpenJDK ParallelGC": 1.73,
+            "motor-retium GraalVM G1": 1.22,
+            "motor-retium GraalVM ParallelGC": 1.15,
+            "GHC -O0": 0.47,
+            "GHC -O2": 0.38,
+            "GHC bytecode": 0.33
         }
     }
 }
