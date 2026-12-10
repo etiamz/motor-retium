@@ -75,7 +75,8 @@ def _timings(rete: Path) -> _Timings:
         "motor-retium OpenJDK ParallelGC": _motor_openjdk_parallel_gc(rete),
         "motor-retium GraalVM G1": _motor_graalvm_g1_gc(rete),
         "motor-retium GraalVM ParallelGC": _motor_graalvm_parallel_gc(rete),
-        "GHC -O0 -fstrictness": _ghc(haskell),
+        "GHC -O0 -fstrictness": _ghc(haskell, "-O0", "-fstrictness"),
+        "GHC -O2": _ghc(haskell, "-O2"),
     }
 
 
@@ -114,20 +115,22 @@ def _motor(rete: Path, jvm: str, *flags: str) -> _Seconds:
     )
 
 
-def _ghc(haskell: Path) -> _Seconds:
+def _ghc(haskell: Path, *flags: str) -> _Seconds:
     with tempfile.TemporaryDirectory() as directory:
         binary = Path(directory) / "benchmark"
-        flags = [
-            "-O0",
-            "-fstrictness",
-            "-package",
-            "bytestring",
-            "-outputdir",
-            directory,
-            "-o",
-            binary,
-        ]
-        run(["ghc", *flags, haskell])
+        run(
+            [
+                "ghc",
+                *flags,
+                "-package",
+                "bytestring",
+                "-outputdir",
+                directory,
+                "-o",
+                binary,
+                haskell,
+            ]
+        )
         return _measure([binary])
 
 
