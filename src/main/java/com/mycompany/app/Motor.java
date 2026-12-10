@@ -23,7 +23,10 @@ public final class Motor {
 
     private static final boolean STATS = Boolean.getBoolean("motor.stats");
 
-    private static final Producer[] NO_IMPORTS = new Producer[0];
+    // The canonical empty array of consumers to avoid unnecessary allocations.
+    private static final Consumer[] NO_CONSUMERS = new Consumer[0];
+    // Same for producers.
+    private static final Producer[] NO_PRODUCERS = new Producer[0];
 
     private static ForkJoinPool POOL;
     private static Map<String, Template> BOOK;
@@ -393,7 +396,7 @@ public final class Motor {
             if (body == null) {
                 crash("Cannot resolve a reference to `%s`", name);
             }
-            body.materialize(p, NO_IMPORTS);
+            body.materialize(p, NO_PRODUCERS);
         }
     }
 
@@ -1414,8 +1417,8 @@ public final class Motor {
             this.b = new Producer(this);
             this.c = new Consumer(null);
             this.d = new Consumer(null);
-            this.values = new Consumer[nshared];
-            this.binders = new Producer[2 * nshared];
+            this.values = consumerArray(nshared);
+            this.binders = producerArray(2 * nshared);
             for (int i = 0; i < nshared; i++) {
                 this.values[i] = new Consumer(null);
             }
@@ -1502,14 +1505,14 @@ public final class Motor {
             super(K_EXPANSION);
             this.template = template;
             this.a = new Producer(this);
-            this.imports = new Consumer[template.nimports()];
+            this.imports = consumerArray(template.nimports());
             for (int i = 0; i < imports.length; i++) {
                 imports[i] = new Consumer(null);
             }
         }
 
         private void interact(final Consumer p) {
-            final var producers = new Producer[imports.length];
+            final var producers = producerArray(imports.length);
             for (int i = 0; i < imports.length; i++) {
                 producers[i] = imports[i].producer();
             }
@@ -2159,7 +2162,7 @@ public final class Motor {
             this.names = names;
             this.a = new Consumer(null);
             this.b = new Producer(this);
-            this.handlers = new Consumer[names.length];
+            this.handlers = consumerArray(names.length);
             this.arities = arities;
             int nparameters = 0;
             for (int i = 0; i < names.length; i++) {
@@ -2168,9 +2171,9 @@ public final class Motor {
                 handlers[i] = new Consumer(null);
                 nparameters += arities[i];
             }
-            this.parameters = new Producer[nparameters];
-            this.values = new Consumer[nshared];
-            this.binders = new Producer[nshared * names.length];
+            this.parameters = producerArray(nparameters);
+            this.values = consumerArray(nshared);
+            this.binders = producerArray(nshared * names.length);
             for (int i = 0; i < nparameters; i++) {
                 this.parameters[i] = new Producer(this);
             }
@@ -2691,7 +2694,7 @@ public final class Motor {
                     : String.format("Constructor name not interned: `%s`", name);
             this.name = name;
             this.a = new Producer(this);
-            this.arguments = new Consumer[arity];
+            this.arguments = consumerArray(arity);
             for (int i = 0; i < arity; i++) {
                 arguments[i] = new Consumer(null);
             }
@@ -2707,16 +2710,13 @@ public final class Motor {
     }
 
     public abstract static sealed class Closure extends Agent permits ALambda, AConstructor {
-        private static final Consumer[] NO_VALUES = new Consumer[0];
-        private static final Producer[] NO_BINDERS = new Producer[0];
-
         private Consumer[] values;
         private Producer[] binders;
 
         private Closure(final byte kind, final int ncaptures) {
             super(kind);
-            this.values = ncaptures == 0 ? NO_VALUES : new Consumer[ncaptures];
-            this.binders = ncaptures == 0 ? NO_BINDERS : new Producer[ncaptures];
+            this.values = consumerArray(ncaptures);
+            this.binders = producerArray(ncaptures);
             for (int i = 0; i < ncaptures; i++) {
                 this.values[i] = new Consumer(null);
                 this.binders[i] = new Producer(this);
@@ -2751,8 +2751,8 @@ public final class Motor {
                 tail = cap.d;
             }
             tail.setProducer(value);
-            values = NO_VALUES;
-            binders = NO_BINDERS;
+            values = NO_CONSUMERS;
+            binders = NO_PRODUCERS;
             return CaptureResult.SUCCESS;
         }
     }
@@ -2767,6 +2767,14 @@ public final class Motor {
 
     private enum CaptureResult {
         SUCCESS, NO_CAPTURES
+    }
+
+    private static Consumer[] consumerArray(final int length) {
+        return length == 0 ? NO_CONSUMERS : new Consumer[length];
+    }
+
+    private static Producer[] producerArray(final int length) {
+        return length == 0 ? NO_PRODUCERS : new Producer[length];
     }
 
     private static boolean isOperator(final Agent agent) {
