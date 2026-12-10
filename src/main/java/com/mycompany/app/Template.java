@@ -16,19 +16,21 @@ public final class Template {
     private sealed interface Payload permits
             // The interface.
             PRoot,
+            // Shared producers.
+            PSharedAtom,
             // Operators.
-            PReference, PStrictOp1, PStrictOp2, PIfThenElse, PExpansion, PNot, PAnd, POr, PDoUpdate,
-            PDoInsert, PDoRange, PDoRangeFrom, PDoRangeTo, PApplicator, PStrictApplicator, PCapture,
-            PMatch, PSelect, PDuplicator,
+            PStrictOp1, PStrictOp2, PIfThenElse, PExpansion, PNot, PAnd, POr, PDoUpdate, PDoInsert,
+            PDoRange, PDoRangeFrom, PDoRangeTo, PApplicator, PStrictApplicator, PCapture, PMatch,
+            PSelect, PDuplicator,
             // Data.
-            PLambda, PTrue, PFalse, PInteger, PBigInteger, PString, PRangeFull, PIdentity,
-            PConstructor {
+            PLambda, PConstructor {
     }
 
     private record PRoot() implements Payload {
     }
 
-    private record PReference(String name) implements Payload {
+    // Rewrites may forward other ports to this producer, but must never forward or erase it.
+    private record PSharedAtom(Port.Producer producer) implements Payload {
     }
 
     private record PStrictOp1(StrictOp1 op) implements Payload {
@@ -90,27 +92,6 @@ public final class Template {
     private record PLambda(int ncaptures) implements Payload {
     }
 
-    private record PTrue() implements Payload {
-    }
-
-    private record PFalse() implements Payload {
-    }
-
-    private record PInteger(CheckedInteger.Value value) implements Payload {
-    }
-
-    private record PBigInteger(MyBigInteger value) implements Payload {
-    }
-
-    private record PString(MyString value) implements Payload {
-    }
-
-    private record PRangeFull() implements Payload {
-    }
-
-    private record PIdentity() implements Payload {
-    }
-
     private record PConstructor(String name /* interned */, int arity, int ncaptures)
             implements
                 Payload {
@@ -151,7 +132,7 @@ public final class Template {
         for (final Payload payload : payloads) {
             switch (payload) {
                 case PRoot _ -> consumers[i++] = consumer;
-                case PReference p -> producers[j++] = new Motor.AReference(p.name).a;
+                case PSharedAtom p -> producers[j++] = p.producer();
                 case PStrictOp1 p -> {
                     final var agent = new Motor.AStrictOp1(p.op);
                     consumers[i++] = agent.a;
@@ -285,13 +266,6 @@ public final class Template {
                         producers[j++] = agent.binder(k);
                     }
                 }
-                case PTrue _ -> producers[j++] = Motor.ATrue.INSTANCE.a;
-                case PFalse _ -> producers[j++] = Motor.AFalse.INSTANCE.a;
-                case PInteger p -> producers[j++] = new Motor.AInteger(p.value).a;
-                case PBigInteger p -> producers[j++] = new Motor.ABigInteger(p.value).a;
-                case PString p -> producers[j++] = new Motor.AString(p.value).a;
-                case PRangeFull _ -> producers[j++] = Motor.ARangeFull.INSTANCE.a;
-                case PIdentity _ -> producers[j++] = Motor.AIdentity.INSTANCE.a;
                 case PConstructor p -> {
                     final var agent = new Motor.AConstructor(p.name, p.arity, p.ncaptures);
                     producers[j++] = agent.a;
@@ -1455,6 +1429,9 @@ public final class Template {
         }
 
         public AConstructor mkConstructor(final String name, final int arity, final int ncaptures) {
+            if (arity == 0 && ncaptures != 0) {
+                throw new IllegalArgumentException("A nullary constructor cannot have captures");
+            }
             return new AConstructor(name, arity, ncaptures);
         }
 
@@ -1465,7 +1442,7 @@ public final class Template {
         private static Payload buildPayload(final Agent agent) {
             return switch (agent) {
                 case ARoot _ -> new PRoot();
-                case AReference ref -> new PReference(ref.name);
+                case AReference ref -> new PSharedAtom(new Motor.AReference(ref.name).a);
                 case AStrictOp1 op1 -> new PStrictOp1(op1.op);
                 case AStrictOp2 op2 -> new PStrictOp2(op2.op);
                 case AIfThenElse ite -> new PIfThenElse(ite.values.length);
@@ -1485,13 +1462,15 @@ public final class Template {
                 case ASelector sel -> new PSelect(sel.name, sel.index);
                 case ADuplicator _ -> new PDuplicator();
                 case ALambda lam -> new PLambda(lam.values.length);
-                case ATrue _ -> new PTrue();
-                case AFalse _ -> new PFalse();
-                case AInteger i -> new PInteger(i.value);
-                case ABigInteger i -> new PBigInteger(i.value);
-                case AString s -> new PString(s.value);
-                case ARangeFull _ -> new PRangeFull();
-                case AIdentity _ -> new PIdentity();
+                case ATrue _ -> new PSharedAtom(Motor.ATrue.INSTANCE.a);
+                case AFalse _ -> new PSharedAtom(Motor.AFalse.INSTANCE.a);
+                case AInteger i -> new PSharedAtom(new Motor.AInteger(i.value).a);
+                case ABigInteger i -> new PSharedAtom(new Motor.ABigInteger(i.value).a);
+                case AString s -> new PSharedAtom(new Motor.AString(s.value).a);
+                case ARangeFull _ -> new PSharedAtom(Motor.ARangeFull.INSTANCE.a);
+                case AIdentity _ -> new PSharedAtom(Motor.AIdentity.INSTANCE.a);
+                case AConstructor ctr when ctr.isNullary() ->
+                    new PSharedAtom(new Motor.AConstructor(ctr.name, 0).a);
                 case AConstructor ctr ->
                     new PConstructor(ctr.name, ctr.arguments.length, ctr.values.length);
             };
