@@ -14,7 +14,7 @@ data List a = Nil | Cons a (List a)
 data Pair a b = Pair a b
 
 defaultInput :: (Int64, Int64, Int64, Int64, Int64, Int64)
-defaultInput = (1, 2, 1000, 500, 501, 1500)
+defaultInput = (1, 2, 3459, 1729, 1730, 5188)
 
 main :: IO ()
 main = do

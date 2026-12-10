@@ -6,13 +6,13 @@ import Data.Int (Int64)
 import System.Environment (getArgs)
 
 defaultX :: Int64
-defaultX = 35
+defaultX = 26
 
 defaultY :: Int64
-defaultY = 18
+defaultY = 15
 
 defaultZ :: Int64
-defaultZ = 9
+defaultZ = 2
 
 main :: IO ()
 main = do

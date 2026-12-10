@@ -12,7 +12,7 @@ import Prelude hiding (enumFromTo, head, map, replicate, tail)
 data List a = Nil | Cons a (List a)
 
 defaultInput :: Int64
-defaultInput = 150
+defaultInput = 410
 
 main :: IO ()
 main = do

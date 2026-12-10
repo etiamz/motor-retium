@@ -1,13 +1,17 @@
 -- Low sharing, no parallelisme; ported from `imaginary/exp3_8/Main.hs`.
 
 #ifndef N
-#define N 8
+#define N 3
+#endif
+
+#ifndef BASE
+#define BASE 49
 #endif
 
 data Nat = Z | S Nat;
 
 main =
-    $show (int (pow (nat 3u64) (nat N/**/u64)));
+    $show (int (pow (nat BASE/**/u64) (nat N/**/u64)));
 
 nat n =
     if n < 1u64 then Z else S (nat (n - 1u64));

@@ -1,15 +1,15 @@
 -- No sharing, maximal parallelisme; ported from `imaginary/tak/Main.hs`.
 
 #ifndef X
-#define X 35
+#define X 26
 #endif
 
 #ifndef Y
-#define Y 18
+#define Y 15
 #endif
 
 #ifndef Z
-#define Z 9
+#define Z 2
 #endif
 
 main =

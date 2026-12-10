@@ -1,7 +1,7 @@
 -- Full sharing, low parallelisme; ported from `spectral/gcd/Main.hs`.
 
 #ifndef D
-#define D 100
+#define D 485
 #endif
 
 data List a = Nil | Cons a (List a);

@@ -1,7 +1,7 @@
 -- Full sharing, low parallelisme; ported from `imaginary/primes/Main.hs`.
 
 #ifndef N
-#define N 1000
+#define N 2789
 #endif
 
 data List a = Nil | Cons a (List a);

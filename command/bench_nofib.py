@@ -99,9 +99,19 @@ def _motor_graalvm_parallel_gc(rete: Path) -> _Seconds:
     return _motor(rete, graalvm(), "-XX:+UseParallelGC")
 
 
-def _motor(rete: Path, jvm: str, gc: str) -> _Seconds:
+def _motor(rete: Path, jvm: str, *flags: str) -> _Seconds:
     source = run(["cpp", "-traditional-cpp", "-P", rete])
-    return _measure([jvm, gc, "-jar", JAR], input=source)
+    return _measure(
+        [
+            jvm,
+            "-XX:+UseNUMA",
+            "-XX:+ExitOnOutOfMemoryError",
+            *flags,
+            "-jar",
+            JAR,
+        ],
+        input=source,
+    )
 
 
 def _ghc(haskell: Path) -> _Seconds:

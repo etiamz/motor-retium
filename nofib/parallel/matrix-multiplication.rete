@@ -1,7 +1,7 @@
 -- Full sharing, substantial parallelisme; ported from `parallel/matmult/MatMult.hs`.
 
 #ifndef N
-#define N 150
+#define N 410
 #endif
 
 data List a = Nil | Cons a (List a);

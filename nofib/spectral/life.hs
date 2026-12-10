@@ -16,7 +16,7 @@ data Pair a b = Pair a b
 data Triple a b c = Triple a b c
 
 defaultInput :: Word64
-defaultInput = 27
+defaultInput = 30
 
 main :: IO ()
 main = do

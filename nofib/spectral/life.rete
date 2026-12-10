@@ -1,7 +1,7 @@
 -- Full sharing, low parallelisme; ported from `spectral/life/Main.hs`.
 
 #ifndef N
-#define N 27
+#define N 30
 #endif
 
 data List a = Nil | Cons a (List a);

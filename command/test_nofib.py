@@ -34,7 +34,13 @@ _ELLIPSIS = 240  # characters
 _ON_CI = os.environ.get("GITHUB_ACTIONS") == "true"
 
 _INPUTS: dict[str, list[_Input]] = {
-    "imaginary/peano-exponentiation": [{}, {"N": "1"}, {"N": "2"}, {"N": "5"}],
+    "imaginary/peano-exponentiation": [
+        {},
+        {"N": "1"},
+        {"N": "2"},
+        {"N": "5", "BASE": "3"},
+        {"N": "3", "BASE": "4"},
+    ],
     "imaginary/primes": [{}, {"N": "3"}, {"N": "10"}, {"N": "100"}],
     "imaginary/queens": [{}, {"N": "1"}, {"N": "3"}, {"N": "5"}],
     "imaginary/takeuchi": [
@@ -88,7 +94,17 @@ def main() -> None:
 def _run_motor(rete: Path, input: _Input) -> str:
     defs = [f"-D{name}={value}" for name, value in input.items()]
     source = run(["cpp", "-traditional-cpp", "-P", *defs, rete])
-    return run([openjdk(), "-ea", "-jar", JAR], input=source)
+    return run(
+        [
+            openjdk(),
+            "-ea",
+            "-XX:+UseNUMA",
+            "-XX:+ExitOnOutOfMemoryError",
+            "-jar",
+            JAR,
+        ],
+        input=source,
+    )
 
 
 def _run_ghc(haskell: Path, input: _Input) -> str:

@@ -1,7 +1,7 @@
 -- Full sharing, substantial parallelisme; ported from `imaginary/queens/Main.hs`.
 
 #ifndef N
-#define N 10
+#define N 11
 #endif
 
 data List a = Nil | Cons a (List a);

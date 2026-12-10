@@ -1,7 +1,7 @@
 -- No sharing, maximal parallelisme; ported from `parallel/parfib/Main.hs`.
 
 #ifndef N
-#define N 41
+#define N 49
 #endif
 
 main =

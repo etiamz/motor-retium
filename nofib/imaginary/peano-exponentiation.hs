@@ -7,16 +7,20 @@ import System.Environment (getArgs)
 
 data Nat = Z | S Nat
 
-defaultInput :: Word64
-defaultInput = 8
+defaultN :: Word64
+defaultN = 3
+
+defaultBase :: Word64
+defaultBase = 49
 
 main :: IO ()
 main = do
     args <- getArgs
-    let n = case args of
-            [] -> defaultInput
-            (input : _) -> read input
-    print (show (int (pow (nat 3) (nat n))))
+    let (n, base) = case args of
+            (a : b : _) -> (read a, read b)
+            [a] -> (read a, defaultBase)
+            [] -> (defaultN, defaultBase)
+    print (show (int (pow (nat base) (nat n))))
 
 nat :: Word64 -> Nat
 nat n =

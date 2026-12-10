@@ -9,19 +9,19 @@
 #endif
 
 #ifndef C
-#define C 1000
+#define C 3459
 #endif
 
 #ifndef D
-#define D 500
+#define D 1729
 #endif
 
 #ifndef E
-#define E 501
+#define E 1730
 #endif
 
 #ifndef F
-#define F 1500
+#define F 5188
 #endif
 
 data List a = Nil | Cons a (List a);
