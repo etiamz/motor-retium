@@ -87,7 +87,7 @@ public final class Template {
     private record PDuplicator() implements Payload {
     }
 
-    private record PLambda() implements Payload {
+    private record PLambda(int ncaptures) implements Payload {
     }
 
     private record PTrue() implements Payload {
@@ -111,7 +111,9 @@ public final class Template {
     private record PIdentity() implements Payload {
     }
 
-    private record PConstructor(String name /* interned */, int arity) implements Payload {
+    private record PConstructor(String name /* interned */, int arity, int ncaptures)
+            implements
+                Payload {
     }
 
     // The array of objects that hold auxiliary data for run-time agents.
@@ -273,11 +275,15 @@ public final class Template {
                     producers[j++] = agent.b;
                     producers[j++] = agent.c;
                 }
-                case PLambda _ -> {
-                    final var agent = new Motor.ALambda();
+                case PLambda p -> {
+                    final var agent = new Motor.ALambda(p.ncaptures);
                     producers[j++] = agent.a;
                     producers[j++] = agent.b;
                     consumers[i++] = agent.c;
+                    for (int k = 0; k < p.ncaptures; k++) {
+                        consumers[i++] = agent.value(k);
+                        producers[j++] = agent.binder(k);
+                    }
                 }
                 case PTrue _ -> producers[j++] = Motor.ATrue.INSTANCE.a;
                 case PFalse _ -> producers[j++] = Motor.AFalse.INSTANCE.a;
@@ -287,10 +293,14 @@ public final class Template {
                 case PRangeFull _ -> producers[j++] = Motor.ARangeFull.INSTANCE.a;
                 case PIdentity _ -> producers[j++] = Motor.AIdentity.INSTANCE.a;
                 case PConstructor p -> {
-                    final var agent = new Motor.AConstructor(p.name, p.arity);
+                    final var agent = new Motor.AConstructor(p.name, p.arity, p.ncaptures);
                     producers[j++] = agent.a;
                     for (final var port : agent.arguments) {
                         consumers[i++] = port;
+                    }
+                    for (int k = 0; k < p.ncaptures; k++) {
+                        consumers[i++] = agent.value(k);
+                        producers[j++] = agent.binder(k);
                     }
                 }
             }
@@ -349,8 +359,7 @@ public final class Template {
                 ADoUpdate, ADoInsert, ADoRange, ADoRangeFrom, ADoRangeTo, AApplicator,
                 AStrictApplicator, ACapture, AMatcher, ASelector, ADuplicator,
                 // Data.
-                ALambda, ATrue, AFalse, AInteger, ABigInteger, AString, ARangeFull, AIdentity,
-                AConstructor {
+                Closure, ATrue, AFalse, AInteger, ABigInteger, AString, ARangeFull, AIdentity {
             // Enumerate each consumer port in the order used by `Template.materialize`.
             List<Consumer> consumers();
 
@@ -1073,12 +1082,35 @@ public final class Template {
             }
         }
 
-        public static final class ALambda implements Agent {
+        public abstract static sealed class Closure implements Agent permits ALambda, AConstructor {
+            protected final Consumer[] values;
+            protected final Producer[] binders;
+
+            private Closure(final int ncaptures) {
+                this.values = new Consumer[ncaptures];
+                this.binders = new Producer[ncaptures];
+                for (int i = 0; i < ncaptures; i++) {
+                    this.values[i] = new Consumer(null);
+                    this.binders[i] = new Producer(this);
+                }
+            }
+
+            public Consumer value(final int i) {
+                return values[i];
+            }
+
+            public Producer binder(final int i) {
+                return binders[i];
+            }
+        }
+
+        public static final class ALambda extends Closure {
             private final Producer a;
             private final Producer b;
             private final Consumer c;
 
-            private ALambda() {
+            private ALambda(final int ncaptures) {
+                super(ncaptures);
                 this.a = new Producer(this);
                 this.b = new Producer(this);
                 this.c = new Consumer(null);
@@ -1097,11 +1129,15 @@ public final class Template {
             }
 
             public List<Consumer> consumers() {
-                return List.of(c);
+                final var ports = new ArrayList<>(List.of(c));
+                ports.addAll(List.of(values));
+                return ports;
             }
 
             public List<Producer> producers() {
-                return List.of(a, b);
+                final var ports = new ArrayList<>(List.of(a, b));
+                ports.addAll(List.of(binders));
+                return ports;
             }
         }
 
@@ -1251,12 +1287,13 @@ public final class Template {
             }
         }
 
-        public static final class AConstructor implements Agent {
+        public static final class AConstructor extends Closure {
             private final String name;
             private final Producer a;
             private final Consumer[] arguments;
 
-            private AConstructor(final String name, final int arity) {
+            private AConstructor(final String name, final int arity, final int ncaptures) {
+                super(ncaptures);
                 this.name = name.intern();
                 this.a = new Producer(this);
                 this.arguments = new Consumer[arity];
@@ -1278,11 +1315,15 @@ public final class Template {
             }
 
             public List<Consumer> consumers() {
-                return List.of(arguments);
+                final var ports = new ArrayList<>(List.of(arguments));
+                ports.addAll(List.of(values));
+                return ports;
             }
 
             public List<Producer> producers() {
-                return List.of(a);
+                final var ports = new ArrayList<>(List.of(a));
+                ports.addAll(List.of(binders));
+                return ports;
             }
         }
 
@@ -1374,7 +1415,11 @@ public final class Template {
         }
 
         public ALambda mkLambda() {
-            return new ALambda();
+            return mkLambda(0);
+        }
+
+        public ALambda mkLambda(final int ncaptures) {
+            return new ALambda(ncaptures);
         }
 
         public ATrue mkTrue() {
@@ -1406,7 +1451,11 @@ public final class Template {
         }
 
         public AConstructor mkConstructor(final String name, final int arity) {
-            return new AConstructor(name, arity);
+            return mkConstructor(name, arity, 0);
+        }
+
+        public AConstructor mkConstructor(final String name, final int arity, final int ncaptures) {
+            return new AConstructor(name, arity, ncaptures);
         }
 
         public Producer mkImport(final String name) {
@@ -1435,7 +1484,7 @@ public final class Template {
                 case AMatcher mat -> new PMatch(mat.names, mat.arities, mat.values.length);
                 case ASelector sel -> new PSelect(sel.name, sel.index);
                 case ADuplicator _ -> new PDuplicator();
-                case ALambda _ -> new PLambda();
+                case ALambda lam -> new PLambda(lam.values.length);
                 case ATrue _ -> new PTrue();
                 case AFalse _ -> new PFalse();
                 case AInteger i -> new PInteger(i.value);
@@ -1443,7 +1492,8 @@ public final class Template {
                 case AString s -> new PString(s.value);
                 case ARangeFull _ -> new PRangeFull();
                 case AIdentity _ -> new PIdentity();
-                case AConstructor ctr -> new PConstructor(ctr.name, ctr.arguments.length);
+                case AConstructor ctr ->
+                    new PConstructor(ctr.name, ctr.arguments.length, ctr.values.length);
             };
         }
 

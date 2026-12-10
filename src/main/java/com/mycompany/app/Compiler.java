@@ -63,10 +63,11 @@ public final class Compiler {
                 final var result = new Consumer(null);
                 final var fvSet = compile(builder, t, result);
                 final var usages = fvSet.remove(x);
-                final var agent = builder.mkLambda();
+                final var agent = builder.mkLambda(fvSet.size());
+                output.setProducer(agent.a());
                 // This line must goe before setting `agent.c()`'s producer, because it guarantees
                 // `result`'s producer to be set.
-                final var captures = capture(builder, output, fvSet, agent.a());
+                final var captures = capture(builder, fvSet, agent);
                 bind(builder, agent.b(), usages == null ? List.of() : usages);
                 agent.c().setProducer(result.producer());
                 yield captures;
@@ -111,9 +112,10 @@ public final class Compiler {
                 for (int i = 0; i < arity; i++) {
                     merge(fvSet, compile(builder, ts.get(i), results[i]));
                 }
-                final var agent = builder.mkConstructor(internedName, arity);
+                final var agent = builder.mkConstructor(internedName, arity, fvSet.size());
+                output.setProducer(agent.a());
                 // See the same line in the lambda case for the ordering constraint.
-                final var captures = capture(builder, output, fvSet, agent.a());
+                final var captures = capture(builder, fvSet, agent);
                 for (int i = 0; i < arity; i++) {
                     agent.argument(i).setProducer(results[i].producer());
                 }
@@ -362,19 +364,17 @@ public final class Compiler {
 
     private static TermInterface capture(
             final Template.Builder builder,
-            final Consumer head,
             final TermInterface captures,
-            final Producer value) {
-        Consumer tail = head;
+            final Template.Builder.Closure closure) {
         final var myCaptures = new TermInterface();
+        int i = 0;
         for (final var entry : captures.entrySet()) {
-            final var cap = builder.mkCapture();
-            myCaptures.put(entry.getKey(), new ArrayList<>(List.of(cap.a())));
-            tail.setProducer(cap.b());
-            bind(builder, cap.c(), entry.getValue());
-            tail = cap.d();
+            final var x = entry.getKey();
+            final var usages = entry.getValue();
+            myCaptures.put(x, new ArrayList<>(List.of(closure.value(i))));
+            bind(builder, closure.binder(i), usages);
+            i++;
         }
-        tail.setProducer(value);
         return myCaptures;
     }
 

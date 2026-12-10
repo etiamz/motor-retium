@@ -84,6 +84,7 @@ public final class Motor {
     private static final byte INTERACT = 1; // performe one rewrite, then revisit the same demand
     private static final byte FORCE_RIGHT = 2; // reduce the right operand inline or await
     private static final byte AWAIT = 3; // suspend if the top future is still pending
+    private static final byte DUPLICATE = 4; // interact under this worker's duplicator claim
 
     private static final class Machine implements Runnable {
         private final Consumer root;
@@ -121,6 +122,23 @@ public final class Motor {
                             interact(demand);
                             beat();
                             plan(demand);
+                        }
+                        case DUPLICATE -> {
+                            final Consumer demand = operands.removeLast();
+                            final var dup = (ADuplicator) demand.chase();
+                            countInteraction();
+                            final var result = dup.interact();
+                            beat();
+                            switch (result) {
+                                case COMPLETE ->
+                                    // The duplication has been executed normally; continue with
+                                    // planning.
+                                    plan(demand);
+                                case REDUCE_AND_RETRY ->
+                                    // The captures have been materialized; reduce them, then
+                                    // `DUPLICATE` once again.
+                                    force(demand, dup.a, DUPLICATE);
+                            }
                         }
                         case FORCE_RIGHT -> {
                             if (!offers.isEmpty()) {
@@ -160,67 +178,67 @@ public final class Motor {
             switch (agent.kind) {
                 case K_STRICT_OP1 -> {
                     final var rator = (AStrictOp1) agent;
-                    force(demand, rator.a);
+                    force(demand, rator.a, INTERACT);
                 }
                 case K_STRICT_OP2 -> {
                     final var rator = (AStrictOp2) agent;
-                    force(demand, rator.a, rator.c);
+                    force(demand, rator.a, rator.c, INTERACT);
                 }
                 case K_IF_THEN_ELSE -> {
                     final var rator = (AIfThenElse) agent;
-                    force(demand, rator.a);
+                    force(demand, rator.a, INTERACT);
                 }
                 case K_NOT -> {
                     final var rator = (ANot) agent;
-                    force(demand, rator.a);
+                    force(demand, rator.a, INTERACT);
                 }
                 case K_AND -> {
                     final var rator = (AAnd) agent;
-                    force(demand, rator.a);
+                    force(demand, rator.a, INTERACT);
                 }
                 case K_OR -> {
                     final var rator = (AOr) agent;
-                    force(demand, rator.a);
+                    force(demand, rator.a, INTERACT);
                 }
                 case K_DO_UPDATE -> {
                     final var rator = (ADoUpdate) agent;
-                    force(demand, rator.a, rator.c);
+                    force(demand, rator.a, rator.c, INTERACT);
                 }
                 case K_DO_INSERT -> {
                     final var rator = (ADoInsert) agent;
-                    force(demand, rator.a, rator.c);
+                    force(demand, rator.a, rator.c, INTERACT);
                 }
                 case K_DO_RANGE -> {
                     final var rator = (ADoRange) agent;
-                    force(demand, rator.a, rator.c);
+                    force(demand, rator.a, rator.c, INTERACT);
                 }
                 case K_DO_RANGE_FROM -> {
                     final var rator = (ADoRangeFrom) agent;
-                    force(demand, rator.a);
+                    force(demand, rator.a, INTERACT);
                 }
                 case K_DO_RANGE_TO -> {
                     final var rator = (ADoRangeTo) agent;
-                    force(demand, rator.a);
+                    force(demand, rator.a, INTERACT);
                 }
                 case K_APPLICATOR -> {
                     final var rator = (AApplicator) agent;
-                    force(demand, rator.a);
+                    force(demand, rator.a, INTERACT);
                 }
                 case K_STRICT_APPLICATOR -> {
                     final var rator = (AStrictApplicator) agent;
-                    force(demand, rator.a, rator.c);
+                    force(demand, rator.a, rator.c, INTERACT);
                 }
                 case K_CAPTURE -> {
                     final var rator = (ACapture) agent;
-                    force(demand, rator.a, rator.d);
+                    force(demand, rator.a, rator.d, INTERACT);
                 }
                 case K_MATCH -> {
                     final var rator = (AMatcher) agent;
-                    force(demand, rator.a);
+                    force(demand, rator.a, INTERACT);
                 }
                 case K_SELECT -> {
                     final var rator = (ASelector) agent;
-                    force(demand, rator.a);
+                    force(demand, rator.a, INTERACT);
                 }
                 case K_REFERENCE, K_EXPANSION -> {
                     operands.add(demand);
@@ -231,7 +249,7 @@ public final class Motor {
                     final var completion = dup.tryClaim();
                     if (completion == null) {
                         // This worker claimed the interaction; reduce the duplicand inline.
-                        force(demand, dup.a);
+                        force(demand, dup.a, DUPLICATE);
                     } else {
                         // Another worker claimed the interaction; await its completion.
                         operands.add(demand);
@@ -269,23 +287,28 @@ public final class Motor {
                 case K_CAPTURE -> ((ACapture) agent).interact();
                 case K_MATCH -> ((AMatcher) agent).interact();
                 case K_SELECT -> ((ASelector) agent).interact();
-                case K_DUPLICATOR -> ((ADuplicator) agent).interact();
-                default -> crash("Unexpected agent for INTERACT: %s", describe(agent));
+                case K_DUPLICATOR ->
+                    crash("`interact` must not handle duplicators; see `DUPLICATE`");
+                default -> crash("Unexpected agent for `interact`: %s", describe(agent));
             }
         }
 
-        private void force(final Consumer demand, final Consumer rand) {
+        private void force(final Consumer demand, final Consumer rand, final byte continuation) {
             operands.add(demand);
-            code.add(INTERACT);
+            code.add(continuation);
             if (!isWhnf(rand.chase())) {
                 operands.add(rand);
                 code.add(REDUCE);
             }
         }
 
-        private void force(final Consumer demand, final Consumer left, final Consumer right) {
+        private void force(
+                final Consumer demand,
+                final Consumer left,
+                final Consumer right,
+                final byte continuation) {
             operands.add(demand);
-            code.add(INTERACT);
+            code.add(continuation);
             final boolean leftReady = isWhnf(left.chase());
             final boolean rightReady = isWhnf(right.chase());
             if (!leftReady) {
@@ -345,8 +368,8 @@ public final class Motor {
             ADoInsert, ADoRange, ADoRangeFrom, ADoRangeTo, AApplicator, AStrictApplicator, ACapture,
             AMatcher, ASelector, ADuplicator,
             // Data.
-            ALambda, ATrue, AFalse, AInteger, ABigInteger, AString, AUpdate, AInsert, ARange,
-            ARangeFrom, ARangeTo, ARangeFull, AIdentity, AConstructor, ASuperposition {
+            ATrue, AFalse, AInteger, ABigInteger, AString, AUpdate, AInsert, ARange, ARangeFrom,
+            ARangeTo, ARangeFull, AIdentity, ASuperposition, Closure {
         // The agent kind for faster dispatch.
         public final byte kind;
 
@@ -1919,6 +1942,7 @@ public final class Motor {
             final Agent data = app.a.chase();
             switch (data) {
                 case ALambda lam -> {
+                    lam.connectCaptures();
                     app.b.forward(lam.c.producer());
                     lam.b.forward(app.c.producer());
                 }
@@ -1971,6 +1995,7 @@ public final class Motor {
             final Agent data = sapp.a.chase();
             switch (data) {
                 case ALambda lam -> {
+                    lam.connectCaptures();
                     sapp.b.forward(lam.c.producer());
                     lam.b.forward(sapp.c.producer());
                 }
@@ -2027,6 +2052,9 @@ public final class Motor {
             // any user value or a superposition.
             switch (data) {
                 case ALambda lam -> {
+                    if (lam.materializeCaptures(cap.a) == CaptureResult.SUCCESS) {
+                        return;
+                    }
                     cap.c.forward(lam.a);
                     cap.b.forward(cap.d.producer());
                 }
@@ -2079,6 +2107,9 @@ public final class Motor {
                     cap.b.forward(cap.d.producer());
                 }
                 case AConstructor ctr -> {
+                    if (ctr.materializeCaptures(cap.a) == CaptureResult.SUCCESS) {
+                        return;
+                    }
                     cap.c.forward(ctr.a);
                     cap.b.forward(cap.d.producer());
                 }
@@ -2156,6 +2187,7 @@ public final class Motor {
             final Agent data = mat.a.chase();
             switch (data) {
                 case AConstructor ctr -> {
+                    ctr.connectCaptures();
                     int index = -1;
                     for (int i = 0; i < mat.names.length; i++) {
                         if (mat.names[i] == ctr.name) { // both strings are interned
@@ -2267,6 +2299,7 @@ public final class Motor {
                     if (ctr.name != sel.name) { // both strings are interned
                         panic("No matching case for the constructor `%s`", ctr.name);
                     }
+                    ctr.connectCaptures();
                     sel.b.forward(ctr.arguments[sel.index].producer());
                 }
                 case ASuperposition sup -> {
@@ -2314,12 +2347,15 @@ public final class Motor {
             return sync.compareAndExchange(null, new CompletableFuture<>());
         }
 
-        private void interact() {
+        private DuplicationResult interact() {
             final ADuplicator dup = this;
             final Agent data = dup.a.chase();
             // Atomic agents are immutable, so both outputs can share their producer.
             switch (data) {
                 case AConstructor ctr -> {
+                    if (ctr.materializeCaptures(dup.a) == CaptureResult.SUCCESS) {
+                        return DuplicationResult.REDUCE_AND_RETRY;
+                    }
                     if (ctr.isNullary()) {
                         dup.b.forward(ctr.a);
                         dup.c.forward(ctr.a);
@@ -2356,6 +2392,9 @@ public final class Motor {
                     }
                 }
                 case ALambda lam -> {
+                    if (lam.materializeCaptures(dup.a) == CaptureResult.SUCCESS) {
+                        return DuplicationResult.REDUCE_AND_RETRY;
+                    }
                     final var lamx = new ALambda();
                     final var lamxx = new ALambda();
                     final var sup = new ASuperposition();
@@ -2426,16 +2465,21 @@ public final class Motor {
                 }
             }
             sync.get().complete(null);
+            return DuplicationResult.COMPLETE;
         }
     }
 
-    public static final class ALambda extends Agent {
+    public static final class ALambda extends Closure {
         public final Producer a;
         public final Producer b;
         public final Consumer c;
 
         public ALambda() {
-            super(K_LAMBDA);
+            this(0);
+        }
+
+        public ALambda(final int ncaptures) {
+            super(K_LAMBDA, ncaptures);
             this.a = new Producer(this);
             this.b = new Producer(this);
             this.c = new Consumer(null);
@@ -2632,13 +2676,17 @@ public final class Motor {
         }
     }
 
-    public static final class AConstructor extends Agent {
+    public static final class AConstructor extends Closure {
         public final String name; // interned
         public final Producer a;
         public final Consumer[] arguments;
 
         public AConstructor(final String name, final int arity) {
-            super(K_CONSTRUCTOR);
+            this(name, arity, 0);
+        }
+
+        public AConstructor(final String name, final int arity, final int ncaptures) {
+            super(K_CONSTRUCTOR, ncaptures);
             assert name == name.intern()
                     : String.format("Constructor name not interned: `%s`", name);
             this.name = name;
@@ -2658,8 +2706,67 @@ public final class Motor {
         }
     }
 
+    public abstract static sealed class Closure extends Agent permits ALambda, AConstructor {
+        private static final Consumer[] NO_VALUES = new Consumer[0];
+        private static final Producer[] NO_BINDERS = new Producer[0];
+
+        private Consumer[] values;
+        private Producer[] binders;
+
+        private Closure(final byte kind, final int ncaptures) {
+            super(kind);
+            this.values = ncaptures == 0 ? NO_VALUES : new Consumer[ncaptures];
+            this.binders = ncaptures == 0 ? NO_BINDERS : new Producer[ncaptures];
+            for (int i = 0; i < ncaptures; i++) {
+                this.values[i] = new Consumer(null);
+                this.binders[i] = new Producer(this);
+            }
+        }
+
+        public final Consumer value(final int i) {
+            return values[i];
+        }
+
+        public final Producer binder(final int i) {
+            return binders[i];
+        }
+
+        protected final void connectCaptures() {
+            for (int i = 0; i < values.length; i++) {
+                binders[i].forward(values[i].producer());
+            }
+        }
+
+        protected final CaptureResult materializeCaptures(final Consumer demand) {
+            if (values.length == 0) {
+                return CaptureResult.NO_CAPTURES;
+            }
+            final Producer value = demand.producer();
+            Consumer tail = demand;
+            for (int i = 0; i < values.length; i++) {
+                final var cap = new ACapture();
+                cap.a.setProducer(values[i].producer());
+                binders[i].forward(cap.c);
+                tail.setProducer(cap.b);
+                tail = cap.d;
+            }
+            tail.setProducer(value);
+            values = NO_VALUES;
+            binders = NO_BINDERS;
+            return CaptureResult.SUCCESS;
+        }
+    }
+
     public enum Label {
         COPY, DELTA
+    }
+
+    private enum DuplicationResult {
+        COMPLETE, REDUCE_AND_RETRY
+    }
+
+    private enum CaptureResult {
+        SUCCESS, NO_CAPTURES
     }
 
     private static boolean isOperator(final Agent agent) {

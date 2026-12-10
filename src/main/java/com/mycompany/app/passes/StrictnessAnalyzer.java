@@ -80,7 +80,9 @@ public final class StrictnessAnalyzer {
             return switch (term) {
                 case Term.Variable(var x) -> new LinkedHashSet<>(List.of(x));
                 case Term.Lambda _ ->
-                    // Unlike normal-order reduction, our closures are strict in captures.
+                    // Unlike normal-order reduction, our closures are strict in captures. The
+                    // engine is however free to either evaluate a capture or not, depending on the
+                    // context of application.
                     term.freeVariables();
                 case Term.Let(var x, var e, var t) -> {
                     final var result = demand(t);
@@ -155,7 +157,7 @@ public final class StrictnessAnalyzer {
                     if (missing != 0) {
                         throw new IllegalStateException("Constructors must be already saturated");
                     }
-                    // Just like closures, our constructors are strict in captures.
+                    // Just like with lambdas, we treat constructors as strict in captures.
                     yield term.freeVariables();
                 }
                 case Term.Operator _ ->
