@@ -1,0 +1,102 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+     width="800" height="476" viewBox="-10 -10 800 476" role="img" aria-labelledby="title">
+  <title id="title">Translation of Abstractions and Constructors</title>
+  <style>
+    text { fill: #101e30; text-anchor: middle; font: 21px Georgia, "Times New Roman", serif; }
+    .var { font-style: italic; }
+    .agent { fill: #e8f2fa; stroke: #254e74; }
+    .positive { color: #096931; }
+    .negative { color: #b51c24; }
+    .port { fill: white; stroke: currentColor; stroke-width: 1.6; }
+    .tip { stroke-width: 2.2; }
+    .sign { stroke: currentColor; stroke-width: 2; }
+    .arrow { fill: #254e74; }
+    .net { fill: #e4f4ef; stroke: #19665c; }
+    .wire { fill: none; stroke: #254e74; stroke-linecap: round; }
+    @media (prefers-color-scheme: dark) {
+      .background { fill: #0d1117; }
+      text { fill: #dfebf5; }
+      .agent { fill: #183450; stroke: #8bbfe7; }
+      .positive { color: #55e38c; }
+      .negative { color: #ff7676; }
+      .port { fill: #0d1723; }
+      .arrow { fill: #8bbfe7; }
+      .net { fill: #103b36; stroke: #73c8b6; }
+      .wire { stroke: #8bbfe7; }
+    }
+  </style>
+
+  <defs>
+    <g id="positive436-88" class="positive">
+      <path class="agent" d="M0 0 L216 78 Q223 88 211 88 H-211 Q-223 88 -216 78 Z"/>
+      <circle class="port tip" r="7.5"/>
+      <path class="sign" d="M-4 0 H4 M0 -4 V4"/>
+    </g>
+    <g id="input" class="negative" aria-label="Negative input">
+      <circle class="port" r="7"/>
+      <path class="sign" d="M-3.8 0 H3.8"/>
+    </g>
+    <g id="positive-port" class="positive" aria-label="Positive port">
+      <circle class="port" r="7"/>
+      <path class="sign" d="M-3.8 0 H3.8 M0 -3.8 V3.8"/>
+    </g>
+  </defs>
+
+  <rect class="background" x="-10" y="-10" width="100%" height="100%" fill="#fff"/>
+  <g stroke-linejoin="round" stroke-width="2.2">
+    <g transform="translate(0 0)" aria-label="Abstraction">
+      <text x="131" y="86">&#x1D4AF;(<tspan class="var">λx. M</tspan>)</text>
+      <text x="239" y="86" style="font-size: 24px">=</text>
+      <path class="wire" d="M512 10 V32 M326 120 V150 M410 120 V154 M477 120 V150 M541 120 V150 M618 120 V150 M682 120 V150 M378 192 V222 M442 192 V222"/>
+      <path class="arrow" d="M512 10 l-4 7 h8 Z M326 130 l-4 7 h8 Z M410 142 l-4 -7 h8 Z M477 130 l-4 7 h8 Z M541 130 l-4 7 h8 Z M618 150 l-4 -7 h8 Z M682 150 l-4 -7 h8 Z M378 211 l-4 -7 h8 Z M442 211 l-4 -7 h8 Z"/>
+      <use xlink:href="#positive436-88" transform="translate(512 32)"/>
+      <text x="512" y="97" style="font-size: 24px"><tspan class="var">λ</tspan></text>
+      <use xlink:href="#input" x="326" y="120"/>
+      <use xlink:href="#positive-port" x="410" y="120"/>
+      <use xlink:href="#input" x="477" y="120"/>
+      <use xlink:href="#input" x="541" y="120"/>
+      <use xlink:href="#positive-port" x="618" y="120"/>
+      <use xlink:href="#positive-port" x="682" y="120"/>
+      <text x="326" y="174">&#x1D4AF;(<tspan class="var">M</tspan>)</text>
+      <rect class="net" x="360" y="154" width="100" height="38" rx="7"/>
+      <text x="410" y="180"><tspan class="var">D</tspan><tspan dy="5" font-size="14"><tspan class="var">n</tspan></tspan></text>
+      <use xlink:href="#input" x="410" y="154"/>
+      <use xlink:href="#positive-port" x="378" y="192"/>
+      <use xlink:href="#positive-port" x="442" y="192"/>
+      <use xlink:href="#input" x="378" y="222"/>
+      <use xlink:href="#input" x="442" y="222"/>
+      <text x="410" y="213" style="font-size: 19px">⋯</text>
+      <text x="410" y="247" style="font-size: 19px"><tspan class="var">U</tspan><tspan dy="5" font-size="14"><tspan class="var">M</tspan></tspan><tspan dy="-5">(</tspan><tspan class="var">x</tspan>)</text>
+      <text x="477" y="174" style="font-size: 19px"><tspan class="var">v</tspan><tspan dy="5" font-size="14">1</tspan></text>
+      <text x="509" y="174" style="font-size: 19px">⋯</text>
+      <text x="541" y="174" style="font-size: 19px"><tspan class="var">v</tspan><tspan dy="5" font-size="14"><tspan class="var">d</tspan></tspan></text>
+      <text x="618" y="174" style="font-size: 19px"><tspan class="var">b</tspan><tspan dy="5" font-size="14">1</tspan></text>
+      <text x="650" y="174" style="font-size: 19px">⋯</text>
+      <text x="682" y="174" style="font-size: 19px"><tspan class="var">b</tspan><tspan dy="5" font-size="14"><tspan class="var">d</tspan></tspan></text>
+    </g>
+
+    <g transform="translate(0 267)" aria-label="Constructor of arity k">
+      <text x="131" y="86">&#x1D4AF;(<tspan class="var">K M</tspan><tspan dy="5" font-size="14">1</tspan><tspan dy="-5"> ⋯ </tspan><tspan class="var">M</tspan><tspan dy="5" font-size="14"><tspan class="var">k</tspan></tspan><tspan dy="-5">)</tspan></text>
+      <text x="239" y="86" style="font-size: 24px">=</text>
+      <path class="wire" d="M512 10 V32 M326 120 V150 M410 120 V150 M477 120 V150 M541 120 V150 M618 120 V150 M682 120 V150"/>
+      <path class="arrow" d="M512 10 l-4 7 h8 Z M326 130 l-4 7 h8 Z M410 130 l-4 7 h8 Z M477 130 l-4 7 h8 Z M541 130 l-4 7 h8 Z M618 150 l-4 -7 h8 Z M682 150 l-4 -7 h8 Z"/>
+      <use xlink:href="#positive436-88" transform="translate(512 32)"/>
+      <text x="512" y="97" style="font-size: 24px"><tspan class="var">K</tspan></text>
+      <use xlink:href="#input" x="326" y="120"/>
+      <use xlink:href="#input" x="410" y="120"/>
+      <use xlink:href="#input" x="477" y="120"/>
+      <use xlink:href="#input" x="541" y="120"/>
+      <use xlink:href="#positive-port" x="618" y="120"/>
+      <use xlink:href="#positive-port" x="682" y="120"/>
+      <text x="326" y="174">&#x1D4AF;(<tspan class="var">M</tspan><tspan dy="5" font-size="14">1</tspan><tspan dy="-5">)</tspan></text>
+      <text x="368" y="174" style="font-size: 18px">⋯</text>
+      <text x="410" y="174">&#x1D4AF;(<tspan class="var">M</tspan><tspan dy="5" font-size="14"><tspan class="var">k</tspan></tspan><tspan dy="-5">)</tspan></text>
+      <text x="477" y="174" style="font-size: 19px"><tspan class="var">v</tspan><tspan dy="5" font-size="14">1</tspan></text>
+      <text x="509" y="174" style="font-size: 19px">⋯</text>
+      <text x="541" y="174" style="font-size: 19px"><tspan class="var">v</tspan><tspan dy="5" font-size="14"><tspan class="var">d</tspan></tspan></text>
+      <text x="618" y="174" style="font-size: 19px"><tspan class="var">b</tspan><tspan dy="5" font-size="14">1</tspan></text>
+      <text x="650" y="174" style="font-size: 19px">⋯</text>
+      <text x="682" y="174" style="font-size: 19px"><tspan class="var">b</tspan><tspan dy="5" font-size="14"><tspan class="var">d</tspan></tspan></text>
+    </g>
+  </g>
+</svg>

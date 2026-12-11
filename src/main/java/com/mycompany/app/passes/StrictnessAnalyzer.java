@@ -19,7 +19,7 @@ public final class StrictnessAnalyzer {
     // Poor man's strictnesse analyzer: applications become strict when proven safe.
     // Recall two facts: (1) strict applicators are "duplex" in the engine, meaning that their right
     // operands are considered for parallel evaluation; (2) the majority of applications in a
-    // typical functional program are strict in nature. Our incentive is thus to strictify as many
+    // typical functional program are strict in nature. Our incentive is thus to strictifie as many
     // source program's applications as possible, inasmuch as doing so has a higher chance of
     // saturating all the target machine's cores with work.
     // Thanks to heartbeat scheduling, there is no concern of strictifying "too many" applications,

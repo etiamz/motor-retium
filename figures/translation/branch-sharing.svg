@@ -1,0 +1,157 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+     width="800" height="1036" viewBox="-10 -24 800 1036" role="img" aria-labelledby="title">
+  <title id="title">Variable Sharing in Conditionals and Matchers</title>
+  <style>
+    text { fill: #101e30; text-anchor: middle; font: 21px Georgia, "Times New Roman", serif; }
+    .var { font-style: italic; }
+    .agent { fill: #e8f2fa; stroke: #254e74; }
+    .positive { color: #096931; }
+    .negative { color: #b51c24; }
+    .port { fill: white; stroke: currentColor; stroke-width: 1.6; }
+    .tip { stroke-width: 2.2; }
+    .sign { stroke: currentColor; stroke-width: 2; }
+    .arrow { fill: #254e74; }
+    .net { fill: #e4f4ef; stroke: #19665c; }
+    .wire { fill: none; stroke: #254e74; stroke-linecap: round; }
+    .crossing { fill: none; stroke: white; stroke-width: 10; }
+    @media (prefers-color-scheme: dark) {
+      .background { fill: #0d1117; }
+      text { fill: #dfebf5; }
+      .agent { fill: #183450; stroke: #8bbfe7; }
+      .positive { color: #55e38c; }
+      .negative { color: #ff7676; }
+      .port { fill: #0d1723; }
+      .arrow { fill: #8bbfe7; }
+      .net { fill: #103b36; stroke: #73c8b6; }
+      .wire { stroke: #8bbfe7; }
+      .crossing { stroke: #0d1117; }
+    }
+  </style>
+
+  <defs>
+    <g id="positive-port" class="positive" aria-label="Positive port">
+      <circle class="port" r="7"/>
+      <path class="sign" d="M-3.8 0 H3.8 M0 -3.8 V3.8"/>
+    </g>
+    <g id="input" class="negative" aria-label="Negative input">
+      <circle class="port" r="7"/>
+      <path class="sign" d="M-3.8 0 H3.8"/>
+    </g>
+    <g id="branching-agent" transform="translate(0 24)">
+      <path class="agent" d="M390 401 L13 301 Q1 289 17 289 H763 Q779 289 767 301 Z"/>
+      <path class="wire" d="M28 289 V258 M390 427 V401"/>
+      <path class="arrow" d="M28 258 l-4 7 h8 Z M390 411 l-4 7 h8 Z"/>
+      <use xlink:href="#positive-port" x="28" y="289"/>
+      <g class="negative" transform="translate(390 401)">
+        <circle class="port tip" r="7.5"/>
+        <path class="sign" d="M-4 0 H4"/>
+      </g>
+      <text x="390" y="451">&#x1D4AF;(<tspan class="var">L</tspan>)</text>
+    </g>
+    <g id="inlet" transform="translate(0 24)">
+      <path class="arrow" d="M0 279 l-4 -7 h8 Z"/>
+      <use xlink:href="#input" y="289"/>
+    </g>
+    <g id="binder" transform="translate(0 24)">
+      <path class="arrow" d="M0 256 l-4 7 h8 Z"/>
+      <use xlink:href="#positive-port" y="289"/>
+    </g>
+    <g id="values">
+      <text x="-30" y="265"><tspan class="var">v</tspan><tspan dy="5" font-size="15">1</tspan></text>
+      <text y="265" style="font-size: 18px">⋯</text>
+      <text x="30" y="265"><tspan class="var">v</tspan><tspan class="var" dy="5" font-size="15">s</tspan></text>
+      <path class="wire" d="M-30 282 V313 M30 282 V313"/>
+      <use xlink:href="#inlet" x="-30"/>
+      <use xlink:href="#inlet" x="30"/>
+    </g>
+    <g id="use-wiring">
+      <path class="wire" d="M-49 36 V105 M49 36 V105"/>
+      <path class="arrow" d="M-49 56 l-4 7 h8 Z M49 56 l-4 7 h8 Z"/>
+      <use xlink:href="#input" x="-49" y="36"/>
+      <use xlink:href="#input" x="49" y="36"/>
+      <text y="92" style="font-size: 18px">⋯</text>
+      <rect class="net" x="-58" y="105" width="116" height="52" rx="7"/>
+      <use xlink:href="#positive-port" x="-49" y="105"/>
+      <use xlink:href="#positive-port" x="49" y="105"/>
+      <use xlink:href="#input" y="157"/>
+    </g>
+    <g id="branch-net">
+      <rect class="net" x="10" y="-8" width="362" height="44" rx="7"/>
+      <use xlink:href="#positive-port" x="64" y="36"/>
+      <use xlink:href="#use-wiring" x="172"/>
+      <use xlink:href="#use-wiring" x="314"/>
+      <text x="243" y="68" style="font-size: 18px">⋯</text>
+      <text x="243" y="136" style="font-size: 18px">⋯</text>
+    </g>
+    <g id="branch-wiring">
+      <use xlink:href="#branching-agent"/>
+      <path class="wire" d="M64 36 V313 M462 36 V210 Q462 223 449 223 H163 Q150 223 150 236 V313"/>
+      <use xlink:href="#inlet" x="64"/>
+      <use xlink:href="#inlet" x="150"/>
+      <path class="crossing" d="M449 181 H475 M404 210 V236"/>
+      <path class="wire" d="M404 313 V215 Q404 202 391 202 H185 Q172 202 172 189 V157 M492 313 V194 Q492 181 479 181 H327 Q314 181 314 168 V157"/>
+      <path class="wire" d="M570 313 V157 M712 313 V157"/>
+      <use xlink:href="#binder" x="404"/>
+      <use xlink:href="#binder" x="492"/>
+      <use xlink:href="#binder" x="570"/>
+      <use xlink:href="#binder" x="712"/>
+      <use xlink:href="#branch-net"/>
+      <use xlink:href="#branch-net" x="398"/>
+      <text x="86" y="290"><tspan class="var">h</tspan><tspan dy="5" font-size="15">1</tspan></text>
+      <text x="172" y="68"><tspan class="var">U</tspan><tspan dy="5" font-size="15">1</tspan><tspan dy="-5">(</tspan><tspan class="var">y</tspan><tspan dy="5" font-size="15">1</tspan><tspan dy="-5">)</tspan></text>
+      <text x="172" y="133"><tspan class="var">D</tspan><tspan dy="5" font-size="15"><tspan class="var">n</tspan></tspan><tspan dy="4" font-size="13">1, 1</tspan></text>
+      <text x="314" y="68"><tspan class="var">U</tspan><tspan dy="5" font-size="15">1</tspan><tspan dy="-5">(</tspan><tspan class="var">y</tspan><tspan dy="5" font-size="15"><tspan class="var">s</tspan></tspan><tspan dy="-5">)</tspan></text>
+      <text x="314" y="133"><tspan class="var">D</tspan><tspan dy="5" font-size="15"><tspan class="var">n</tspan></tspan><tspan dy="4" font-size="13">1, <tspan class="var">s</tspan></tspan></text>
+      <text x="433" y="290"><tspan class="var">b</tspan><tspan dy="5" font-size="15">1, 1</tspan></text>
+      <text x="521" y="290"><tspan class="var">b</tspan><tspan dy="5" font-size="15">1, <tspan class="var">s</tspan></tspan></text>
+      <text x="463" y="290" style="font-size: 18px">⋯</text>
+      <text x="656" y="290" style="font-size: 18px">⋯</text>
+    </g>
+  </defs>
+
+  <rect class="background" x="-10" y="-24" width="100%" height="100%" fill="#fff"/>
+  <g stroke-linejoin="round" stroke-width="2.2">
+    <g aria-label="Conditional">
+      <use xlink:href="#branch-wiring"/>
+      <text x="390" y="360" style="font-size: 24px">if</text>
+      <text x="191" y="21">&#x1D4AF;(<tspan class="var">M</tspan>)</text>
+      <text x="589" y="21">&#x1D4AF;(<tspan class="var">N</tspan>)</text>
+      <text x="172" y="290"><tspan class="var">h</tspan><tspan dy="5" font-size="15">2</tspan></text>
+      <use xlink:href="#values" x="280"/>
+      <text x="570" y="68"><tspan class="var">U</tspan><tspan dy="5" font-size="15">2</tspan><tspan dy="-5">(</tspan><tspan class="var">y</tspan><tspan dy="5" font-size="15">1</tspan><tspan dy="-5">)</tspan></text>
+      <text x="570" y="133"><tspan class="var">D</tspan><tspan dy="5" font-size="15"><tspan class="var">n</tspan></tspan><tspan dy="4" font-size="13">2, 1</tspan></text>
+      <text x="712" y="68"><tspan class="var">U</tspan><tspan dy="5" font-size="15">2</tspan><tspan dy="-5">(</tspan><tspan class="var">y</tspan><tspan dy="5" font-size="15"><tspan class="var">s</tspan></tspan><tspan dy="-5">)</tspan></text>
+      <text x="712" y="133"><tspan class="var">D</tspan><tspan dy="5" font-size="15"><tspan class="var">n</tspan></tspan><tspan dy="4" font-size="13">2, <tspan class="var">s</tspan></tspan></text>
+      <text x="599" y="290"><tspan class="var">b</tspan><tspan dy="5" font-size="15">2, 1</tspan></text>
+      <text x="741" y="290"><tspan class="var">b</tspan><tspan dy="5" font-size="15">2, <tspan class="var">s</tspan></tspan></text>
+    </g>
+
+    <g transform="translate(0 519)" aria-label="Matcher">
+      <use xlink:href="#branch-wiring"/>
+      <g transform="translate(390 360)">
+        <text x="-19" style="font-size: 23px">case<tspan x="11" y="7" class="var" font-size="17">K</tspan><tspan x="20" y="7" font-size="17">,</tspan><tspan x="31" y="7" class="var" font-size="17">k</tspan></text>
+        <path class="arrow" d="M6 -10 h9 l-2 -2 h2 l3 2.6 -3 2.6 h-2 l2 -2 H6 Z M27 -10 h8 l-2 -2 h2 l3 2.6 -3 2.6 h-2 l2 -2 H27 Z"/>
+      </g>
+      <text x="191" y="21">&#x1D4AF;(<tspan class="var">M</tspan><tspan dy="5" font-size="15">1</tspan><tspan dy="-5">)</tspan></text>
+      <text x="390" y="21" style="font-size: 18px">⋯</text>
+      <text x="589" y="21">&#x1D4AF;(<tspan class="var">M</tspan><tspan dy="5" font-size="15"><tspan class="var">r</tspan></tspan><tspan dy="-5">)</tspan></text>
+      <text x="390" y="136" style="font-size: 18px">⋯</text>
+      <text x="118" y="290" style="font-size: 18px">⋯</text>
+      <text x="172" y="290"><tspan class="var">h</tspan><tspan dy="5" font-size="15"><tspan class="var">r</tspan></tspan></text>
+      <path class="wire" d="M207 282 V313 M261 282 V313"/>
+      <use xlink:href="#binder" x="207"/>
+      <use xlink:href="#binder" x="261"/>
+      <text x="207" y="265"><tspan class="var">a</tspan><tspan dy="5" font-size="15">1</tspan></text>
+      <text x="234" y="265" style="font-size: 18px">⋯</text>
+      <text x="261" y="265"><tspan class="var">a</tspan><tspan class="var" dy="5" font-size="15">t</tspan></text>
+      <use xlink:href="#values" x="324"/>
+      <text x="550" y="290" style="font-size: 18px">⋯</text>
+      <text x="570" y="68"><tspan class="var">U</tspan><tspan dy="5" font-size="15"><tspan class="var">r</tspan></tspan><tspan dy="-5">(</tspan><tspan class="var">y</tspan><tspan dy="5" font-size="15">1</tspan><tspan dy="-5">)</tspan></text>
+      <text x="570" y="133"><tspan class="var">D</tspan><tspan dy="5" font-size="15"><tspan class="var">n</tspan></tspan><tspan dy="4" font-size="13"><tspan class="var">r</tspan>, 1</tspan></text>
+      <text x="712" y="68"><tspan class="var">U</tspan><tspan dy="5" font-size="15"><tspan class="var">r</tspan></tspan><tspan dy="-5">(</tspan><tspan class="var">y</tspan><tspan dy="5" font-size="15"><tspan class="var">s</tspan></tspan><tspan dy="-5">)</tspan></text>
+      <text x="712" y="133"><tspan class="var">D</tspan><tspan dy="5" font-size="15"><tspan class="var">n</tspan></tspan><tspan dy="4" font-size="13"><tspan class="var">r</tspan>, <tspan class="var">s</tspan></tspan></text>
+      <text x="599" y="290"><tspan class="var">b</tspan><tspan dy="5" font-size="15"><tspan class="var">r</tspan>, 1</tspan></text>
+      <text x="741" y="290"><tspan class="var">b</tspan><tspan dy="5" font-size="15"><tspan class="var">r</tspan>, <tspan class="var">s</tspan></tspan></text>
+    </g>
+  </g>
+</svg>

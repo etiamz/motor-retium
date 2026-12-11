@@ -1,0 +1,152 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+     width="856" height="621" viewBox="-28 -30 856 621" role="img" aria-labelledby="title">
+  <title id="title">References &amp; Strict Operators</title>
+  <style>
+    text { fill: #101e30; text-anchor: middle; font: 21px Georgia, "Times New Roman", serif; }
+    .heading { font: bold 21.6px Arial, sans-serif; text-anchor: start; }
+    .var { font-style: italic; }
+    .agent { fill: #e8f2fa; stroke: #254e74; }
+    .positive { color: #096931; }
+    .negative { color: #b51c24; }
+    .port { fill: white; stroke: currentColor; stroke-width: 1.6; }
+    .tip { stroke-width: 2.2; }
+    .sign { stroke: currentColor; stroke-width: 2; }
+    .arrow { fill: #254e74; }
+    .net { fill: #e4f4ef; stroke: #19665c; }
+    .wire { fill: none; stroke: #254e74; stroke-linecap: round; }
+    @media (prefers-color-scheme: dark) {
+      .background { fill: #0d1117; }
+      text { fill: #dfebf5; }
+      .agent { fill: #183450; stroke: #8bbfe7; }
+      .positive { color: #55e38c; }
+      .negative { color: #ff7676; }
+      .port { fill: #0d1723; }
+      .arrow { fill: #8bbfe7; }
+      .net { fill: #103b36; stroke: #73c8b6; }
+      .wire { stroke: #8bbfe7; }
+    }
+  </style>
+
+  <defs>
+    <g id="positive-port" class="positive">
+      <circle class="port" r="7"/>
+      <path class="sign" d="M-3.8 0 H3.8 M0 -3.8 V3.8"/>
+    </g>
+    <g id="negative-port" class="negative">
+      <circle class="port" r="7"/>
+      <path class="sign" d="M-3.8 0 H3.8"/>
+    </g>
+    <g id="positive-tip" class="positive">
+      <circle class="port tip" r="7.5"/>
+      <path class="sign" d="M-4 0 H4 M0 -4 V4"/>
+    </g>
+    <g id="negative-tip" class="negative">
+      <circle class="port tip" r="7.5"/>
+      <path class="sign" d="M-4 0 H4"/>
+    </g>
+    <path id="rewrite" class="wire" d="M-25 -4 H20 M-25 4 H20 M12 -13 L26 0 12 13"/>
+    <path id="arrow" class="arrow" d="M0 -4 l-4 7 h8 Z"/>
+    <path id="agent-106-68" class="agent" d="M0 0 L50 58 Q58 68 45 68 H-45 Q-58 68 -50 58 Z"/>
+    <path id="agent-102-59" class="agent" d="M0 0 L48 49 Q56 59 43 59 H-43 Q-56 59 -48 49 Z"/>
+    <path id="agent-140-62" class="agent" d="M0 0 L67 52 Q75 62 62 62 H-62 Q-75 62 -67 52 Z"/>
+    <path id="agent-106-59" class="agent" d="M0 0 L50 49 Q58 59 45 59 H-45 Q-58 59 -50 49 Z"/>
+    <path id="agent-150-72" class="agent" d="M0 0 L72 62 Q80 72 67 72 H-67 Q-80 72 -72 62 Z"/>
+    <path id="agent-122-62" class="agent" d="M0 0 L58 52 Q66 62 53 62 H-53 Q-66 62 -58 52 Z"/>
+    <path id="agent-134-68" class="agent" d="M0 0 L64 58 Q72 68 59 68 H-59 Q-72 68 -64 58 Z"/>
+    <g id="operator">
+      <text y="-90">⋯</text>
+      <use xlink:href="#agent-134-68" transform="scale(1 -1)"/>
+      <use xlink:href="#negative-tip"/>
+      <text y="-37" style="font-size: 24px"><tspan class="var">α</tspan></text>
+    </g>
+  </defs>
+
+  <rect class="background" x="-28" y="-30" width="100%" height="100%" fill="#fff"/>
+  <text x="8" y="23" class="heading">References &amp; Strict Operators</text>
+  <path class="wire" d="M8.5 33 H791.5" stroke-width="1.12" opacity="0.5"/>
+
+  <g stroke-linejoin="round" stroke-width="2.2">
+    <g aria-label="Reference">
+      <path class="wire" d="M84 175 V211"/>
+      <use xlink:href="#operator" x="84" y="175"/>
+      <use xlink:href="#agent-106-68" x="84" y="211"/>
+      <use xlink:href="#positive-tip" x="84" y="211"/>
+      <text x="84" y="261" style="font-size: 23px">&amp;<tspan class="var">f</tspan></text>
+      <text x="202" y="155" style="font-size: 21px">(<tspan class="var">f</tspan> = <tspan class="var">M</tspan>) ∈ Δ</text>
+      <use xlink:href="#rewrite" x="202" y="193"/>
+      <path class="wire" d="M320 175 V211"/>
+      <use xlink:href="#operator" x="320" y="175"/>
+      <rect class="net" x="262" y="211" width="116" height="68" rx="8"/>
+      <use xlink:href="#positive-port" x="320" y="211"/>
+      <text x="320" y="252" style="font-size: 23px">𝒯(<tspan class="var">M</tspan>)</text>
+    </g>
+
+    <g aria-label="Strict Binary Operator">
+      <path class="wire" d="M535 122 V158"/>
+      <use xlink:href="#agent-102-59" transform="translate(535 122) scale(1 -1)"/>
+      <use xlink:href="#positive-tip" x="535" y="122"/>
+      <text x="535" y="90" style="font-size: 21px"><tspan class="var">c</tspan><tspan dy="5" font-size="14">2</tspan></text>
+      <path class="wire" d="M490 220 V256"/>
+      <path class="wire" d="M445 158 v-25"/>
+      <use xlink:href="#arrow" x="445" y="136"/>
+      <text x="445" y="122" style="font-size: 20px"><tspan class="var">z</tspan></text>
+      <use xlink:href="#agent-140-62" transform="translate(490 220) scale(1 -1)"/>
+      <use xlink:href="#negative-tip" x="490" y="220"/>
+      <text x="490" y="186" style="font-size: 21px">bop<tspan dy="5" font-size="14"><tspan class="var">b</tspan></tspan></text>
+      <use xlink:href="#positive-port" x="445" y="158"/>
+      <use xlink:href="#negative-port" x="535" y="158"/>
+      <use xlink:href="#agent-106-59" x="490" y="256"/>
+      <use xlink:href="#positive-tip" x="490" y="256"/>
+      <text x="490" y="300" style="font-size: 21px"><tspan class="var">c</tspan><tspan dy="5" font-size="14">1</tspan></text>
+      <use xlink:href="#rewrite" x="598" y="193"/>
+      <path class="wire" d="M711 161 v-25"/>
+      <use xlink:href="#arrow" x="711" y="139"/>
+      <text x="711" y="125" style="font-size: 20px"><tspan class="var">z</tspan></text>
+      <use xlink:href="#agent-150-72" x="711" y="161"/>
+      <use xlink:href="#positive-tip" x="711" y="161"/>
+      <text x="711" y="213" style="font-size: 20px"><tspan class="var">b</tspan>(<tspan class="var">c</tspan><tspan dy="5" font-size="14">1</tspan><tspan dy="-5">, </tspan><tspan class="var">c</tspan><tspan dy="5" font-size="14">2</tspan><tspan dy="-5">)</tspan></text>
+    </g>
+
+    <g aria-label="Strict Unary Operator">
+      <path class="wire" d="M88 458 V494"/>
+      <path class="wire" d="M88 396 v-25"/>
+      <use xlink:href="#arrow" x="88" y="374"/>
+      <text x="88" y="360" style="font-size: 20px"><tspan class="var">z</tspan></text>
+      <use xlink:href="#agent-122-62" transform="translate(88 458) scale(1 -1)"/>
+      <use xlink:href="#negative-tip" x="88" y="458"/>
+      <text x="88" y="424" style="font-size: 21px">uop<tspan dy="5" font-size="14"><tspan class="var">u</tspan></tspan></text>
+      <use xlink:href="#positive-port" x="88" y="396"/>
+      <use xlink:href="#agent-106-59" x="88" y="494"/>
+      <use xlink:href="#positive-tip" x="88" y="494"/>
+      <text x="88" y="538" style="font-size: 21px"><tspan class="var">c</tspan></text>
+      <use xlink:href="#rewrite" x="194" y="447"/>
+      <path class="wire" d="M303 413 v-25"/>
+      <use xlink:href="#arrow" x="303" y="391"/>
+      <text x="303" y="377" style="font-size: 20px"><tspan class="var">z</tspan></text>
+      <use xlink:href="#agent-134-68" x="303" y="413"/>
+      <use xlink:href="#positive-tip" x="303" y="413"/>
+      <text x="303" y="463" style="font-size: 21px"><tspan class="var">u</tspan>(<tspan class="var">c</tspan>)</text>
+    </g>
+
+    <g aria-label="Negation">
+      <path class="wire" d="M488 458 V494"/>
+      <path class="wire" d="M488 396 v-25"/>
+      <use xlink:href="#arrow" x="488" y="374"/>
+      <text x="488" y="360" style="font-size: 20px"><tspan class="var">z</tspan></text>
+      <use xlink:href="#agent-122-62" transform="translate(488 458) scale(1 -1)"/>
+      <use xlink:href="#negative-tip" x="488" y="458"/>
+      <text x="488" y="424" style="font-size: 21px">not</text>
+      <use xlink:href="#positive-port" x="488" y="396"/>
+      <use xlink:href="#agent-106-59" x="488" y="494"/>
+      <use xlink:href="#positive-tip" x="488" y="494"/>
+      <text x="488" y="538" style="font-size: 21px"><tspan class="var">c</tspan></text>
+      <use xlink:href="#rewrite" x="594" y="447"/>
+      <path class="wire" d="M703 413 v-25"/>
+      <use xlink:href="#arrow" x="703" y="391"/>
+      <text x="703" y="377" style="font-size: 20px"><tspan class="var">z</tspan></text>
+      <use xlink:href="#agent-134-68" x="703" y="413"/>
+      <use xlink:href="#positive-tip" x="703" y="413"/>
+      <text x="703" y="463" style="font-size: 21px">! <tspan class="var">c</tspan></text>
+    </g>
+  </g>
+</svg>

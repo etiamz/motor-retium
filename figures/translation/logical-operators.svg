@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+     width="800" height="180" viewBox="-10 -10 800 180" role="img" aria-labelledby="title">
+  <title id="title">Negation and Short-Circuiting Operators</title>
+  <style>
+    text { fill: #101e30; text-anchor: middle; font: 21px Georgia, "Times New Roman", serif; }
+    .var { font-style: italic; }
+    .agent { fill: #e8f2fa; stroke: #254e74; }
+    .positive { color: #096931; }
+    .negative { color: #b51c24; }
+    .port { fill: white; stroke: currentColor; stroke-width: 1.6; }
+    .tip { stroke-width: 2.2; }
+    .sign { stroke: currentColor; stroke-width: 2; }
+    .arrow { fill: #254e74; }
+    .wire { fill: none; stroke: #254e74; stroke-linecap: round; }
+    @media (prefers-color-scheme: dark) {
+      .background { fill: #0d1117; }
+      text { fill: #dfebf5; }
+      .agent { fill: #183450; stroke: #8bbfe7; }
+      .positive { color: #55e38c; }
+      .negative { color: #ff7676; }
+      .port { fill: #0d1723; }
+      .arrow { fill: #8bbfe7; }
+      .wire { stroke: #8bbfe7; }
+    }
+  </style>
+
+  <defs>
+    <g id="negative92" class="negative">
+      <path class="agent" d="M0 0 L44 44 Q51 54 39 54 H-39 Q-51 54 -44 44 Z"/>
+      <circle class="port tip" r="7.5"/>
+      <path class="sign" d="M-4 0 H4"/>
+    </g>
+    <g id="output" class="positive" aria-label="Positive output">
+      <circle class="port" r="7"/>
+      <path class="sign" d="M-3.8 0 H3.8 M0 -3.8 V3.8"/>
+    </g>
+    <g id="input" class="negative" aria-label="Negative input">
+      <circle class="port" r="7"/>
+      <path class="sign" d="M-3.8 0 H3.8"/>
+    </g>
+  </defs>
+
+  <rect class="background" x="-10" y="-10" width="100%" height="100%" fill="#fff"/>
+  <g stroke-linejoin="round" stroke-width="2.2">
+    <g transform="translate(183 3)" aria-label="Negation">
+      <text x="-136" y="78">&#x1D4AF;(not <tspan class="var">M</tspan>)</text>
+      <text x="-64" y="78" style="font-size: 24px">=</text>
+      <path class="wire" d="M0 27 V47 M0 101 V120"/>
+      <path class="arrow" d="M0 27 l-4 7 h8 Z M0 110 l-4 7 h8 Z"/>
+      <use xlink:href="#negative92" transform="translate(0 101) scale(1 -1)"/>
+      <text y="71" style="font-size: 18px">not</text>
+      <use xlink:href="#output" x="0" y="47"/>
+      <text y="145">&#x1D4AF;(<tspan class="var">M</tspan>)</text>
+    </g>
+
+    <g transform="translate(446 3)" aria-label="Conjunction">
+      <text x="-136" y="78">&#x1D4AF;(<tspan class="var">M</tspan> ∧ <tspan class="var">N</tspan>)</text>
+      <text x="-64" y="78" style="font-size: 24px">=</text>
+      <text x="25" y="20">&#x1D4AF;(<tspan class="var">N</tspan>)</text>
+      <path class="wire" d="M-25 27 V47 M25 28 V47 M0 101 V120"/>
+      <path class="arrow" d="M-25 27 l-4 7 h8 Z M25 38 l-4 -7 h8 Z M0 110 l-4 7 h8 Z"/>
+      <use xlink:href="#negative92" transform="translate(0 101) scale(1 -1)"/>
+      <text y="71" style="font-size: 18px">and</text>
+      <use xlink:href="#output" x="-25" y="47"/>
+      <use xlink:href="#input" x="25" y="47"/>
+      <text y="145">&#x1D4AF;(<tspan class="var">M</tspan>)</text>
+    </g>
+
+    <g transform="translate(710 3)" aria-label="Disjunction">
+      <text x="-136" y="78">&#x1D4AF;(<tspan class="var">M</tspan> ∨ <tspan class="var">N</tspan>)</text>
+      <text x="-64" y="78" style="font-size: 24px">=</text>
+      <text x="25" y="20">&#x1D4AF;(<tspan class="var">N</tspan>)</text>
+      <path class="wire" d="M-25 27 V47 M25 28 V47 M0 101 V120"/>
+      <path class="arrow" d="M-25 27 l-4 7 h8 Z M25 38 l-4 -7 h8 Z M0 110 l-4 7 h8 Z"/>
+      <use xlink:href="#negative92" transform="translate(0 101) scale(1 -1)"/>
+      <text y="71" style="font-size: 18px">or</text>
+      <use xlink:href="#output" x="-25" y="47"/>
+      <use xlink:href="#input" x="25" y="47"/>
+      <text y="145">&#x1D4AF;(<tspan class="var">M</tspan>)</text>
+    </g>
+  </g>
+</svg>

@@ -1,0 +1,100 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+     width="800" height="620" viewBox="0 0 800 620" role="img" aria-labelledby="title">
+  <title id="title">Synchronizing a Duplicator</title>
+  <style>
+    text { fill: #101e30; text-anchor: middle; font: 24px Georgia, "Times New Roman", serif; }
+    .heading { font: bold 20px Arial, sans-serif; text-anchor: start; }
+    .var { font-size: 28px; font-style: italic; }
+    .rule { stroke: #254e74; opacity: 0.5; }
+    .agent { fill: #e8f2fa; stroke: #254e74; }
+    .positive { color: #096931; }
+    .negative { color: #b51c24; }
+    .port { fill: white; stroke: currentColor; stroke-width: 1.8; }
+    .tip { stroke-width: 2.4; }
+    .sign { stroke: currentColor; stroke-width: 2.2; }
+    .wire { fill: none; stroke: #254e74; stroke-linecap: round; }
+    .arrow { fill: #254e74; }
+    .first { color: #8524bd; }
+    .second { color: #985004; }
+    .demand { fill: none; stroke: currentColor; stroke-width: 2.8; stroke-dasharray: 7 6; }
+    .task { fill: currentColor; font: bold 20px Arial, sans-serif; }
+    .action { fill: currentColor; font: 19px Arial, sans-serif; }
+    @media (prefers-color-scheme: dark) {
+      .background { fill: #0d1117; }
+      text { fill: #dfebf5; }
+      .rule { stroke: #8bbfe7; }
+      .agent { fill: #183450; stroke: #8bbfe7; }
+      .positive { color: #55e38c; }
+      .negative { color: #ff7676; }
+      .port { fill: #0d1723; }
+      .wire { stroke: #8bbfe7; }
+      .arrow { fill: #8bbfe7; }
+      .first { color: #dba2ff; }
+      .second { color: #ffbe69; }
+    }
+  </style>
+
+  <rect class="background" width="100%" height="100%" fill="#fff"/>
+  <text class="heading" x="34" y="48">Synchronizing a Duplicator</text>
+  <path class="rule" d="M34 60 H766" stroke-width="1.1"/>
+
+  <defs>
+    <g id="output" class="positive">
+      <circle class="port" r="8"/>
+      <path class="sign" d="M-4.3 0 H4.3 M0 -4.3 V4.3"/>
+    </g>
+    <g id="negative-tip" class="negative">
+      <circle class="port tip" r="8.5"/>
+      <path class="sign" d="M-4.5 0 H4.5"/>
+    </g>
+    <g id="positive-tip" class="positive">
+      <circle class="port tip" r="8.5"/>
+      <path class="sign" d="M-4.5 0 H4.5 M0 -4.5 V4.5"/>
+    </g>
+    <path id="arrow" class="arrow" d="M0 -5 l-5 9 h10 Z"/>
+    <g id="demand">
+      <path class="demand" d="M0 0 V55"/>
+      <path fill="currentColor" d="M0 66 l-6 -12 h12 Z"/>
+    </g>
+  </defs>
+
+  <g stroke-linejoin="round" stroke-width="2.4">
+    <text x="312" y="105"><tspan font-style="italic">z</tspan><tspan dy="6" font-size="17">1</tspan></text>
+    <text x="488" y="105"><tspan font-style="italic">z</tspan><tspan dy="6" font-size="17">2</tspan></text>
+    <path class="wire" d="M312 203 V123 M488 203 V123 M400 277 V367 M400 443 V487"/>
+    <use xlink:href="#arrow" x="312" y="124"/>
+    <use xlink:href="#arrow" x="488" y="124"/>
+    <use xlink:href="#arrow" x="400" y="322"/>
+
+    <path class="agent" d="M400 277 L248 214 Q239 203 253 203 H547 Q561 203 552 214 Z"/>
+    <use xlink:href="#output" x="312" y="203"/>
+    <use xlink:href="#output" x="488" y="203"/>
+    <use xlink:href="#negative-tip" x="400" y="277"/>
+    <text x="400" y="239">dup<tspan dx="1" dy="6" font-size="18" font-style="italic">ℓ</tspan></text>
+
+    <path class="agent" d="M400 443 L302 378 Q293 367 307 367 H493 Q507 367 498 378 Z"/>
+    <use xlink:href="#output" x="400" y="367"/>
+    <text x="340" y="355">⋯</text>
+    <text x="460" y="355">⋯</text>
+    <use xlink:href="#negative-tip" x="400" y="443"/>
+    <text class="var" x="400" y="405">α</text>
+
+    <path class="agent" d="M400 487 L498 552 Q507 563 493 563 H307 Q293 563 302 552 Z"/>
+    <use xlink:href="#positive-tip" x="400" y="487"/>
+    <text class="var" x="400" y="543">β</text>
+    <text x="400" y="592">⋯</text>
+  </g>
+
+  <g class="first">
+    <use xlink:href="#demand" x="284" y="125"/>
+    <text class="task" x="165" y="152">Task <tspan font-style="italic">A</tspan></text>
+    <text class="action" x="165" y="178">claims the duplicator</text>
+    <use xlink:href="#demand" x="372" y="289"/>
+    <text class="task" x="315" y="329">Task <tspan font-style="italic">A</tspan></text>
+  </g>
+  <g class="second">
+    <use xlink:href="#demand" x="516" y="125"/>
+    <text class="task" x="635" y="152">Task <tspan font-style="italic">B</tspan></text>
+    <text class="action" x="635" y="178">waits for completion</text>
+  </g>
+</svg>

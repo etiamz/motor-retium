@@ -1,0 +1,93 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+     width="800" height="562" viewBox="0 0 800 562" role="img" aria-labelledby="title">
+  <title id="title">A Shared Active Pair</title>
+  <style>
+    text { fill: #101e30; text-anchor: middle; font: 24px Georgia, "Times New Roman", serif; }
+    .heading { font: bold 20px Arial, sans-serif; text-anchor: start; }
+    .var { font-size: 28px; font-style: italic; }
+    .rule { stroke: #254e74; opacity: 0.5; }
+    .agent { fill: #e8f2fa; stroke: #254e74; }
+    .positive { color: #096931; }
+    .negative { color: #b51c24; }
+    .port { fill: white; stroke: currentColor; stroke-width: 1.8; }
+    .tip { stroke-width: 2.4; }
+    .sign { stroke: currentColor; stroke-width: 2.2; }
+    .wire { fill: none; stroke: #254e74; stroke-linecap: round; }
+    .arrow { fill: #254e74; }
+    .first { color: #8524bd; }
+    .second { color: #985004; }
+    .demand { fill: none; stroke: currentColor; stroke-width: 2.8; stroke-dasharray: 7 6; }
+    .task { fill: currentColor; font: bold 20px Arial, sans-serif; }
+    @media (prefers-color-scheme: dark) {
+      .background { fill: #0d1117; }
+      text { fill: #dfebf5; }
+      .rule { stroke: #8bbfe7; }
+      .agent { fill: #183450; stroke: #8bbfe7; }
+      .positive { color: #55e38c; }
+      .negative { color: #ff7676; }
+      .port { fill: #0d1723; }
+      .wire { stroke: #8bbfe7; }
+      .arrow { fill: #8bbfe7; }
+      .first { color: #dba2ff; }
+      .second { color: #ffbe69; }
+    }
+  </style>
+
+  <rect class="background" width="100%" height="100%" fill="#fff"/>
+  <text class="heading" x="34" y="48">A Shared Active Pair</text>
+  <path class="rule" d="M34 60 H766" stroke-width="1.1"/>
+
+  <defs>
+    <g id="output" class="positive">
+      <circle class="port" r="8"/>
+      <path class="sign" d="M-4.3 0 H4.3 M0 -4.3 V4.3"/>
+    </g>
+    <g id="negative-tip" class="negative">
+      <circle class="port tip" r="8.5"/>
+      <path class="sign" d="M-4.5 0 H4.5"/>
+    </g>
+    <g id="positive-tip" class="positive">
+      <circle class="port tip" r="8.5"/>
+      <path class="sign" d="M-4.5 0 H4.5 M0 -4.5 V4.5"/>
+    </g>
+    <path id="arrow" class="arrow" d="M0 -5 l-5 9 h10 Z"/>
+    <g id="demand">
+      <path class="demand" d="M0 0 V55"/>
+      <path fill="currentColor" d="M0 66 l-6 -12 h12 Z"/>
+    </g>
+  </defs>
+
+  <g stroke-linejoin="round" stroke-width="2.4">
+    <path class="wire" d="M312 175 V96 M488 175 V96 M400 249 V309 M400 385 V429"/>
+    <use xlink:href="#arrow" x="312" y="98"/>
+    <use xlink:href="#arrow" x="488" y="98"/>
+    <use xlink:href="#arrow" x="400" y="279"/>
+
+    <path class="agent" d="M400 249 L248 186 Q239 175 253 175 H547 Q561 175 552 186 Z"/>
+    <use xlink:href="#output" x="312" y="175"/>
+    <use xlink:href="#output" x="488" y="175"/>
+    <use xlink:href="#negative-tip" x="400" y="249"/>
+    <text x="400" y="211">dup<tspan dx="1" dy="6" font-size="16">COPY</tspan></text>
+
+    <path class="agent" d="M400 385 L302 320 Q293 309 307 309 H493 Q507 309 498 320 Z"/>
+    <use xlink:href="#output" x="400" y="309"/>
+    <text x="348" y="297">⋯</text>
+    <text x="452" y="297">⋯</text>
+    <use xlink:href="#negative-tip" x="400" y="385"/>
+    <text class="var" x="400" y="347">α</text>
+
+    <path class="agent" d="M400 429 L498 494 Q507 505 493 505 H307 Q293 505 302 494 Z"/>
+    <use xlink:href="#positive-tip" x="400" y="429"/>
+    <text class="var" x="400" y="485">β</text>
+    <text x="400" y="534">⋯</text>
+  </g>
+
+  <g class="first">
+    <use xlink:href="#demand" x="284" y="97"/>
+    <text class="task" x="227" y="137">Task <tspan font-style="italic">A</tspan></text>
+  </g>
+  <g class="second">
+    <use xlink:href="#demand" x="516" y="97"/>
+    <text class="task" x="573" y="137">Task <tspan font-style="italic">B</tspan></text>
+  </g>
+</svg>

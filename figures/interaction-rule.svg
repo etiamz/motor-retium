@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+     width="440" height="300" viewBox="0 0 440 300" role="img" aria-labelledby="title">
+  <title id="title">One Interaction Preserves the Interface</title>
+  <style>
+    svg { font: italic 22px Georgia, serif; }
+    text { fill: #101e30; }
+    .agent { fill: #e8f2fa; stroke: #254e74; }
+    .net { fill: #e4f4ef; stroke: #19665c; }
+    .aux { fill: white; stroke: #254e74; }
+    .principal { fill: #b45416; stroke: #b45416; }
+    .wire { fill: none; stroke: #254e74; }
+    @media (prefers-color-scheme: dark) {
+      .background { fill: #0d1117; }
+      text { fill: #dfebf5; }
+      .agent { fill: #183450; stroke: #8bbfe7; }
+      .net { fill: #103b36; stroke: #73c8b6; }
+      .aux { fill: #132335; stroke: #8bbfe7; }
+      .principal { fill: #ffad69; stroke: #ffad69; }
+      .wire { stroke: #8bbfe7; }
+    }
+  </style>
+
+  <rect class="background" width="100%" height="100%" fill="#fff"/>
+
+  <defs>
+    <path id="agent" class="agent" d="M0 72 L60 11 Q71 0 55 0 H-55 Q-71 0 -60 11 Z"/>
+    <g id="interface">
+      <path class="wire" d="M-40 37 V58 M40 37 V58 M-40 242 V263 M40 242 V263"/>
+      <g class="aux">
+        <circle cx="-40" cy="58" r="5"/>
+        <circle cx="40" cy="58" r="5"/>
+        <circle cx="-40" cy="242" r="5"/>
+        <circle cx="40" cy="242" r="5"/>
+      </g>
+      <text x="-40" y="25">x<tspan dy="5" font-size="15" font-style="normal">1</tspan></text>
+      <text y="26">⋯</text>
+      <text x="40" y="25">x<tspan dy="5" font-size="15">N</tspan></text>
+      <text x="-40" y="284">y<tspan dy="5" font-size="15" font-style="normal">1</tspan></text>
+      <text y="285">⋯</text>
+      <text x="40" y="284">y<tspan dy="5" font-size="15">M</tspan></text>
+    </g>
+  </defs>
+
+  <g text-anchor="middle" stroke-width="2.4" stroke-linejoin="round">
+    <g transform="translate(90 0)">
+      <use xlink:href="#agent" transform="translate(0 58)"/>
+      <use xlink:href="#agent" transform="translate(0 242) scale(1 -1)"/>
+      <g class="principal">
+        <circle cy="130" r="5"/>
+        <path d="M0 130 V170" stroke-width="3.5"/>
+        <circle cy="170" r="5"/>
+      </g>
+      <text y="91" font-size="28">α<tspan dy="5" font-size="17" font-style="normal">1</tspan></text>
+      <text y="224" font-size="28">α<tspan dy="5" font-size="17" font-style="normal">2</tspan></text>
+      <use xlink:href="#interface"/>
+    </g>
+
+    <path class="wire" stroke-linecap="round" d="M191 146 H243 M191 154 H243 M234 136 L249 150 234 164"/>
+
+    <g transform="translate(350 0)">
+      <rect class="net" x="-64" y="58" width="128" height="184" rx="9"/>
+      <text y="161" font-size="36">𝒩</text>
+      <use xlink:href="#interface"/>
+    </g>
+  </g>
+</svg>
