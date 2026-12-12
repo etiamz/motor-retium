@@ -2,17 +2,17 @@
 
 **🚧 WORK IN PROGRESS**
 
-`motor-retium` is a parallel interpreter for a subset of Haskell based on demand-driven interaction
-nets. `motor-retium` translates the input program to an interaction net [^lafont-1989]
-[^lafont-1997] according to Mackie's closed reduction [^closed-reduction], then starts reducing it
-to weak-head normal form (WHNF) [^wrinf] across as many CPU cores as available. Unlike other
+`motor-retium` is a parallel interpreter for a subset of Haskell based on demand-driven  interaction
+nets.  `motor-retium`  translates   the  input   program  to  an   interaction  net   [^lafont-1989]
+[^lafont-1997] according to Mackie's closed  reduction [^closed-reduction], then starts reducing  it
+to weak-head  normal form  (WHNF) [^wrinf]  across  as many  CPU cores  as available.  Unlike  other
 parallel interaction-net interpreters, `motor-retium` does not reduce a subgraph whose result is not
-required, thereby always achieving the same number of interactions between any two runs
-[^parallelism-note]. To control the rate of parallel task promotion, we employ the technique of
+required,  thereby  always  achieving  the  same  number  of  interactions  between  any  two   runs
+[^parallelism-note]. To control  the rate of  parallel task  promotion, we employ  the technique  of
 heartbeat scheduling [^heartbeat-scheduling].
 
 In the following, we first present our benchmarks to quantify the performance of the approach. Next,
-we dive deeper into how the approach workes. Finally, we informally specify the syntax & semantics
+we dive deeper into how the approach workes.  Finally, we informally specify the syntax &  semantics
 of programs accepted by `motor-retium`.
 
 Installation:
@@ -26,26 +26,26 @@ $ ./drive_chain_search.py 1000
 
 ## Measurements
 
-We present [`chain-search.rete`], a program for `motor-retium` that searches for minimal-length
-addition chains (MLACs) using bounds derived in [^chain-bounds] and [^star-reduction]. The program
-is both (1) highly parallelizeable & (2) employs built-in language primitives such as packed
-strings, which makes it a good showcase for our interpreter. (A multi-core algorithm for searching
-MLACs has been presented before [^multicore-addition-chains], although it was hand-parallelized
-using C++/OpenMP & measured on 12 cores with onely 2.5x maximum speedup.) An equivalent Haskell
+We present  [`chain-search.rete`], a  program for  `motor-retium` that  searches for  minimal-length
+addition chains (MLACs) using bounds derived  in [^chain-bounds] and [^star-reduction]. The  program
+is both  (1) highly  parallelizeable  & (2)  employs built-in  language  primitives such  as  packed
+strings, which makes it a good showcase  for our interpreter. (A multi-core algorithm for  searching
+MLACs has  been presented  before [^multicore-addition-chains],  although it  was  hand-parallelized
+using C++/OpenMP &  measured on 12  cores with onely  2.5x maximum speedup.)  An equivalent  Haskell
 program lives under the name [`chain-search.hs`].
 
 [`chain-search.rete`]: chain-search.rete
 [`chain-search.hs`]: chain-search.hs
 
-For all of our measurements, we have rented an [Amazon EC2 Hpc8a instance] with 96 cores per socket
-/ 192 SMT-disabled cores total across two sockets. No JVM or GC tuning was attempted besides
+For all of our measurements, we have rented an [Amazon EC2 Hpc8a instance] with 96 cores per  socket
+/ 192  SMT-disabled cores  total across  two sockets.  No JVM  or GC  tuning was  attempted  besides
 `-XX:+UseNUMA` on more than 96 cores.
 
 [Amazon EC2 Hpc8a instance]: https://aws.amazon.com/ec2/instance-types/hpc8a/
 
-The following figure depicts median times over three runs for each configuration of "target", the
-result of the MLAC to search for, & "level", the wanted length of the MLAC. All target/level pairs
-are picked to exhaust, so that panics cannot cause `motor-retium` to have a different number of
+The following figure depicts median  times over three runs for  each configuration of "target",  the
+result of the MLAC to search for, & "level",  the wanted length of the MLAC. All target/level  pairs
+are picked to  exhaust, so that  panics cannot cause  `motor-retium` to have  a different number  of
 interactions across runs.
 
 <div align="center">
@@ -55,15 +55,15 @@ interactions across runs.
 </div>
 
 That is, `motor-retium` is faster than GHC `-O0 -fstrictness` **by 7.28–9.55x**, across the four JVM
-configurations. Although GHC with maximum optimization level`-O2` is faster than `motor-retium` by
-6.27–7.75x across the same four configurations, we doe not consider it a negative result, inasmuch
-as (1) `motor-retium` lackes any compile-time optimizations besides first-order strictnesse
-analysis, & (2) many of GHC's optimizations can be mapped to our language with some degree of
-effort. The reader should therefore treat this section purely as a comparison of reduction methods
+configurations. Although GHC with maximum optimization  level`-O2` is faster than `motor-retium`  by
+6.27–7.75x across the same four configurations, we  doe not consider it a negative result,  inasmuch
+as  (1)  `motor-retium`  lackes  any  compile-time  optimizations  besides  first-order  strictnesse
+analysis, & (2)  many of  GHC's optimizations  can be mapped  to our  language with  some degree  of
+effort. The reader should therefore treat this  section purely as a comparison of reduction  methods
 rather than end-to-end pipelines.
 
-Indeed, `motor-retium`'s performance in this case is comparable to that of GHC onely thanks to
-autoparallelization. As the following figure shows, `motor-retium` is scaling across all 192 CPU
+Indeed, `motor-retium`'s performance  in this  case is  comparable to that  of GHC  onely thanks  to
+autoparallelization. As the  following figure shows,  `motor-retium` is scaling  across all 192  CPU
 cores across both sockets:
 
 <div align="center">
@@ -72,22 +72,22 @@ cores across both sockets:
   </a>
 </div>
 
-As we can see, the speedup over one worker rises from 45.4x at 96 workers to 68.7x at 128 workers,
-then to 71.8x at 192 workers. Compared to single-threaded `motor-retium`, GHC `-O0 -fstrictness` is
+As we can see, the speedup over one worker rises  from 45.4x at 96 workers to 68.7x at 128  workers,
+then to 71.8x at 192 workers. Compared to single-threaded `motor-retium`, GHC `-O0 -fstrictness`  is
 9.63 times faster.
 
-For the reasons of monitoring correctnesse & performance regressions, we have also ported a number
-of programs from GHC's benchmark suite called [nofib]. We have specifically chosen programs with
-different sharing-parallelisme behaviour: for instance, Fibonacci has no sharing but maximal
-parallelisme, GCD exhibits full structural sharing but low degree of parallelisme, whilst matrix
-multiplication is one among very few programs that enjoys both full structural sharing and a
+For the reasons of monitoring correctnesse &  performance regressions, we have also ported a  number
+of programs from GHC's  benchmark suite called  [nofib]. We have  specifically chosen programs  with
+different sharing-parallelisme  behaviour:  for  instance,  Fibonacci has  no  sharing  but  maximal
+parallelisme, GCD exhibits  full structural sharing  but low degree  of parallelisme, whilst  matrix
+multiplication is  one among  very few  programs  that enjoys  both full  structural sharing  and  a
 substantial degree of parallelisme. (By parallelisme here we simply mean how well the interpreter is
-able to automatically parallelize the program; this may not coincide with how a knowledgeable human
+able to automatically parallelize the program; this may not coincide with how a knowledgeable  human
 decides to parallelize it by hand.)
 
 [nofib]: https://github.com/ghc/nofib
 
-Programs from three collections, `imaginary`, `parallel`, & `spectral`, have been ported. Below are
+Programs from three collections, `imaginary`, `parallel`, & `spectral`, have been ported. Below  are
 the figures obteyned by running [`command/bench_nofib.py`] on Amazon EC2 Hpc8a on all 192 cores with
 NUMA enabled on all the JVM configurations.
 
@@ -117,22 +117,22 @@ NUMA enabled on all the JVM configurations.
   </a>
 </div>
 
-`motor-retium` outperformed GHC `-O0 -fstrictness` on three of the ten nofib programs. All four JVM
-configurations showed the largest speedup on `fibonacci`, where median wall time fell from 1,104
-seconds with GHC to 79–166 seconds with `motor-retium`, a **6.66–13.94x** speedup. The speedups on
-`takeuchi` and `coins` varied lesse across configurations, at **3.48–3.78x** and **2.93–4.04x**,
-respectively. GHC `-O0 -fstrictness` was faster on the remaining seven programs, & GHC `-O2` was
+`motor-retium` outperformed GHC `-O0 -fstrictness` on three of the ten nofib programs. All four  JVM
+configurations showed the largest  speedup on `fibonacci`,  where median wall  time fell from  1,104
+seconds with GHC to 79–166 seconds with  `motor-retium`, a **6.66–13.94x** speedup. The speedups  on
+`takeuchi` and `coins`  varied lesse  across configurations, at  **3.48–3.78x** and  **2.93–4.04x**,
+respectively. GHC `-O0 -fstrictness` was  faster on the  remaining seven programs,  & GHC `-O2`  was
 faster than `motor-retium` on all ten.
 
-Just like addition-chain search, matrix multiplication also benefitted from parallel execution, but
-the speedup was insufficient to approach the performance of GHC `-O0 -fstrictness`. Based on our
-scaling inquiry, matrix multiplication on GraalVM + Parallel GC ran 9.97x faster with 96 workers
-(28.23 s) & 8.78x faster with 192 workers (32.06 s) than with one worker (281.37 s). GHC `-O0
--fstrictness` completed the same multiplication in 1.55 seconds. Why two sockets turned out slower
+Just like addition-chain search, matrix multiplication also benefitted from parallel execution,  but
+the speedup was insufficient  to approach the  performance of GHC  `-O0 -fstrictness`. Based on  our
+scaling inquiry, matrix multiplication  on GraalVM +  Parallel GC ran 9.97x  faster with 96  workers
+(28.23 s) &  8.78x faster  with 192 workers  (32.06 s)  than with one  worker (281.37  s). GHC  `-O0
+-fstrictness` completed the same multiplication in 1.55  seconds. Why two sockets turned out  slower
 than one is a further question for investigation.
 
 As a rule of thumb, `motor-retium` performes best when (1) the workload is maximally parallelizeable
-& (2) it uses expensive string/big-integer intrinsics that amortize the cost of interaction, as is
+& (2) it uses expensive string/big-integer intrinsics  that amortize the cost of interaction, as  is
 the case with `chain-search.rete`.
 
 The timings & versions of the JVMs & GHC are in [`nofib/timings-hpc8a.json`].
