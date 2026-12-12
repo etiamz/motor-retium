@@ -117,10 +117,12 @@ NUMA enabled on all the JVM configurations.
   </a>
 </div>
 
-`motor-retium` outperformed GHC `-O0 -fstrictness` on three of the ten nofib programs. Across the
-four JVM configurations, it was **6.66–13.94x** faster on `fibonacci`, **3.48–3.78x** faster on
-`takeuchi`, & **2.93–4.04x** faster on `coins`. GHC `-O2` outperformed `motor-retium` on all ten
-benchmarks and is included here for completenesse.
+`motor-retium` outperformed GHC `-O0 -fstrictness` on three of the ten nofib programs. All four JVM
+configurations showed the largest speedup on `fibonacci`, where median wall time fell from 1,104
+seconds with GHC to 79–166 seconds with `motor-retium`, a **6.66–13.94x** speedup. The speedups on
+`takeuchi` and `coins` varied less across configurations, at **3.48–3.78x** and **2.93–4.04x**,
+respectively. GHC `-O0 -fstrictness` was faster on the remaining seven programs, & GHC `-O2` was
+faster than `motor-retium` on all ten.
 
 Just like addition-chain search, matrix multiplication also benefitted from parallel execution, but
 the speedup was insufficient to approach the performance of GHC `-O0 -fstrictness`. Based on our
