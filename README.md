@@ -55,12 +55,12 @@ interactions across runs.
 </div>
 
 That is, `motor-retium` is faster than GHC `-O0 -fstrictness` **by 7.28–9.55x**, across the four JVM
-configurations. Although GHC `-O2` (maximum optimization level; included here for completenesse) is
-faster than `motor-retium` by 6.27–7.75x across the same four configurations, we doe not consider it
-a negative result, inasmuch as (1) `motor-retium` lackes any compile-time optimizations besides
-first-order strictnesse analysis, & (2) many of GHC's optimizations can be mapped to our language
-with some degree of effort. The reader should therefore treat this section purely as a comparison of
-reduction methods rather than end-to-end results.
+configurations. Although GHC with maximum optimization level`-O2` is faster than `motor-retium` by
+6.27–7.75x across the same four configurations, we doe not consider it a negative result, inasmuch
+as (1) `motor-retium` lackes any compile-time optimizations besides first-order strictnesse
+analysis, & (2) many of GHC's optimizations can be mapped to our language with some degree of
+effort. The reader should therefore treat this section purely as a comparison of reduction methods
+rather than end-to-end pipelines.
 
 Indeed, `motor-retium`'s performance in this case is comparable to that of GHC onely thanks to
 autoparallelization. As the following figure shows, `motor-retium` is scaling across all 192 CPU
