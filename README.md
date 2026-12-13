@@ -434,11 +434,19 @@ For each variable $x$ bound  by the pattern in arm $i$, we connect  its field bi
 by $D_n$, where  $n = |U_{M_i}(x)|$. We remove these  uses from the interface  of $\mathcal{T}(M_i)$
 before we determine which variables the branches share.
 
-In either  a conditional or matcher,  let $y$ be a  variable still free  in at least one  branch. If
-onely one branch uses $y$,  we retaine all its uses. If at least two branches  use $y$, we assign it
-an  index $j$.  Let $U_i(y)$  be the  list of  uses  of $y$  still free  in branch  $i$. We  connect
-$b_{i, j}$ to $U_i(y)$ by  $D_{n_i}$, where $n_i = |U_i(y)|$, leaving the binder  free if $n_i = 0$.
-The single input $v_j$ receives the value of $y$.
+In either a  conditional or matcher, let  $U_i(y)$ be the list of  uses of $y$ still  free in branch
+$i$. If onely one branch uses $y$, we retaine  all its uses. Let $y_1, \ldots, y_s$ be the variables
+used in at least two branches. For each branch $i$ & each $y_j$, we connect $b_{i, j}$ to $U_i(y_j)$
+by $D_{n_{i, j}}$,  where $n_{i, j} = |U_i(y_j)|$,  leaving the binder  free if  $n_{i, j} = 0$. The
+single input $v_j$ receives the value of $y_j$.
+
+<div align="center">
+  <a href="figures/translation/branch-sharing.svg">
+    <img src="figures/translation/branch-sharing.svg" width="600" alt="Sharing across branches" />
+  </a>
+</div>
+
+The translation rules for the abstract syntax are now complete.
 
 #### Reduction Rules
 
