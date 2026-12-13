@@ -448,7 +448,7 @@ single input $v_j$ receives the value of $y_j$.
 
 The translation rules for the abstract syntax are now complete.
 
-#### Reduction Rules
+#### Interaction Rules
 
 TODO.
 
