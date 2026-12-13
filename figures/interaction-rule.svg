@@ -3,13 +3,14 @@
   <title id="title">One Interaction Preserves the Interface</title>
   <style>
     svg { font: italic 22px Georgia, serif; }
-    text { fill: #234565; }
-    .agent { fill: #e8f2fa; stroke: #32638d; }
+    text { fill: #101e30; }
+    .agent { fill: #e8f2fa; stroke: #254e74; }
     .net { fill: #e4f4ef; stroke: #19665c; }
-    .aux { fill: white; stroke: #32638d; }
+    .aux { fill: white; stroke: #254e74; }
     .principal { fill: #b45416; stroke: #b45416; }
-    .wire { fill: none; stroke: #32638d; }
+    .wire { fill: none; stroke: #254e74; }
     @media (prefers-color-scheme: dark) {
+      .background { fill: #0d1117; }
       text { fill: #dfebf5; }
       .agent { fill: #183450; stroke: #8bbfe7; }
       .net { fill: #103b36; stroke: #73c8b6; }
@@ -18,6 +19,8 @@
       .wire { stroke: #8bbfe7; }
     }
   </style>
+
+  <rect class="background" width="100%" height="100%" fill="#fff"/>
 
   <defs>
     <path id="agent" class="agent" d="M0 72 L60 11 Q71 0 55 0 H-55 Q-71 0 -60 11 Z"/>

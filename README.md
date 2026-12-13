@@ -231,7 +231,7 @@ farre to the right as  possible. In `let p = M in N`, $p$ is either a  variable 
 pattern $K \vec x$. The binding is non-recursive & its scope is $N$. In a `case` arm $A$ of the form
 $K \vec x \to M$, $\vec x$ are bound onely in $M$.
 
-A literal $c$ is a Boolean, integer, or byte string. Integers of 8, 16, 32, or 64 bits may be signed
+A literal $c$ is a boolean, integer, or byte string. Integers of 8, 16, 32, or 64 bits may be signed
 or  unsigned. Arbitrary-precision  integers are  signed. A  range $R$  has optional  unsigned 64-bit
 bounds. Every  strict operator $\mathsf{op}_{\mathsf{ar}}$ has  arity $\mathsf{ar} \in \{1, 2, 3\}$.
 The operators $\land$ & $\lor$ both short-circuit.

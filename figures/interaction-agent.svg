@@ -3,13 +3,14 @@
   <title id="title">Ports of an Interaction-Net Agent</title>
   <style>
     svg { font: italic 22px Georgia, serif; }
-    text { fill: #234565; }
+    text { fill: #101e30; }
     .labels text { font: 16px Arial, sans-serif; }
-    .agent { fill: #e8f2fa; stroke: #32638d; }
-    .aux { fill: white; stroke: #32638d; }
+    .agent { fill: #e8f2fa; stroke: #254e74; }
+    .aux { fill: white; stroke: #254e74; }
     .principal { fill: #b45416; }
-    .guide { stroke: #95a7b8; }
+    .guide { stroke: #677e94; }
     @media (prefers-color-scheme: dark) {
+      .background { fill: #0d1117; }
       text { fill: #dfebf5; }
       .agent { fill: #183450; stroke: #8bbfe7; }
       .aux { fill: #132335; stroke: #8bbfe7; }
@@ -17,6 +18,8 @@
       .guide { stroke: #748da4; }
     }
   </style>
+
+  <rect class="background" x="-44" width="100%" height="100%" fill="#fff"/>
 
   <g stroke-width="2.4" stroke-linejoin="round">
     <path class="agent" d="M90 40 L151 116 Q159 127 145 127 H35 Q21 127 29 116 Z"/>
