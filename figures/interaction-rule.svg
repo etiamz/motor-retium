@@ -1,8 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
-     width="440" height="300" viewBox="0 0 440 300" role="img" aria-labelledby="title desc">
+     width="440" height="300" viewBox="0 0 440 300" role="img" aria-labelledby="title">
   <title id="title">One interaction preserves the interface</title>
-  <desc id="desc">A wire joins the principal ports of α₁ and α₂. The replacement net N
-    reconnects to the same wires, x₁ through x_N above and y₁ through y_M below.</desc>
   <style>
     svg { font: italic 22px Georgia, serif; }
     text { fill: #234565; }

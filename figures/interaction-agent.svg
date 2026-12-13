@@ -1,8 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="440" height="180" viewBox="-44 0 440 180"
-     role="img" aria-labelledby="title desc">
+     role="img" aria-labelledby="title">
   <title id="title">Ports of an interaction-net agent</title>
-  <desc id="desc">Agent α has one principal port p at its tip and auxiliary ports x₁ through x_N
-    along its base. A filled circle marks the principal port.</desc>
   <style>
     svg { font: italic 22px Georgia, serif; }
     text { fill: #234565; }
