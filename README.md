@@ -216,7 +216,7 @@ the reader to the concrete grammar in [`Motor.g4`].
 
 <div align="center">
   <a href="figures/abstract-syntax.svg">
-    <img src="figures/abstract-syntax.svg" alt="Abstract syntax of `motor-retium`" />
+    <img src="figures/abstract-syntax.svg" width="600" alt="Abstract syntax of `motor-retium`" />
   </a>
 </div>
 
@@ -270,7 +270,7 @@ distinction will play a crucial role for parallelisme.)
 
 <div align="center">
   <a href="figures/translation/signature.svg">
-    <img src="figures/translation/signature.svg" width="800" alt="A polarized interaction-net signature" />
+    <img src="figures/translation/signature.svg" width="600" alt="A polarized interaction-net signature" />
   </a>
 </div>
 
@@ -332,7 +332,7 @@ the reference $\&f$; a literal $c$ becomes the constant $c$.
 
 <div align="center">
   <a href="figures/translation/variables.svg">
-    <img src="figures/translation/variables.svg" alt="Variables, references, and literals" />
+    <img src="figures/translation/variables.svg" width="600" alt="Variables, references, and literals" />
   </a>
 </div>
 
@@ -343,7 +343,7 @@ while the second one feeds $D_{n-1}$.
 
 <div align="center">
   <a href="figures/translation/binding.svg">
-    <img src="figures/translation/binding.svg" alt="Binding zero, one, or many uses" />
+    <img src="figures/translation/binding.svg" width="600" alt="Binding zero, one, or many uses" />
   </a>
 </div>
 
@@ -356,7 +356,7 @@ those remaining in $N$. The result is that of $\mathcal{T}(N)$.
 
 <div align="center">
   <a href="figures/translation/let-expression.svg">
-    <img src="figures/translation/let-expression.svg" alt="Local bindings" />
+    <img src="figures/translation/let-expression.svg" width="600" alt="Local bindings" />
   </a>
 </div>
 
@@ -371,7 +371,7 @@ those remaining in $N$. The result is that of $\mathcal{T}(N)$.
 
 <div align="center">
   <a href="figures/translation/constructor-pattern.svg">
-    <img src="figures/translation/constructor-pattern.svg" width="800" alt="Field selectors" />
+    <img src="figures/translation/constructor-pattern.svg" width="600" alt="Field selectors" />
   </a>
 </div>
 
@@ -381,7 +381,7 @@ $k \geq 0$, each field input $f_i$ takes $\mathcal{T}(M_i)$.
 
 <div align="center">
   <a href="figures/translation/closures.svg">
-    <img src="figures/translation/closures.svg" width="800" alt="Variable capture in closures" />
+    <img src="figures/translation/closures.svg" width="600" alt="Variable capture in closures" />
   </a>
 </div>
 
@@ -403,7 +403,7 @@ $\mathcal{T}(M)$ to the sole input of $\mathsf{uop}_u$.
 
 <div align="center">
   <a href="figures/translation/operators.svg">
-    <img src="figures/translation/operators.svg" width="800" alt="Applications and operators" />
+    <img src="figures/translation/operators.svg" width="600" alt="Applications and operators" />
   </a>
 </div>
 
@@ -414,7 +414,7 @@ whereas in $M \lor N$ we demand $N$ onely if $M$ yields `false`.
 
 <div align="center">
   <a href="figures/translation/logical-operators.svg">
-    <img src="figures/translation/logical-operators.svg" width="800" alt="Logical operators" />
+    <img src="figures/translation/logical-operators.svg" width="600" alt="Logical operators" />
   </a>
 </div>
 
@@ -426,7 +426,7 @@ the constructor of arm $i$, with $k_i = |\vec x_i|$ fields.
 
 <div align="center">
   <a href="figures/translation/branches.svg">
-    <img src="figures/translation/branches.svg" alt="Conditionals and pattern matching" />
+    <img src="figures/translation/branches.svg" width="600" alt="Conditionals and pattern matching" />
   </a>
 </div>
 
