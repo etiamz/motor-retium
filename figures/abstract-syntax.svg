@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
      width="635" height="451" viewBox="0 0 322.07 228.5" role="img" aria-labelledby="title">
-  <title id="title">Abstract syntax of `motor-retium`</title>
+  <title id="title">Abstract Syntax of `motor-retium`</title>
   <style>
     svg { color: #101e30; }
     use { fill: currentColor; stroke: currentColor; stroke-width: .18; stroke-linejoin: round; }
