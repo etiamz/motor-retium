@@ -235,8 +235,8 @@ $K \vec x \to M$, $\vec x$ are bound onely in $M$.
 
 A literal $c$ is a boolean, integer, or byte string. Integers of 8, 16, 32, or 64 bits may be signed
 or unsigned, while arbitrary-precision integers are signed. We write $\mathsf{op}_{\mathsf{ar}}$ for
-a strict operator of  arity $\mathsf{ar} \in \{1, 2\}$, whereas the symbols $\land$  & $\lor$ denote
-short-circuiting conjunction & disjunction.
+a strict  operator of  arity $\mathsf{ar} \in \lbrace 1, 2\rbrace$,  whereas the  symbols $\land$  &
+$\lor$ denote short-circuiting conjunction & disjunction.
 
 A program must satisfie the following syntactic restrictions:
 
@@ -275,7 +275,7 @@ distinction will play a crucial role for parallelisme.)
 </div>
 
 In the table below, we treat the principal port of each agent as either an input or an output,  with
-its  arity counting onely  its auxiliary  ports.  A reference $\&f$  names a top-level definition in
+its arity counting onely  its auxiliary ports. A reference $\And f$ names  a top-level definition in
 $\Delta$, whereas a constant $c$ denotes a literal.
 
 A duplicator  $\mathsf{dup}_\ell$ has  a principal input  & two  auxiliary outputs.  A superposition
@@ -298,7 +298,7 @@ order these $rs$ binders by $i$, then by $j$.
 
 | Agent | Principal port | # of inputs $\color{red}{\mathbf{-}}$ | # of outputs $\color{green}{\mathbf{+}}$ | # of binders $\color{green}{\mathbf{+}}$ | Arity |
 | --- | --- | ---: | ---: | ---: | ---: |
-| Reference $\&f$ | $\color{green}{\mathbf{+}}$ Output | $0$ | $1$ | $0$ | $0$ |
+| Reference $\And f$ | $\color{green}{\mathbf{+}}$ Output | $0$ | $1$ | $0$ | $0$ |
 | Constant $c$ | $\color{green}{\mathbf{+}}$ Output | $0$ | $1$ | $0$ | $0$ |
 | Strict unary operator $\mathsf{uop}_u$ | $\color{red}{\mathbf{-}}$ Operand | $1$ | $1$ | $0$ | $1$ |
 | Strict binary operator $\mathsf{bop}_b$ | $\color{red}{\mathbf{-}}$ Left operand | $2$ | $1$ | $0$ | $2$ |
@@ -324,11 +324,11 @@ The _uses_ of $x$ in $\mathcal{T}(M)$ are the free negative ports awaiting a val
 $U_M(x)$ for  their ordered  list. Unlesse otherwise  specified, we concatenate  the lists  for each
 variable in the order of the subterms, from left to right.
 
-_Programs._ We start with the reference $\&\mathsf{main}$.
+_Programs._ We start with the reference $\And\mathsf{main}$.
 
 _Variables, references,  & literals._  $\mathcal{T}(x)$ is  a single  wire whose  two ends  are free
 ports: the negative end  is the sole use of $x$,  while the positive end is the  result. $f$ becomes
-the reference $\&f$; a literal $c$ becomes the constant $c$.
+the reference $\And f$; a literal $c$ becomes the constant $c$.
 
 <div align="center">
   <a href="figures/translation/variables.svg">
@@ -338,7 +338,7 @@ the reference $\&f$; a literal $c$ becomes the constant $c$.
 
 _Binding._ We use the  wiring $D_n$ to supply $n$ uses $u_1, \ldots, u_n$ from  a positive port $p$.
 If $n = 0$, we leave $p$  free. If $n = 1$, we connect $p$ directly to  $u_1$. Otherwise, we connect
-$p$ to the  principal port  of  $\mathsf{dup}_{\mathsf{COPY}}$, whose  first  output supplies $u_1$,
+$p$ to  the principal port  of $\mathsf{dup}_ {\mathsf{COPY}}$,  whose first output  supplies $u_1$,
 while the second one feeds $D_{n-1}$.
 
 <div align="center">
