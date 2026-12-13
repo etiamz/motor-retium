@@ -1,0 +1,109 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+     width="800" height="450" viewBox="-10 -10 800 450" role="img" aria-labelledby="title">
+  <title id="title">Conditionals and Pattern Matching</title>
+  <style>
+    text { fill: #101e30; text-anchor: middle; font: 21px Georgia, "Times New Roman", serif; }
+    .var { font-style: italic; }
+    .agent { fill: #e8f2fa; stroke: #254e74; }
+    .positive { color: #096931; }
+    .negative { color: #b51c24; }
+    .port { fill: white; stroke: currentColor; stroke-width: 1.6; }
+    .tip { stroke-width: 2.2; }
+    .sign { stroke: currentColor; stroke-width: 2; }
+    .arrow { fill: #254e74; }
+    .wire { fill: none; stroke: #254e74; stroke-linecap: round; }
+    @media (prefers-color-scheme: dark) {
+      .background { fill: #0d1117; }
+      text { fill: #dfebf5; }
+      .agent { fill: #183450; stroke: #8bbfe7; }
+      .positive { color: #55e38c; }
+      .negative { color: #ff7676; }
+      .port { fill: #0d1723; }
+      .arrow { fill: #8bbfe7; }
+      .wire { stroke: #8bbfe7; }
+    }
+  </style>
+
+  <defs>
+    <g id="negative496-98" class="negative">
+      <path class="agent" d="M0 0 L246 88 Q253 98 241 98 H-241 Q-253 98 -246 88 Z"/>
+      <circle class="port tip" r="7.5"/>
+      <path class="sign" d="M-4 0 H4"/>
+    </g>
+    <g id="positive-port" class="positive" aria-label="Positive port">
+      <circle class="port" r="7"/>
+      <path class="sign" d="M-3.8 0 H3.8 M0 -3.8 V3.8"/>
+    </g>
+    <g id="input" class="negative" aria-label="Negative input">
+      <circle class="port" r="7"/>
+      <path class="sign" d="M-3.8 0 H3.8"/>
+    </g>
+  </defs>
+
+  <rect class="background" x="-10" y="-10" width="100%" height="100%" fill="#fff"/>
+  <g stroke-linejoin="round" stroke-width="2.2">
+    <g transform="translate(0 0)" aria-label="Conditional">
+      <text x="113" y="101">&#x1D4AF;(if <tspan class="var">L</tspan> then <tspan class="var">M</tspan> else <tspan class="var">N</tspan>)</text>
+      <text x="248" y="101" style="font-size: 24px">=</text>
+      <path class="wire" d="M297 31 V59 M347 31 V59 M401 31 V59 M449 31 V59 M505 31 V59 M549 31 V59 M611 31 V59 M679 31 V59 M741 31 V59 M524 157 V181"/>
+      <path class="arrow" d="M297 31 l-4 7 h8 Z M347 49 l-4 -7 h8 Z M401 49 l-4 -7 h8 Z M449 49 l-4 -7 h8 Z M505 49 l-4 -7 h8 Z M549 31 l-4 7 h8 Z M611 31 l-4 7 h8 Z M679 31 l-4 7 h8 Z M741 31 l-4 7 h8 Z M524 167 l-4 7 h8 Z"/>
+      <text x="347" y="18">&#x1D4AF;(<tspan class="var">M</tspan>)</text>
+      <text x="401" y="18">&#x1D4AF;(<tspan class="var">N</tspan>)</text>
+      <text x="449" y="18" style="font-size: 18px"><tspan class="var">v</tspan><tspan dy="5" font-size="14">1</tspan></text>
+      <text x="477" y="18" style="font-size: 18px">⋯</text>
+      <text x="505" y="18" style="font-size: 18px"><tspan class="var">v</tspan><tspan dy="5" font-size="14"><tspan class="var">s</tspan></tspan></text>
+      <text x="549" y="18" style="font-size: 18px"><tspan class="var">b</tspan><tspan dy="5" font-size="14">1, 1</tspan></text>
+      <text x="580" y="18" style="font-size: 18px">⋯</text>
+      <text x="611" y="18" style="font-size: 18px"><tspan class="var">b</tspan><tspan dy="5" font-size="14">1, <tspan class="var">s</tspan></tspan></text>
+      <text x="679" y="18" style="font-size: 18px"><tspan class="var">b</tspan><tspan dy="5" font-size="14">2, 1</tspan></text>
+      <text x="710" y="18" style="font-size: 18px">⋯</text>
+      <text x="741" y="18" style="font-size: 18px"><tspan class="var">b</tspan><tspan dy="5" font-size="14">2, <tspan class="var">s</tspan></tspan></text>
+      <use xlink:href="#negative496-98" transform="translate(524 157) scale(1 -1)"/>
+      <text x="524" y="101" style="font-size: 23px">if</text>
+      <use xlink:href="#positive-port" x="297" y="59"/>
+      <use xlink:href="#input" x="347" y="59"/>
+      <use xlink:href="#input" x="401" y="59"/>
+      <use xlink:href="#input" x="449" y="59"/>
+      <use xlink:href="#input" x="505" y="59"/>
+      <use xlink:href="#positive-port" x="549" y="59"/>
+      <use xlink:href="#positive-port" x="611" y="59"/>
+      <use xlink:href="#positive-port" x="679" y="59"/>
+      <use xlink:href="#positive-port" x="741" y="59"/>
+      <text x="524" y="205">&#x1D4AF;(<tspan class="var">L</tspan>)</text>
+    </g>
+
+    <g transform="translate(0 220)" aria-label="Matcher">
+      <text x="113" y="101">&#x1D4AF;(case <tspan class="var">L</tspan> of &#123; <tspan class="var">A</tspan><tspan dy="5" font-size="14">1</tspan><tspan dy="-5">; …; </tspan><tspan class="var">A</tspan><tspan dy="5" font-size="14"><tspan class="var">r</tspan></tspan><tspan dy="-5"> &#125;)</tspan></text>
+      <text x="248" y="101" style="font-size: 24px">=</text>
+      <path class="wire" d="M297 31 V59 M342 31 V59 M426 31 V59 M478 31 V59 M538 31 V59 M587 31 V59 M647 31 V59 M691 31 V59 M751 31 V59 M524 157 V181"/>
+      <path class="arrow" d="M297 31 l-4 7 h8 Z M342 49 l-4 -7 h8 Z M426 49 l-4 -7 h8 Z M478 31 l-4 7 h8 Z M538 31 l-4 7 h8 Z M587 49 l-4 -7 h8 Z M647 49 l-4 -7 h8 Z M691 31 l-4 7 h8 Z M751 31 l-4 7 h8 Z M524 167 l-4 7 h8 Z"/>
+      <text x="342" y="18">&#x1D4AF;(<tspan class="var">M</tspan><tspan dy="5" font-size="14">1</tspan><tspan dy="-5">)</tspan></text>
+      <text x="384" y="18" style="font-size: 18px">⋯</text>
+      <text x="426" y="18">&#x1D4AF;(<tspan class="var">M</tspan><tspan dy="5" font-size="14"><tspan class="var">r</tspan></tspan><tspan dy="-5">)</tspan></text>
+      <text x="478" y="18" style="font-size: 18px"><tspan class="var">a</tspan><tspan dy="5" font-size="14">1</tspan></text>
+      <text x="508" y="18" style="font-size: 18px">⋯</text>
+      <text x="538" y="18" style="font-size: 18px"><tspan class="var">a</tspan><tspan dy="5" font-size="14"><tspan class="var">t</tspan></tspan></text>
+      <text x="587" y="18" style="font-size: 18px"><tspan class="var">v</tspan><tspan dy="5" font-size="14">1</tspan></text>
+      <text x="617" y="18" style="font-size: 18px">⋯</text>
+      <text x="647" y="18" style="font-size: 18px"><tspan class="var">v</tspan><tspan dy="5" font-size="14"><tspan class="var">s</tspan></tspan></text>
+      <text x="691" y="18" style="font-size: 18px"><tspan class="var">b</tspan><tspan dy="5" font-size="14">1, 1</tspan></text>
+      <text x="721" y="18" style="font-size: 18px">⋯</text>
+      <text x="751" y="18" style="font-size: 18px"><tspan class="var">b</tspan><tspan dy="5" font-size="14"><tspan class="var">r</tspan>, <tspan class="var">s</tspan></tspan></text>
+      <use xlink:href="#negative496-98" transform="translate(524 157) scale(1 -1)"/>
+      <g transform="translate(524 101)">
+        <text x="-19" style="font-size: 23px">case<tspan x="11" y="7" class="var" font-size="17">K</tspan><tspan x="20" y="7" font-size="17">,</tspan><tspan x="31" y="7" class="var" font-size="17">k</tspan></text>
+        <path class="arrow" d="M6 -10 h9 l-2 -2 h2 l3 2.6 -3 2.6 h-2 l2 -2 H6 Z M27 -10 h8 l-2 -2 h2 l3 2.6 -3 2.6 h-2 l2 -2 H27 Z"/>
+      </g>
+      <use xlink:href="#positive-port" x="297" y="59"/>
+      <use xlink:href="#input" x="342" y="59"/>
+      <use xlink:href="#input" x="426" y="59"/>
+      <use xlink:href="#positive-port" x="478" y="59"/>
+      <use xlink:href="#positive-port" x="538" y="59"/>
+      <use xlink:href="#input" x="587" y="59"/>
+      <use xlink:href="#input" x="647" y="59"/>
+      <use xlink:href="#positive-port" x="691" y="59"/>
+      <use xlink:href="#positive-port" x="751" y="59"/>
+      <text x="524" y="205">&#x1D4AF;(<tspan class="var">L</tspan>)</text>
+    </g>
+  </g>
+</svg>

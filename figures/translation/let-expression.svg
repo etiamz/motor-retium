@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+     width="796" height="224" viewBox="-10 -10 796 224" role="img" aria-labelledby="title">
+  <title id="title">Translation of a Local Binding</title>
+  <style>
+    text { fill: #101e30; text-anchor: middle; font: 21px Georgia, "Times New Roman", serif; }
+    .var { font-style: italic; }
+    .positive { color: #096931; }
+    .negative { color: #b51c24; }
+    .port { fill: white; stroke: currentColor; stroke-width: 1.6; }
+    .sign { stroke: currentColor; stroke-width: 2; }
+    .arrow { fill: #254e74; }
+    .net { fill: #e4f4ef; stroke: #19665c; }
+    .wire { fill: none; stroke: #254e74; stroke-linecap: round; }
+    @media (prefers-color-scheme: dark) {
+      .background { fill: #0d1117; }
+      text { fill: #dfebf5; }
+      .positive { color: #55e38c; }
+      .negative { color: #ff7676; }
+      .port { fill: #0d1723; }
+      .arrow { fill: #8bbfe7; }
+      .net { fill: #103b36; stroke: #73c8b6; }
+      .wire { stroke: #8bbfe7; }
+    }
+  </style>
+
+  <defs>
+    <g id="output" class="positive" aria-label="Positive output">
+      <circle class="port" r="7"/>
+      <path class="sign" d="M-3.8 0 H3.8 M0 -3.8 V3.8"/>
+    </g>
+    <g id="input" class="negative" aria-label="Negative input">
+      <circle class="port" r="7"/>
+      <path class="sign" d="M-3.8 0 H3.8"/>
+    </g>
+  </defs>
+
+  <rect class="background" x="-10" y="-10" width="100%" height="100%" fill="#fff"/>
+  <g stroke-linejoin="round" stroke-width="2.2">
+    <g transform="translate(112 0)" aria-label="Unused binding">
+      <text y="90">&#x1D4AF;(let <tspan class="var">x</tspan> = <tspan class="var">M</tspan> in <tspan class="var">N</tspan>)</text>
+      <text x="115" y="90" style="font-size: 24px">=</text>
+      <text x="183" y="90">&#x1D4AF;(<tspan class="var">N</tspan>)</text>
+      <text x="43" y="130" style="font-size: 18px"><tspan class="var">n</tspan> = 0</text>
+    </g>
+
+    <g transform="translate(487 0)" aria-label="Used binding">
+      <text y="90">&#x1D4AF;(let <tspan class="var">x</tspan> = <tspan class="var">M</tspan> in <tspan class="var">N</tspan>)</text>
+      <text x="115" y="90" style="font-size: 24px">=</text>
+      <text x="43" y="130" style="font-size: 18px"><tspan class="var">n</tspan> ≥ 1</text>
+      <path class="wire" d="M200 10 V28 M160 64 V115 M240 64 V115 M200 151 V171"/>
+      <path class="arrow" d="M200 9 l-4 7 h8 Z M160 83 l-4 7 h8 Z M240 83 l-4 7 h8 Z M200 160 l-4 7 h8 Z"/>
+      <rect class="net" x="134" y="28" width="132" height="36" rx="7"/>
+      <text x="200" y="53">&#x1D4AF;(<tspan class="var">N</tspan>)</text>
+      <text x="200" y="87" style="font-size: 19px"><tspan class="var">U</tspan><tspan dy="5" font-size="14"><tspan class="var">N</tspan></tspan><tspan dy="-5">(</tspan><tspan class="var">x</tspan>)</text>
+      <text x="200" y="109" style="font-size: 19px">⋯</text>
+      <rect class="net" x="134" y="115" width="132" height="36" rx="7"/>
+      <text x="200" y="140"><tspan class="var">D</tspan><tspan dy="5" font-size="14"><tspan class="var">n</tspan></tspan></text>
+      <use xlink:href="#output" x="200" y="28"/>
+      <use xlink:href="#input" x="160" y="64"/>
+      <use xlink:href="#input" x="240" y="64"/>
+      <use xlink:href="#output" x="160" y="115"/>
+      <use xlink:href="#output" x="240" y="115"/>
+      <use xlink:href="#input" x="200" y="151"/>
+      <text x="200" y="195">&#x1D4AF;(<tspan class="var">M</tspan>)</text>
+    </g>
+  </g>
+</svg>

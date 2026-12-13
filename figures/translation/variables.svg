@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+     width="582" height="131" viewBox="-10 -10 582 131" role="img" aria-labelledby="title">
+  <title id="title">Variables, References, and Literals</title>
+  <style>
+    text { fill: #101e30; text-anchor: middle; font: 21px Georgia, "Times New Roman", serif; }
+    .var { font-style: italic; }
+    .agent { fill: #e8f2fa; stroke: #254e74; }
+    .positive { color: #096931; }
+    .negative { color: #b51c24; }
+    .port { fill: white; stroke: currentColor; stroke-width: 1.6; }
+    .tip { stroke-width: 2.2; }
+    .sign { stroke: currentColor; stroke-width: 2; }
+    .arrow { fill: #254e74; }
+    .net { fill: #e4f4ef; stroke: #19665c; }
+    .wire { fill: none; stroke: #254e74; stroke-linecap: round; }
+    @media (prefers-color-scheme: dark) {
+      .background { fill: #0d1117; }
+      text { fill: #dfebf5; }
+      .agent { fill: #183450; stroke: #8bbfe7; }
+      .positive { color: #55e38c; }
+      .negative { color: #ff7676; }
+      .port { fill: #0d1723; }
+      .arrow { fill: #8bbfe7; }
+      .net { fill: #103b36; stroke: #73c8b6; }
+      .wire { stroke: #8bbfe7; }
+    }
+  </style>
+
+  <defs>
+    <g id="output" class="positive" aria-label="Positive output">
+      <circle class="port" r="7"/>
+      <path class="sign" d="M-3.8 0 H3.8 M0 -3.8 V3.8"/>
+    </g>
+    <g id="input" class="negative" aria-label="Negative input">
+      <circle class="port" r="7"/>
+      <path class="sign" d="M-3.8 0 H3.8"/>
+    </g>
+    <g id="positive76-58" class="positive">
+      <path class="agent" d="M0 0 L36 48 Q43 58 31 58 H-31 Q-43 58 -36 48 Z"/>
+      <circle class="port tip" r="7.5"/>
+      <path class="sign" d="M-4 0 H4 M0 -4 V4"/>
+    </g>
+  </defs>
+
+  <rect class="background" x="-10" y="-10" width="100%" height="100%" fill="#fff"/>
+  <g stroke-linejoin="round" stroke-width="2.2">
+    <g transform="translate(56 0)" aria-label="Variable">
+      <text x="-14" y="65">&#x1D4AF;(<tspan class="var">x</tspan>)</text>
+      <text x="29" y="65" style="font-size: 24px">=</text>
+      <rect class="net" x="57" y="31" width="30" height="29" rx="7"/>
+      <path class="wire" d="M72 10 V78"/>
+      <path class="arrow" d="M72 10 l-4 7 h8 Z M72 69 l-4 7 h8 Z"/>
+      <use xlink:href="#output" x="72" y="31"/>
+      <use xlink:href="#input" x="72" y="60"/>
+      <text x="72" y="102"><tspan class="var">x</tspan></text>
+    </g>
+
+    <g transform="translate(228 0)" aria-label="Reference">
+      <text x="-22" y="65">&#x1D4AF;(<tspan class="var">f</tspan>)</text>
+      <text x="30" y="65" style="font-size: 24px">=</text>
+      <path class="wire" d="M84 13 V33"/>
+      <path class="arrow" d="M84 12 l-4 7 h8 Z"/>
+      <use xlink:href="#positive76-58" transform="translate(84 33)"/>
+      <text x="84" y="77" style="font-size: 21px">&amp;<tspan class="var">f</tspan></text>
+    </g>
+
+    <g transform="translate(419 0)" aria-label="Literal">
+      <text x="-22" y="65">&#x1D4AF;(<tspan class="var">c</tspan>)</text>
+      <text x="30" y="65" style="font-size: 24px">=</text>
+      <path class="wire" d="M84 13 V33"/>
+      <path class="arrow" d="M84 12 l-4 7 h8 Z"/>
+      <use xlink:href="#positive76-58" transform="translate(84 33)"/>
+      <text x="84" y="77" style="font-size: 21px"><tspan class="var">c</tspan></text>
+    </g>
+  </g>
+</svg>

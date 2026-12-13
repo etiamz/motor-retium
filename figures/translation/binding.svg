@@ -1,0 +1,93 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+     width="712" height="295" viewBox="-10 -10 712 295" role="img" aria-labelledby="title">
+  <title id="title">Binding Zero, One, or Many Uses</title>
+  <style>
+    text { fill: #101e30; text-anchor: middle; font: 21px Georgia, "Times New Roman", serif; }
+    .var { font-style: italic; }
+    .label { font: 15px Arial, sans-serif; }
+    .agent { fill: #e8f2fa; stroke: #254e74; }
+    .positive { color: #096931; }
+    .negative { color: #b51c24; }
+    .port { fill: white; stroke: currentColor; stroke-width: 1.6; }
+    .tip { stroke-width: 2.2; }
+    .sign { stroke: currentColor; stroke-width: 2; }
+    .arrow { fill: #254e74; }
+    .net { fill: #e4f4ef; stroke: #19665c; }
+    .wire { fill: none; stroke: #254e74; stroke-linecap: round; }
+    @media (prefers-color-scheme: dark) {
+      .background { fill: #0d1117; }
+      text { fill: #dfebf5; }
+      .agent { fill: #183450; stroke: #8bbfe7; }
+      .positive { color: #55e38c; }
+      .negative { color: #ff7676; }
+      .port { fill: #0d1723; }
+      .arrow { fill: #8bbfe7; }
+      .net { fill: #103b36; stroke: #73c8b6; }
+      .wire { stroke: #8bbfe7; }
+    }
+  </style>
+
+  <defs>
+    <g id="positive-port" class="positive" aria-label="Positive port">
+      <circle class="port" r="7"/>
+      <path class="sign" d="M-3.8 0 H3.8 M0 -3.8 V3.8"/>
+    </g>
+    <g id="input" class="negative" aria-label="Negative input">
+      <circle class="port" r="7"/>
+      <path class="sign" d="M-3.8 0 H3.8"/>
+    </g>
+    <g id="negative156-68" class="negative">
+      <path class="agent" d="M0 0 L76 58 Q83 68 71 68 H-71 Q-83 68 -76 58 Z"/>
+      <circle class="port tip" r="7.5"/>
+      <path class="sign" d="M-4 0 H4"/>
+    </g>
+  </defs>
+
+  <rect class="background" x="-10" y="-10" width="100%" height="100%" fill="#fff"/>
+  <g stroke-linejoin="round" stroke-width="2.2">
+    <g transform="translate(68 0)" aria-label="No uses">
+      <text x="-21" y="78"><tspan class="var">D</tspan><tspan dy="5" font-size="14">0</tspan></text>
+      <text x="20" y="78" style="font-size: 24px">=</text>
+      <text x="63" y="43"><tspan class="var">p</tspan></text>
+      <use xlink:href="#positive-port" x="63" y="71"/>
+      <text x="63" y="103" class="label">free</text>
+    </g>
+
+    <g transform="translate(262 0)" aria-label="One use">
+      <text x="-21" y="78"><tspan class="var">D</tspan><tspan dy="5" font-size="14">1</tspan></text>
+      <text x="20" y="78" style="font-size: 24px">=</text>
+      <text x="63" y="22"><tspan class="var">p</tspan></text>
+      <path class="wire" d="M63 40 V103"/>
+      <path class="arrow" d="M63 77 l-4 -7 h8 Z"/>
+      <use xlink:href="#positive-port" x="63" y="40"/>
+      <use xlink:href="#input" x="63" y="103"/>
+      <text x="63" y="132"><tspan class="var">u</tspan><tspan dy="5" font-size="14">1</tspan></text>
+    </g>
+
+    <g transform="translate(450 0)" aria-label="At least two uses">
+      <text x="-20" y="78"><tspan class="var">D</tspan><tspan dy="5" font-size="14"><tspan class="var">n</tspan></tspan></text>
+      <text x="25" y="78" style="font-size: 24px">=</text>
+      <text x="125" y="22"><tspan class="var">p</tspan></text>
+      <path class="wire" d="M125 40 V71 M71 139 V173 M179 139 V173 M146 209 V237 M212 209 V237"/>
+      <path class="arrow" d="M125 59 l-4 -7 h8 Z M71 160 l-4 -7 h8 Z M179 160 l-4 -7 h8 Z M146 227 l-4 -7 h8 Z M212 227 l-4 -7 h8 Z"/>
+      <use xlink:href="#negative156-68" transform="translate(125 71)"/>
+      <text x="128" y="117" style="font-size: 18px">dup<tspan dx="1" dy="5" font-size="13">COPY</tspan></text>
+      <use xlink:href="#positive-port" x="125" y="40"/>
+      <use xlink:href="#positive-port" x="71" y="139"/>
+      <use xlink:href="#positive-port" x="179" y="139"/>
+      <text x="71" y="202"><tspan class="var">u</tspan><tspan dy="5" font-size="14">1</tspan></text>
+      <rect class="net" x="127" y="173" width="104" height="36" rx="7"/>
+      <text x="179" y="198"><tspan class="var">D</tspan><tspan dy="5" font-size="14"><tspan class="var">n</tspan>−1</tspan></text>
+      <use xlink:href="#input" x="71" y="173"/>
+      <use xlink:href="#input" x="179" y="173"/>
+      <use xlink:href="#positive-port" x="146" y="209"/>
+      <use xlink:href="#positive-port" x="212" y="209"/>
+      <use xlink:href="#input" x="146" y="237"/>
+      <use xlink:href="#input" x="212" y="237"/>
+      <text x="146" y="263"><tspan class="var">u</tspan><tspan dy="5" font-size="14">2</tspan></text>
+      <text x="179" y="263">⋯</text>
+      <text x="212" y="263"><tspan class="var">u</tspan><tspan dy="5" font-size="14"><tspan class="var">n</tspan></tspan></text>
+      <text x="-2" y="114" style="font-size: 17px"><tspan class="var">n</tspan> ≥ 2</text>
+    </g>
+  </g>
+</svg>

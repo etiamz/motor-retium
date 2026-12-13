@@ -164,9 +164,10 @@ ports_ $x_1, \ldots, x_N$ at the base.
   </a>
 </div>
 
-A _net_ over $\Sigma$ is a graph whose vertices are agents from $\Sigma$ & whose edges are  _wires_.
-Each wire connects two ports. A port to which no  wire is attached is _free_. The set of free  ports
-of a net constitutes its _interface_.
+A _net_ over  $\Sigma$ consists of agents  from $\Sigma$ & _wires_. Each  end of a wire  may be left
+free or attached to a port of an agent, provided that no two ends are attached to the same port. The
+_interface_ of  a net is  the set of  its _free ports_,  namely the  unattached ports of  its agents
+together with the free ends of its wires.
 
 When a wire joines the principal ports of two agents $\alpha_1$ & $\alpha_2$, they forme an  _active
 pair_. _At most one_ rule in $\mathcal{R}$ may apply to any given active pair. Applying that rule is
@@ -202,7 +203,8 @@ We assume familiarity with standard  concepts in the theory of  programming lang
 
 ### Interaction-Net Formalisme
 
-In this section, we specifie a particular interaction-net system used in `motor-retium`.
+Let us now turne to the particular interaction-net system used in `motor-retium`, beginning with the
+abstract syntax of the programs we wish to translate.
 
 #### Abstract Syntax
 
@@ -219,10 +221,10 @@ the reader to the concrete grammar in [`Motor.g4`].
 </div>
 
 A program $P$ has  $m$ data declarations $D$ followed by $n$ mutually  recursive definitions $F$. We
-write $\Delta$ for the set of definitions, $f$ for a name in $\Delta$, & $x$ for a local variable. A
+write $\Delta$  for the set  of definitions, $f$  for a name  in $\Delta$, &  $x$ for a  variable. A
 vector arrow denotes  a possibly empty sequence. Each  $D$ declares a data type  $T$ with parameters
-$\vec a$ & $o$ constructors. In $C$, the length  of $\vec{\tau}$ gives the arity of constructor $K$.
-The field types $\tau$ are immaterial to the semantics.
+$\vec a$ & $o$ constructors. In $C$, the arity of constructor $K$ is $|\vec{\tau}|$. The field types
+$\tau$ are immaterial to the semantics.
 
 Let $M$, $N$, & $L$  denote terms. We  write $M N$ for  non-strict application & $M ! N$  for strict
 application, which reduces $N$  to WHNF before substitution. Juxtaposition associates  to the left &
@@ -232,9 +234,9 @@ pattern $K \vec x$. The binding is non-recursive & its scope is $N$. In a `case`
 $K \vec x \to M$, $\vec x$ are bound onely in $M$.
 
 A literal $c$ is a boolean, integer, or byte string. Integers of 8, 16, 32, or 64 bits may be signed
-or  unsigned. Arbitrary-precision  integers are  signed. A  range $R$  has optional  unsigned 64-bit
-bounds. Every  strict operator $\mathsf{op}_{\mathsf{ar}}$ has  arity $\mathsf{ar} \in \{1, 2, 3\}$.
-The operators $\land$ & $\lor$ both short-circuit.
+or unsigned, while arbitrary-precision integers are signed. We write $\mathsf{op}_{\mathsf{ar}}$ for
+a strict operator of  arity $\mathsf{ar} \in \{1, 2\}$, whereas the symbols $\land$  & $\lor$ denote
+short-circuiting conjunction & disjunction.
 
 A program must satisfie the following syntactic restrictions:
 
@@ -245,8 +247,8 @@ A program must satisfie the following syntactic restrictions:
 3. Each data declaration has $o \geq 1$ constructors & pairwise distinct type parameters. Every type
    variable in a field type is a parameter of  the enclosing declaration, & every data type named in
    a field type is declared in the program $P$.
-4. In each definition  $f = M$, $M$ conteyns  no free local variables. Every  top-level reference in
-   $M$ names a definition in $\Delta$, possibly $f$ itself.
+4. In each  definition $f = M$,  $M$ conteyns no  free variables. Every  top-level reference  in $M$
+   names a definition in $\Delta$, possibly $f$ itself.
 5. Every  constructor used  in  a term  or  pattern is  declared  in $P$.  In  the abstract  syntax,
    constructors & strict operators are fully applied.
 6. In `let p = M in N`, no variable in $p$ occurs free in $M$.
@@ -255,9 +257,192 @@ A program must satisfie the following syntactic restrictions:
 8. Each `case`  expression conteyns  $r \geq 1$  alternatives.  No constructor  heads more  than one
    alternative in the same `case` expression.
 
-#### Translation
+#### Translation Rules
 
+Let $\mathcal{T}(M)$ denote the net for the abstract-syntax term $M$.
 
+_Polarized signature._  We use a  polarized interaction-net representation  in which onely  ports of
+opposite polarity may be connected: a negative port $\color{red}{\mathbf{-}}$ consumes data, while a
+positive  port $\color{green}{\mathbf{+}}$  produces it.  An output port  carries  the result of  an
+agent,  whilst a binder port supplies a value to the uses of a variable. Both output & binder  ports
+are positive. Every agent has one output, save the duplicator, which has two. (As we shall see, this
+distinction will play a crucial role for parallelisme.)
+
+<div align="center">
+  <a href="figures/translation/signature.svg">
+    <img src="figures/translation/signature.svg" width="800" alt="A polarized interaction-net signature" />
+  </a>
+</div>
+
+In the table below, we treat the principal port of each agent as either an input or an output,  with
+its  arity counting onely  its auxiliary  ports.  A reference $\&f$  names a top-level definition in
+$\Delta$, whereas a constant $c$ denotes a literal.
+
+A duplicator  $\mathsf{dup}_\ell$ has  a principal input  & two  auxiliary outputs.  A superposition
+$\mathsf{sup}$ has  a principal  output & two  auxiliary inputs. The  figure names  the duplicator's
+outputs &  the superposition's  inputs _first_ &  _second_, from left  to right.  Superpositions are
+unlabelled. The translation sets a duplicator's label $\ell$ to `COPY`.  Superpositions, duplicators
+labelled `DELTA`, & capture agents arise onely during reduction.
+
+Abstractors &  constructors are _closures_. Each  of the $d$  captured variables adds a  value input
+$v_j$ &  a binder $b_j$. A  constructor with $k$  fields has one  input $f_i$ per field,  giving its
+agent arity $k+2d$. For a nullary constructor $k = d = 0$.
+
+A conditional has  $r = 2$ branches & no  pattern binders, whereas a  matcher with $r$ arms  has one
+branch per arm with one pattern binder per bound field. If arm $i$ binds $k_i$ fields, we number the
+$t = \sum_{i=1}^r k_i$ binders $a_1, \ldots, a_t$ first by arm & then by  field. In either  case, we
+connect the result  of branch $i$ to  the auxiliary input $h_i$.  Furthermore, if $y_1, \ldots, y_s$
+are the  variables used in at  least two branches,  we provide for  each $y_j$ a single  value input
+$v_j$ & a separate binder $b_{i, j}$ for each branch $i$, even if that branch does not use $y_j$. We
+order these $rs$ binders by $i$, then by $j$.
+
+| Agent | Principal port | # of inputs $\color{red}{\mathbf{-}}$ | # of outputs $\color{green}{\mathbf{+}}$ | # of binders $\color{green}{\mathbf{+}}$ | Arity |
+| --- | --- | ---: | ---: | ---: | ---: |
+| Reference $\&f$ | $\color{green}{\mathbf{+}}$ Output | $0$ | $1$ | $0$ | $0$ |
+| Constant $c$ | $\color{green}{\mathbf{+}}$ Output | $0$ | $1$ | $0$ | $0$ |
+| Strict unary operator $\mathsf{uop}_u$ | $\color{red}{\mathbf{-}}$ Operand | $1$ | $1$ | $0$ | $1$ |
+| Strict binary operator $\mathsf{bop}_b$ | $\color{red}{\mathbf{-}}$ Left operand | $2$ | $1$ | $0$ | $2$ |
+| Negation $\mathsf{not}$ | $\color{red}{\mathbf{-}}$ Operand | $1$ | $1$ | $0$ | $1$ |
+| Conjunction $\mathsf{and}$ | $\color{red}{\mathbf{-}}$ Left operand | $2$ | $1$ | $0$ | $2$ |
+| Disjunction $\mathsf{or}$ | $\color{red}{\mathbf{-}}$ Left operand | $2$ | $1$ | $0$ | $2$ |
+| Applicator $\mathsf{@}$ | $\color{red}{\mathbf{-}}$ Function | $2$ | $1$ | $0$ | $2$ |
+| Strict applicator $\mathsf{@!}$ | $\color{red}{\mathbf{-}}$ Function | $2$ | $1$ | $0$ | $2$ |
+| Field selector $\pi_i^K$ | $\color{red}{\mathbf{-}}$ Scrutinee | $1$ | $1$ | $0$ | $1$ |
+| Duplicator $\mathsf{dup}_\ell$ | $\color{red}{\mathbf{-}}$ Input | $1$ | $2$ | $0$ | $2$ |
+| Superposition $\mathsf{sup}$ | $\color{green}{\mathbf{+}}$ Output | $2$ | $1$ | $0$ | $2$ |
+| Capture | $\color{red}{\mathbf{-}}$ Captured variable | $2$ | $1$ | $1$ | $3$ |
+| Abstractor | $\color{green}{\mathbf{+}}$ Output | $1+d$ | $1$ | $1+d$ | $2+2d$ |
+| Constructor | $\color{green}{\mathbf{+}}$ Output | $k+d$ | $1$ | $d$ | $k+2d$ |
+| Conditional | $\color{red}{\mathbf{-}}$ Test | $3+s$ | $1$ | $2s$ | $3+3s$ |
+| Matcher $\mathsf{case}_{\vec K, \vec k}$ | $\color{red}{\mathbf{-}}$ Scrutinee | $1+r+s$ | $1$ | $t+rs$ | $1+r+t+(r+1)s$ |
+
+_Interfaces._  In the figures, a rectangular box represents a net.  Each net $\mathcal{T}(M)$  has a
+distinguished free positive port, its _result_ port, which we use to connect the net to an arbitrary
+agent's input, such as the function port of $\mathsf{@}$.
+
+The _uses_ of $x$ in $\mathcal{T}(M)$ are the free negative ports awaiting a value for $x$. We write
+$U_M(x)$ for  their ordered  list. Unlesse otherwise  specified, we concatenate  the lists  for each
+variable in the order of the subterms, from left to right.
+
+_Programs._ We start with the reference $\&\mathsf{main}$.
+
+_Variables, references,  & literals._  $\mathcal{T}(x)$ is  a single  wire whose  two ends  are free
+ports: the negative end  is the sole use of $x$,  while the positive end is the  result. $f$ becomes
+the reference $\&f$; a literal $c$ becomes the constant $c$.
+
+<div align="center">
+  <a href="figures/translation/variables.svg">
+    <img src="figures/translation/variables.svg" alt="Variables, references, and literals" />
+  </a>
+</div>
+
+_Binding._ We use the  wiring $D_n$ to supply $n$ uses $u_1, \ldots, u_n$ from  a positive port $p$.
+If $n = 0$, we leave $p$  free. If $n = 1$, we connect $p$ directly to  $u_1$. Otherwise, we connect
+$p$ to the  principal port  of  $\mathsf{dup}_{\mathsf{COPY}}$, whose  first  output supplies $u_1$,
+while the second one feeds $D_{n-1}$.
+
+<div align="center">
+  <a href="figures/translation/binding.svg">
+    <img src="figures/translation/binding.svg" alt="Binding zero, one, or many uses" />
+  </a>
+</div>
+
+For $n > 0$, the tree $D_n$ conteyns exactly $n-1$  duplicators. Since $D_0$ leaves an unused binder
+free, we need no eraser agent for it.
+
+_Local bindings._  In `let x = M in N`,  let $n = |U_N(x)|$.  If $n = 0$,  we take  $\mathcal{T}(N)$
+alone. Otherwise, we connect  $\mathcal{T}(M)$ to $U_N(x)$ by $D_n$, then append the  uses in $M$ to
+those remaining in $N$. The result is that of $\mathcal{T}(N)$.
+
+<div align="center">
+  <a href="figures/translation/let-expression.svg">
+    <img src="figures/translation/let-expression.svg" alt="Local bindings" />
+  </a>
+</div>
+
+_Constructor patterns._  In `let p = M in N` with  $p = K x_1 \ldots x_k$, let  $n_i = |U_N(x_i)|$ &
+let $m$  be the number of  fields for which  $n_i > 0$. If $m = 0$,  none of the bound  variables is
+used, so the translation is $\mathcal{T}(N)$ alone.
+
+Otherwise, we connect $\mathcal{T}(M)$  by $D_m$ to one unary selector $\pi_i^K$  per used field, in
+field order.  Let $i_1, \ldots, i_m$ be  the indices $i$ for  which $n_i > 0$, in  increasing order.
+Each selector supplies field $i$ to $U_N(x_i)$ by $D_{n_i}$. As before, we append the uses in $M$ to
+those remaining in $N$. The result is that of $\mathcal{T}(N)$.
+
+<div align="center">
+  <a href="figures/translation/constructor-pattern.svg">
+    <img src="figures/translation/constructor-pattern.svg" width="800" alt="Field selectors" />
+  </a>
+</div>
+
+_Abstractions &  constructors._ In $\lambda x. M$, we  connect $\mathcal{T}(M)$ to  the abstractor's
+body input. Its binder supplies $U_M(x)$ by $D_n$, where $n = |U_M(x)|$. For $K M_1 \ldots M_k$ with
+$k \geq 0$, each field input $f_i$ takes $\mathcal{T}(M_i)$.
+
+<div align="center">
+  <a href="figures/translation/closures.svg">
+    <img src="figures/translation/closures.svg" width="800" alt="Variable capture in closures" />
+  </a>
+</div>
+
+We follow  the idea  of Mackie's closed  reduction [^closed-reduction],  except that  we materialize
+captures onely at run-time. Let $y_1, \ldots, y_d$ be the  distinct variables which are still in use
+after we  bind $x$  in the  body of  an abstraction,  or those  in use  across all  the fields  of a
+constructor. A  closure captures each such  variable once, even if  several fields use it.  For each
+captured variable  $y_j$, we connect  the binder $b_j$ to  all uses of  $y_j$ inside the  closure by
+$D_{n_j}$, where $n_j = |U_M(y_j)|$  for an abstraction &  $n_j = \sum_{i=1}^k |U_{M_i}(y_j)|$ for a
+constructor. The  closure itself has  onely one free  use of $y_j$,  namely the input  $v_j$ through
+which the surrounding net supplies its value.
+
+_Applications & primitive operations._  We use the  ordinary non-strict applicator  $\mathsf{@}$ for
+applications of  the form $M N$,  whereas for $M ! N$ we  use its strict  counterpart $\mathsf{@!}$.
+Each applicator  takes the result of  $\mathcal{T}(M)$ at its principal  port, whilst the  result of
+$\mathcal{T}(N)$ arrives at its auxiliary input. For a strict binary operator $b$, we wire the agent
+$\mathsf{bop}_b$ in the  same manner. For a strict unary  operator $u$ other than `not`,  we connect
+$\mathcal{T}(M)$ to the sole input of $\mathsf{uop}_u$.
+
+<div align="center">
+  <a href="figures/translation/operators.svg">
+    <img src="figures/translation/operators.svg" width="800" alt="Applications and operators" />
+  </a>
+</div>
+
+_Negation  &  short-circuiting operators._  Each  of  the  agents $\mathsf{not}$,  $\mathsf{and}$  &
+$\mathsf{or}$  takes $\mathcal{T}(M)$  at  its  principal port,  whilst  the  latter two  also  take
+$\mathcal{T}(N)$ at their auxiliary inputs. In $M \land N$ we demand $N$ onely if $M$ yields `true`,
+whereas in $M \lor N$ we demand $N$ onely if $M$ yields `false`.
+
+<div align="center">
+  <a href="figures/translation/logical-operators.svg">
+    <img src="figures/translation/logical-operators.svg" width="800" alt="Logical operators" />
+  </a>
+</div>
+
+_Conditionals & pattern matching._ The principal port of the branching agent takes $\mathcal{T}(L)$.
+In a conditional,  $h_1$ takes $\mathcal{T}(M)$ for  `true`, while $h_2$ takes  $\mathcal{T}(N)$ for
+`false`. In `case`, $h_i$ takes $\mathcal{T}(M_i)$ for arm $A_i = K_i \vec x_i \to M_i$. The matcher
+takes as  parameters $\vec K = (K_1, \ldots, K_r)$ &  $\vec k = (k_1, \ldots, k_r)$, where  $K_i$ is
+the constructor of arm $i$, with $k_i = |\vec x_i|$ fields.
+
+<div align="center">
+  <a href="figures/translation/branches.svg">
+    <img src="figures/translation/branches.svg" alt="Conditionals and pattern matching" />
+  </a>
+</div>
+
+For each variable $x$ bound  by the pattern in arm $i$, we connect  its field binder to $U_{M_i}(x)$
+by $D_n$, where  $n = |U_{M_i}(x)|$. We remove these  uses from the interface  of $\mathcal{T}(M_i)$
+before we determine which variables the branches share.
+
+In either  a conditional or matcher,  let $y$ be a  variable still free  in at least one  branch. If
+onely one branch uses $y$,  we retaine all its uses. If at least two branches  use $y$, we assign it
+an  index $j$.  Let $U_i(y)$  be the  list of  uses  of $y$  still free  in branch  $i$. We  connect
+$b_{i, j}$ to $U_i(y)$ by  $D_{n_i}$, where $n_i = |U_i(y)|$, leaving the binder  free if $n_i = 0$.
+The single input $v_j$ receives the value of $y$.
+
+#### Reduction Rules
+
+TODO.
 
 ### Parallel Reduction
 
