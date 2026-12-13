@@ -1,3 +1,6 @@
+<!-- Format prose so that each line is 100 columns exactly, except the last line. Pack as many words
+as possible onto each line. -->
+
 # `motor-retium`
 
 **🚧 WORK IN PROGRESS**
@@ -11,9 +14,9 @@ required,  thereby  always  achieving  the  same  number  of  interactions  betw
 [^parallelism-note]. To control  the rate of  parallel task  promotion, we employ  the technique  of
 heartbeat scheduling [^heartbeat-scheduling].
 
-In the following, we first present our benchmarks to quantify the performance of the approach. Next,
-we dive deeper into how the approach workes.  Finally, we informally specify the syntax &  semantics
-of programs accepted by `motor-retium`.
+In the following,  we first present  our benchmarks to  quantifie the performance  of the  approach.
+Next, we dive  deeper into how  the approach workes.  Finally, we informally  specifie the syntax  &
+semantics of programs accepted by `motor-retium`.
 
 Installation:
 
@@ -141,6 +144,68 @@ The timings & versions of the JVMs & GHC are in [`nofib/timings-hpc8a.json`].
 
 ## Approach
 
+We split the discussion  of the approach  in three phases:  first, we briefly  remind the reader  of
+interaction nets; second, we  formally specifie our particular  interaction-net system; finally,  we
+mention informally how strict operators are used to realize fork-join parallelisme & how duplicators
+are used to share resources in a lock-free fashion.
+
+### Interaction Nets
+
+At POPL 1990, Lafont presented _interaction  nets_ [^lafont-1989], generalizing Girard's proof  nets
+for multiplicative linear logic [^girard-1987].
+
+An _interaction system_ has a signature $\Sigma$  of _agents_ & a set $\mathcal{R}$ of  _interaction
+rules_. We draw each agent $\alpha$ as a triangle with _principal port_ $p$ at the tip &  _auxiliary
+ports_ $x_1, \ldots, x_N$ at the base.
+
+<div align="center">
+  <a href="figures/interaction-agent.svg">
+    <img src="figures/interaction-agent.svg" alt="Principal and auxiliary ports of an agent" />
+  </a>
+</div>
+
+A _net_ over $\Sigma$ is a graph whose vertices are agents from $\Sigma$ & whose edges are  _wires_.
+Each wire connects two ports. A port to which no  wire is attached is _free_. The set of free  ports
+of a net constitutes its _interface_.
+
+When a wire joines the principal ports of two agents $\alpha_1$ & $\alpha_2$, they forme an  _active
+pair_. _At most one_ rule in $\mathcal{R}$ may apply to any given active pair. Applying that rule is
+an _interaction_, a  local graph rewrite  that replaces the  two agents with  a net $\mathcal{N}$  &
+preserves the interface of the pair.
+
+<div align="center">
+  <a href="figures/interaction-rule.svg">
+    <img src="figures/interaction-rule.svg" alt="An interaction preserves the interface" />
+  </a>
+</div>
+
+The labels $x_1, \ldots, x_N$ &  $y_1, \ldots, y_M$ indicate where to  reconnect each wire from  the
+surrounding net.  For instance,  the  wire previousely  attached to  port  $x_1$ of  $\alpha_1$  now
+connects to the port $x_1$ of $\mathcal{N}$.
+
+We write $\Longrightarrow$ for a single interaction & $\overset{n}{\Longrightarrow}$ for a  sequence
+of $n$ interactions. Since each agent has  exactly one principal port, distinct active pairs  cannot
+share an agent. Whenever two interactions are  possible, performing them in either order yields  the
+same net after two  steps. This is  the _one-step diamond  property_. Consequently, if  a net has  a
+normal form, the order in which we reduce active pairs affects neither the result nor the number  of
+interactions required to reach it. (This is onely true if we consider reduction in disconnected nets
+too, which is not the case in `motor-retium`.)
+
+An interaction touches onely the two agents &  their wires. In particular, it requires no  traversal
+of the surrounding net. For rules of  bounded size, each interaction is therefore a  _constant-time_
+operation. In this model we measure the time cost of evaluation by counting interactions.  Likewise,
+if each agent  occupies a  fixed amount  of memory, the  maximum number  of agents  present at  once
+measures the space cost of evaluation.
+
+We assume familiarity with standard  concepts in the theory of  programming languages, as in  Pierce
+[^pierce-2002] & Harper [^harper-2012].
+
+### Interaction-Net Formalism
+
+TODO.
+
+### Parallel Reduction
+
 TODO.
 
 ## Syntax & Semantics
@@ -166,3 +231,9 @@ TODO.
 [^star-reduction]: Bahig, Hatem M. "Star reduction among minimal length addition chains." Computing 91.4 (2011): 335-352.
 
 [^multicore-addition-chains]: Bahig, Hazem M., and Yasser Kotb. "An efficient multicore algorithm for minimal length addition chains." Computers 8.1 (2019): 23.
+
+[^girard-1987]: Girard, Jean-Yves. "Linear logic." Theoretical computer science 50.1 (1987): 1-101.
+
+[^pierce-2002]: Pierce, Benjamin C. Types and programming languages. Vol. 1. No. 19.3. Cambridge: MIT press, 2002.
+
+[^harper-2012]: Harper, Robert. Practical foundations for programming languages. Vol. 2. New York, New York: Cambridge University Press, 2012.

@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="440" height="180" viewBox="-44 0 440 180"
+     role="img" aria-labelledby="title desc">
+  <title id="title">Ports of an interaction-net agent</title>
+  <desc id="desc">Agent α has one principal port p at its tip and auxiliary ports x₁ through x_N
+    along its base. A filled circle marks the principal port.</desc>
+  <style>
+    svg { font: italic 22px Georgia, serif; }
+    text { fill: #234565; }
+    .labels text { font: 16px Arial, sans-serif; }
+    .agent { fill: #e8f2fa; stroke: #32638d; }
+    .aux { fill: white; stroke: #32638d; }
+    .principal { fill: #b45416; }
+    .guide { stroke: #95a7b8; }
+    @media (prefers-color-scheme: dark) {
+      text { fill: #dfebf5; }
+      .agent { fill: #183450; stroke: #8bbfe7; }
+      .aux { fill: #132335; stroke: #8bbfe7; }
+      .principal { fill: #ffad69; }
+      .guide { stroke: #748da4; }
+    }
+  </style>
+
+  <g stroke-width="2.4" stroke-linejoin="round">
+    <path class="agent" d="M90 40 L151 116 Q159 127 145 127 H35 Q21 127 29 116 Z"/>
+    <circle class="principal" cx="90" cy="40" r="6"/>
+    <circle class="aux" cx="50" cy="127" r="5"/>
+    <circle class="aux" cx="130" cy="127" r="5"/>
+  </g>
+  <g text-anchor="middle">
+    <text x="90" y="23">p</text>
+    <text x="90" y="106" font-size="30">α</text>
+    <text x="50" y="156">x<tspan dy="5" font-size="15" font-style="normal">1</tspan></text>
+    <text x="90" y="157">⋯</text>
+    <text x="130" y="156">x<tspan dy="5" font-size="15">N</tspan></text>
+  </g>
+
+  <path class="guide" d="M105 40 H192 M145 98 H192 M153 151 H192"/>
+  <g class="labels">
+    <text x="204" y="45">Principal port</text>
+    <text x="204" y="103">Agent</text>
+    <text x="204" y="156">Auxiliary ports</text>
+  </g>
+</svg>
