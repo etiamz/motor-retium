@@ -200,9 +200,64 @@ measures the space cost of evaluation.
 We assume familiarity with standard  concepts in the theory of  programming languages, as in  Pierce
 [^pierce-2002] & Harper [^harper-2012].
 
-### Interaction-Net Formalism
+### Interaction-Net Formalisme
 
-TODO.
+In this section, we specifie a particular interaction-net system used in `motor-retium`.
+
+#### Abstract Syntax
+
+Our abstract syntax  extends the pure $\lambda$-calculus with primitive values,  operations on them,
+algebraic data types,  & mutually recursive definitions.  We give the abstract syntax  below & refer
+the reader to the concrete grammar in [`Motor.g4`].
+
+[`Motor.g4`]: src/main/antlr4/com/mycompany/app/grammar/Motor.g4
+
+<div align="center">
+  <a href="figures/abstract-syntax.svg">
+    <img src="figures/abstract-syntax.svg" alt="Abstract syntax of `motor-retium`" />
+  </a>
+</div>
+
+A program $P$ has  $m$ data declarations $D$ followed by $n$ mutually  recursive definitions $F$. We
+write $\Delta$ for the set of definitions, $f$ for a name in $\Delta$, & $x$ for a local variable. A
+vector arrow denotes  a possibly empty sequence. Each  $D$ declares a data type  $T$ with parameters
+$\vec a$ & $o$ constructors. In $C$, the length  of $\vec{\tau}$ gives the arity of constructor $K$.
+The field types $\tau$ are immaterial to the semantics.
+
+Let $M$, $N$, & $L$  denote terms. We  write $M N$ for  non-strict application & $M ! N$  for strict
+application, which reduces $N$  to WHNF before substitution. Juxtaposition associates  to the left &
+binds more tightly  than $!$, which associates to the  right. The body of an  abstraction extends as
+farre to the right as  possible. In `let p = M in N`, $p$ is either a  variable $x$ or a constructor
+pattern $K \vec x$. The binding is non-recursive & its scope is $N$. In a `case` arm $A$ of the form
+$K \vec x \to M$, $\vec x$ are bound onely in $M$.
+
+A literal $c$ is a Boolean, integer, or byte string. Integers of 8, 16, 32, or 64 bits may be signed
+or  unsigned. Arbitrary-precision  integers are  signed. A  range $R$  has optional  unsigned 64-bit
+bounds. Every  strict operator $\mathsf{op}_{\mathsf{ar}}$ has  arity $\mathsf{ar} \in \{1, 2, 3\}$.
+The operators $\land$ & $\lor$ both short-circuit.
+
+A program must satisfie the following syntactic restrictions:
+
+1. $P$ conteyns  $m \geq 0$  data declarations &  $n \geq 1$  top-level definitions. Exactly  one of
+   these definitions must be named `main`.
+2. Data-type names,  constructor names, & the  names of top-level definitions  are pairwise distinct
+   within their respective namespaces.
+3. Each data declaration has $o \geq 1$ constructors & pairwise distinct type parameters. Every type
+   variable in a field type is a parameter of  the enclosing declaration, & every data type named in
+   a field type is declared in the program $P$.
+4. In each definition  $f = M$, $M$ conteyns  no free local variables. Every  top-level reference in
+   $M$ names a definition in $\Delta$, possibly $f$ itself.
+5. Every  constructor used  in  a term  or  pattern is  declared  in $P$.  In  the abstract  syntax,
+   constructors & strict operators are fully applied.
+6. In `let p = M in N`, no variable in $p$ occurs free in $M$.
+7. Each constructor pattern $K \vec x$ binds one variable per field of $K$. The variables bound by a
+   single pattern are pairwise distinct.
+8. Each `case`  expression conteyns  $r \geq 1$  alternatives.  No constructor  heads more  than one
+   alternative in the same `case` expression.
+
+#### Translation
+
+
 
 ### Parallel Reduction
 
