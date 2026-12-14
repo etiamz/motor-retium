@@ -559,7 +559,90 @@ The interaction rules for closed-reduction nets are now complete.
 
 ### Parallel Reduction
 
-TODO.
+Now regarding the very idea that makes this project interesting.
+
+In the fork-join model of parallelisme, an operator  creates independent  parallel tasks for each of
+its operands,  & when  the tasks are  complete, it  combines  their  results.  While this  is  quite
+straightforward for programs with independent computation like Fibonacci, the moment we have _shared
+resources_,  we must have a way  to control their usage. Interaction nets provide  us with a natural
+realm of doing exactly that, in a purely lock-free way.
+
+First, let us describe how to reduce an interaction net to WHNF [^wrinf]. Consider the example `if C
+then fib 1000u64 else 42u64`. A "standard" way of firing  every possible active pair might result in
+`fib 1000u64`  being  computed  before  condition `C` is determined,  which should not happen  if we
+onely want things to be computed _when necessary_.
+
+In so-called _Weak Reduction to Interface Normal Form (WRINF)_,  we start at the root.  We arrive at
+a positive port of an operator,  then escape  through its negative operand  port, until we find  the
+active pair, which we contract. Then we repeat the process,  now starting at the operator agent that
+demanded the contracted operator. We repeat this process precisely to the  point when we have a data
+agent, such as an abstractor, at the net's _interface_.
+
+However, this formulation of WRINF is purely sequential. At first, parallel execution seems to be at
+odds with WHNF reduction. However, this is absolutely not the case in principle, because whenever an
+agent demands both operands, we can _forke_ a task  for the right operand & _join_ it after reducing
+the left. As  we have said, the  onely problem is sharing  of resources (or computation  in general,
+since these two are the same in interaction nets.)
+
+Suppose that two tasks _A_  & _B_, each in search of an active pair,  follow the wires, as indicated
+by the dashed arrows in the following figure. Task  _A_ arrives at the first output of a duplicator,
+while task _B_ arrives at its second output.
+
+<div align="center">
+  <a href="figures/parallelism/shared-active-pair.svg">
+    <img src="figures/parallelism/shared-active-pair.svg" width="600" alt="Two demands for one duplicator" />
+  </a>
+</div>
+
+The fact that distinct active pairs are disjoint is of little help here, for both tasks might follow
+the wire at the duplicator's input & attempt to  contract _the same_ active pair, namely that formed
+by the operator $\alpha$ &  its operand $\beta$. Note that this picture  is specific to  duplicators
+because  _the duplicator  is  the onely  agent  with  two  output ports_. It  is thus  precisely  at
+duplicators  that we must  synchronize  the tasks.  (A superposition  has two  _inputs_ &  onely one
+output, so that it requires no such synchronization.)
+
+Our solution is as follows. Whether $\ell$ is `COPY` or `DELTA`, each duplicator $\mathsf{dup}_\ell$
+has an initially empty slot for a future. Whichever task first fills this slot by means of an atomic
+compare-and-exchange thereby _claims_ the duplicator. If, as  in the following figure, _A_ succeeds,
+it alone follows the wire to $\alpha$, while _B_, finding the slot already occupied, suspends itself
+until the duplication is complete.
+
+<div align="center">
+  <a href="figures/parallelism/synchronization.svg">
+    <img src="figures/parallelism/synchronization.svg" width="600" alt="Synchronizing a duplicator" />
+  </a>
+</div>
+
+Having contracted the  active pair formed by $\alpha$  & $\beta$, _A_ continues  the reduction until
+the duplicator's operand is in  WHNF. If the result is a closure with  $d > 0$ captures, _A_ inserts
+$d$ capture agents between  the duplicator & the closure, reteyning its claim  whilst it reduces the
+resulting net  to  WHNF, & retries  the duplication.  Onely after  reconnecting  both  outputs,  _A_
+completes the future,  whereupon  _B_ resumes  its search  at  the second  output  $z_2$; _A_ itself
+continues at the first output $z_1$.
+
+Each fresh duplicator  may in turne be claimed  independently of the others. Thus,  in duplicating a
+constructor, we introduce one  duplicator per field without having to  reduce the fields themselves.
+Two tasks  demanding different fields may  now proceed in  parallel, while  two tasks  demanding the
+same field will once again meet at a duplicator.
+
+The duplicators thus divide the  run-time net in the course of reduction into  segments which we may
+reduce independently,  synchronizing exactly  at points  where there is  a danger  of data  race. In
+particular,  the  onely further  synchronization  within  the  net  consists of  certain  `volatile`
+accesses, whereby  all  tasks see changes to the wiring. Thus, to redirect  consumer `a` to producer
+`b` is as simple as `a.producer = b;`.
+
+Finally, heartbeat  scheduling [^heartbeat-scheduling] is used to control the rate of parallel  task
+promotion. Suppose that an agent such as $\mathsf{@!}$  demands both operands. If neither operand is
+in WHNF yet,  we put the right  one aside & proceed  with the left. Each  task keeps a queue  of the
+operands thus put aside &  promotes the oldest of them to a parallel task at  most once in every _N_
+interactions it performes. Having  reduced the left operand to WHNF, we either  reduce the right one
+ourselves or join the  task forked for it. The advantage  of deferring the fork is that  we need not
+estimate the  cost of reducing  the right operand, which  is in general  not possible. On  the other
+hand, even if  the new task finishes almost at  once, its parent has already performed  at least _N_
+interactions used  to amortize  the cost  of the fork.  (Strictly speaking,  interactions are  not a
+proper measure of  computational steps, especially if the  cost is not bound  by $\mathcal{O}(1)$ --
+take big-integer  arithmetic or string  utilities as examples. However,  for our tested  programs we
+find using this approximation sufficient.)
 
 ## Syntax & Semantics
 
