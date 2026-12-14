@@ -450,7 +450,112 @@ The translation rules for the abstract syntax are now complete.
 
 #### Interaction Rules
 
-TODO.
+In the figures below, $z$ denotes an agent's output,  whilst $z_1$ & $z_2$ denote the two outputs of
+a duplicator. Equal labels on either side of  $\Longrightarrow$ indicate how to reconnect the wires.
+A label on the left alone marks a discarded connection.
+
+The strict binary operator, strict applicator, & capture agents require both operands to be in WHNF,
+although  each has onely one  principal  port. (Traditionally,  this situation is  resolved using an
+auxiliary agent, but here we decide to be faithfull  to the implementation, which also requires both
+operands to be reduced prior to interaction.)
+
+In the rule  for references below, $\alpha$ may  be any operator agent, including  a duplicator. The
+dots stand for its auxiliary ports, while $\mathcal{T}(M)$ denotes  a fresh copy of the net for $M$.
+On integers, $! c$ denotes the bitwise complement of $c$.
+
+<div align="center">
+  <a href="figures/interaction/operations.svg">
+    <img src="figures/interaction/operations.svg" width="600" alt="References and primitive operations" />
+  </a>
+</div>
+
+In the following rules for $\mathsf{and}$ & $\mathsf{or}$, $x$ denotes the right operand, which need
+not be in WHNF at the time of the interaction.
+
+<div align="center">
+  <a href="figures/interaction/short-circuiting.svg">
+    <img src="figures/interaction/short-circuiting.svg" width="600" alt="Short-circuiting operators" />
+  </a>
+</div>
+
+In the application rule below, we write $x$ for the  argument, $m$ for the body of the abstractor, &
+$b$ for its binder. A failed field selection is undefined.
+
+<div align="center">
+  <a href="figures/interaction/application-selection.svg">
+    <img src="figures/interaction/application-selection.svg" width="600" alt="Application and field selection" />
+  </a>
+</div>
+
+In the `case` rule below, $t_i = \sum_{l=1}^{i-1} k_l$ counts  fields bound in the first $i-1$ arms.
+The ports $v'_j$ & $b'_j$  belong to the constructor $K_i$,  while $v_j$ & $b_{i, j}$  belong to the
+matcher. A `case` expression is undefined if no arm matches.
+
+<div align="center">
+  <a href="figures/interaction/branches.svg">
+    <img src="figures/interaction/branches.svg" width="600" alt="Conditionals and pattern matching" />
+  </a>
+</div>
+
+In the following figure, $C$ denotes a closure with $d$ captures. In both figures for captures, dots
+at an agent's base stand for the auxiliary ports left untouched; thus, $C$ on the right-hand side of
+the diagram has its binders & values stripped.
+
+<div align="center">
+  <a href="figures/interaction/captures.svg">
+    <img src="figures/interaction/captures.svg" width="600" alt="Capture agents" />
+  </a>
+</div>
+
+For the following  rule, let $V$ be  a constant or a  closure without capture ports.  On the capture
+agent, we write $b$ for the binder & $q$ for the continuation.
+
+<div align="center">
+  <a href="figures/interaction/capture-release.svg">
+    <img src="figures/interaction/capture-release.svg" width="600" alt="Capture release" />
+  </a>
+</div>
+
+The following  rules for  duplicating an  abstractor or  a constructor  presuppose that  $d = 0$. In
+either rule the label $\ell$ may be `COPY` or `DELTA`.
+
+<div align="center">
+  <a href="figures/interaction/closure-duplication.svg">
+    <img src="figures/interaction/closure-duplication.svg" width="600" alt="Closure duplication" />
+  </a>
+</div>
+
+In the rule  for constants below, $\ell$ may likewise  be `COPY` or `DELTA`. We write  $x_1$ & $x_2$
+for the first & second inputs of a superposition.
+
+<div align="center">
+  <a href="figures/interaction/duplication.svg">
+    <img src="figures/interaction/duplication.svg" width="600" alt="Duplication and annihilation" />
+  </a>
+</div>
+
+In the next figure, $\alpha$ denotes any agent  with a negative principal port, save the duplicator.
+For  convenience we  group  its auxiliary  ports  by polarity,  writing  $p_1, \ldots, p_m$ for  the
+positive ports & $q_1, \ldots, q_n$ for the  negative ones. In particular, the rule applies if  both
+operands of $\mathsf{bop}_b$ are superpositions.
+
+<div align="center">
+  <a href="figures/interaction/superpositions.svg">
+    <img src="figures/interaction/superpositions.svg" width="600" alt="Distribution over superpositions" />
+  </a>
+</div>
+
+The following rule applies when the  right operand of $\mathsf{bop}_b$ is a  superposition, provided
+that the left operand $c$ is a constant. (Again, this is formally  not an _interaction_ rule, but we
+decide to sticke closely to the implementation.)
+
+<div align="center">
+  <a href="figures/interaction/right-superposition.svg">
+    <img src="figures/interaction/right-superposition.svg" width="600" alt="Right-operand superposition" />
+  </a>
+</div>
+
+The interaction rules for closed-reduction nets are now complete.
 
 ### Parallel Reduction
 

@@ -1,0 +1,156 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+     width="856" height="582" viewBox="-28 554 856 582" role="img" aria-labelledby="title">
+  <title id="title">Short-Circuiting Operators</title>
+  <style>
+    text { fill: #101e30; text-anchor: middle; font: 21px Georgia, "Times New Roman", serif; }
+    .heading { font: bold 21.6px Arial, sans-serif; text-anchor: start; }
+    .var { font-style: italic; }
+    .agent { fill: #e8f2fa; stroke: #254e74; }
+    .positive { color: #096931; }
+    .negative { color: #b51c24; }
+    .port { fill: white; stroke: currentColor; stroke-width: 1.6; }
+    .tip { stroke-width: 2.2; }
+    .sign { stroke: currentColor; stroke-width: 2; }
+    .arrow { fill: #254e74; }
+    .wire { fill: none; stroke: #254e74; stroke-linecap: round; }
+    @media (prefers-color-scheme: dark) {
+      .background { fill: #0d1117; }
+      text { fill: #dfebf5; }
+      .agent { fill: #183450; stroke: #8bbfe7; }
+      .positive { color: #55e38c; }
+      .negative { color: #ff7676; }
+      .port { fill: #0d1723; }
+      .arrow { fill: #8bbfe7; }
+      .wire { stroke: #8bbfe7; }
+    }
+  </style>
+
+  <defs>
+    <g id="positive-port" class="positive">
+      <circle class="port" r="7"/>
+      <path class="sign" d="M-3.8 0 H3.8 M0 -3.8 V3.8"/>
+    </g>
+    <g id="negative-port" class="negative">
+      <circle class="port" r="7"/>
+      <path class="sign" d="M-3.8 0 H3.8"/>
+    </g>
+    <g id="positive-tip" class="positive">
+      <circle class="port tip" r="7.5"/>
+      <path class="sign" d="M-4 0 H4 M0 -4 V4"/>
+    </g>
+    <g id="negative-tip" class="negative">
+      <circle class="port tip" r="7.5"/>
+      <path class="sign" d="M-4 0 H4"/>
+    </g>
+    <path id="rewrite" class="wire" d="M-25 -4 H20 M-25 4 H20 M12 -13 L26 0 12 13"/>
+    <path id="arrow" class="arrow" d="M0 -4 l-4 7 h8 Z"/>
+    <path id="agent-122-62" class="agent" d="M0 0 L58 52 Q66 62 53 62 H-53 Q-66 62 -58 52 Z"/>
+    <path id="agent-114-59" class="agent" d="M0 0 L54 49 Q62 59 49 59 H-49 Q-62 59 -54 49 Z"/>
+  </defs>
+
+  <rect class="background" x="-28" y="554" width="100%" height="100%" fill="#fff"/>
+  <text x="8" y="607" class="heading">Short-Circuiting Operators</text>
+  <path class="wire" d="M8.5 617 H791.5" stroke-width="1.12" opacity="0.5"/>
+
+  <g stroke-linejoin="round" stroke-width="2.2">
+    <g aria-label="Conjunction with true">
+      <path class="wire" d="M88 764 V800"/>
+      <path class="wire" d="M50 702 v-25"/>
+      <use xlink:href="#arrow" x="50" y="680"/>
+      <text x="50" y="666" style="font-size: 20px"><tspan class="var">z</tspan></text>
+      <path class="wire" d="M126 702 v-25"/>
+      <use xlink:href="#arrow" transform="translate(126 688) scale(1 -1)"/>
+      <text x="126" y="666" style="font-size: 20px"><tspan class="var">x</tspan></text>
+      <use xlink:href="#agent-122-62" transform="translate(88 764) scale(1 -1)"/>
+      <use xlink:href="#negative-tip" x="88" y="764"/>
+      <text x="88" y="730" style="font-size: 21px">and</text>
+      <use xlink:href="#positive-port" x="50" y="702"/>
+      <use xlink:href="#negative-port" x="126" y="702"/>
+      <use xlink:href="#agent-114-59" x="88" y="800"/>
+      <use xlink:href="#positive-tip" x="88" y="800"/>
+      <text x="88" y="844" style="font-size: 21px">true</text>
+      <use xlink:href="#rewrite" x="194" y="758"/>
+      <path class="wire" d="M303 719 V798"/>
+      <use xlink:href="#positive-port" x="303" y="719"/>
+      <use xlink:href="#negative-port" x="303" y="798"/>
+      <use xlink:href="#arrow" x="303" y="758"/>
+      <text x="303" y="697" style="font-size: 20px"><tspan class="var">z</tspan></text>
+      <text x="303" y="829" style="font-size: 20px"><tspan class="var">x</tspan></text>
+    </g>
+
+    <g aria-label="Conjunction with false">
+      <path class="wire" d="M488 764 V800"/>
+      <path class="wire" d="M450 702 v-25"/>
+      <use xlink:href="#arrow" x="450" y="680"/>
+      <text x="450" y="666" style="font-size: 20px"><tspan class="var">z</tspan></text>
+      <path class="wire" d="M526 702 v-25"/>
+      <use xlink:href="#arrow" transform="translate(526 688) scale(1 -1)"/>
+      <text x="526" y="666" style="font-size: 20px"><tspan class="var">x</tspan></text>
+      <use xlink:href="#agent-122-62" transform="translate(488 764) scale(1 -1)"/>
+      <use xlink:href="#negative-tip" x="488" y="764"/>
+      <text x="488" y="730" style="font-size: 21px">and</text>
+      <use xlink:href="#positive-port" x="450" y="702"/>
+      <use xlink:href="#negative-port" x="526" y="702"/>
+      <use xlink:href="#agent-114-59" x="488" y="800"/>
+      <use xlink:href="#positive-tip" x="488" y="800"/>
+      <text x="488" y="844" style="font-size: 21px">false</text>
+      <use xlink:href="#rewrite" x="594" y="758"/>
+      <path class="wire" d="M703 731 v-25"/>
+      <use xlink:href="#arrow" x="703" y="709"/>
+      <text x="703" y="695" style="font-size: 20px"><tspan class="var">z</tspan></text>
+      <use xlink:href="#agent-114-59" x="703" y="731"/>
+      <use xlink:href="#positive-tip" x="703" y="731"/>
+      <text x="703" y="775" style="font-size: 21px">false</text>
+    </g>
+
+    <g aria-label="Disjunction with false">
+      <path class="wire" d="M88 1003 V1039"/>
+      <path class="wire" d="M50 941 v-25"/>
+      <use xlink:href="#arrow" x="50" y="919"/>
+      <text x="50" y="905" style="font-size: 20px"><tspan class="var">z</tspan></text>
+      <path class="wire" d="M126 941 v-25"/>
+      <use xlink:href="#arrow" transform="translate(126 927) scale(1 -1)"/>
+      <text x="126" y="905" style="font-size: 20px"><tspan class="var">x</tspan></text>
+      <use xlink:href="#agent-122-62" transform="translate(88 1003) scale(1 -1)"/>
+      <use xlink:href="#negative-tip" x="88" y="1003"/>
+      <text x="88" y="969" style="font-size: 21px">or</text>
+      <use xlink:href="#positive-port" x="50" y="941"/>
+      <use xlink:href="#negative-port" x="126" y="941"/>
+      <use xlink:href="#agent-114-59" x="88" y="1039"/>
+      <use xlink:href="#positive-tip" x="88" y="1039"/>
+      <text x="88" y="1083" style="font-size: 21px">false</text>
+      <use xlink:href="#rewrite" x="194" y="997"/>
+      <path class="wire" d="M303 958 V1037"/>
+      <use xlink:href="#positive-port" x="303" y="958"/>
+      <use xlink:href="#negative-port" x="303" y="1037"/>
+      <use xlink:href="#arrow" x="303" y="997"/>
+      <text x="303" y="936" style="font-size: 20px"><tspan class="var">z</tspan></text>
+      <text x="303" y="1068" style="font-size: 20px"><tspan class="var">x</tspan></text>
+    </g>
+
+    <g aria-label="Disjunction with true">
+      <path class="wire" d="M488 1003 V1039"/>
+      <path class="wire" d="M450 941 v-25"/>
+      <use xlink:href="#arrow" x="450" y="919"/>
+      <text x="450" y="905" style="font-size: 20px"><tspan class="var">z</tspan></text>
+      <path class="wire" d="M526 941 v-25"/>
+      <use xlink:href="#arrow" transform="translate(526 927) scale(1 -1)"/>
+      <text x="526" y="905" style="font-size: 20px"><tspan class="var">x</tspan></text>
+      <use xlink:href="#agent-122-62" transform="translate(488 1003) scale(1 -1)"/>
+      <use xlink:href="#negative-tip" x="488" y="1003"/>
+      <text x="488" y="969" style="font-size: 21px">or</text>
+      <use xlink:href="#positive-port" x="450" y="941"/>
+      <use xlink:href="#negative-port" x="526" y="941"/>
+      <use xlink:href="#agent-114-59" x="488" y="1039"/>
+      <use xlink:href="#positive-tip" x="488" y="1039"/>
+      <text x="488" y="1083" style="font-size: 21px">true</text>
+      <use xlink:href="#rewrite" x="594" y="997"/>
+      <path class="wire" d="M703 970 v-25"/>
+      <use xlink:href="#arrow" x="703" y="948"/>
+      <text x="703" y="934" style="font-size: 20px"><tspan class="var">z</tspan></text>
+      <use xlink:href="#agent-114-59" x="703" y="970"/>
+      <use xlink:href="#positive-tip" x="703" y="970"/>
+      <text x="703" y="1014" style="font-size: 21px">true</text>
+    </g>
+  </g>
+</svg>

@@ -1,0 +1,199 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+     width="856" height="762" viewBox="-28 -50 856 762" role="img" aria-labelledby="title">
+  <title id="title">Duplication of Constants &amp; Superpositions</title>
+  <style>
+    text { fill: #101e30; text-anchor: middle; font: 21px Georgia, "Times New Roman", serif; }
+    .heading { font: bold 21.6px Arial, sans-serif; text-anchor: start; }
+    .var { font-style: italic; }
+    .agent { fill: #e8f2fa; stroke: #254e74; }
+    .positive { color: #096931; }
+    .negative { color: #b51c24; }
+    .port { fill: white; stroke: currentColor; stroke-width: 1.6; }
+    .tip { stroke-width: 2.2; }
+    .sign { stroke: currentColor; stroke-width: 2; }
+    .arrow { fill: #254e74; }
+    .wire { fill: none; stroke: #254e74; stroke-linecap: round; }
+    .crossing { fill: none; stroke: white; stroke-width: 10; }
+    @media (prefers-color-scheme: dark) {
+      .background { fill: #0d1117; }
+      text { fill: #dfebf5; }
+      .agent { fill: #183450; stroke: #8bbfe7; }
+      .positive { color: #55e38c; }
+      .negative { color: #ff7676; }
+      .port { fill: #0d1723; }
+      .arrow { fill: #8bbfe7; }
+      .wire { stroke: #8bbfe7; }
+      .crossing { stroke: #0d1117; }
+    }
+  </style>
+
+  <defs>
+    <g id="positive-port" class="positive">
+      <circle class="port" r="7"/>
+      <path class="sign" d="M-3.8 0 H3.8 M0 -3.8 V3.8"/>
+    </g>
+    <g id="negative-port" class="negative">
+      <circle class="port" r="7"/>
+      <path class="sign" d="M-3.8 0 H3.8"/>
+    </g>
+    <g id="positive-tip" class="positive">
+      <circle class="port tip" r="7.5"/>
+      <path class="sign" d="M-4 0 H4 M0 -4 V4"/>
+    </g>
+    <g id="negative-tip" class="negative">
+      <circle class="port tip" r="7.5"/>
+      <path class="sign" d="M-4 0 H4"/>
+    </g>
+    <path id="rewrite" class="wire" d="M-25 -4 H20 M-25 4 H20 M12 -13 L26 0 12 13"/>
+    <path id="arrow" class="arrow" d="M0 -4 l-4 7 h8 Z"/>
+    <path id="agent-140-66" class="agent" d="M0 0 L67 56 Q75 66 62 66 H-62 Q-75 66 -67 56 Z"/>
+    <path id="agent-102-59" class="agent" d="M0 0 L48 49 Q56 59 43 59 H-43 Q-56 59 -48 49 Z"/>
+    <path id="agent-90-60" class="agent" d="M0 0 L42 50 Q50 60 37 60 H-37 Q-50 60 -42 50 Z"/>
+    <path id="agent-164-68" class="agent" d="M0 0 L79 58 Q87 68 74 68 H-74 Q-87 68 -79 58 Z"/>
+    <path id="agent-132-62" class="agent" d="M0 0 L63 52 Q71 62 58 62 H-58 Q-71 62 -63 52 Z"/>
+    <path id="agent-186-72" class="agent" d="M0 0 L90 62 Q98 72 85 72 H-85 Q-98 72 -90 62 Z"/>
+    <path id="agent-162-72" class="agent" d="M0 0 L78 62 Q86 72 73 72 H-73 Q-86 72 -78 62 Z"/>
+    <path id="agent-162-73" class="agent" d="M0 0 L78 63 Q86 73 73 73 H-73 Q-86 73 -78 63 Z"/>
+    <path id="agent-186-73" class="agent" d="M0 0 L90 63 Q98 73 85 73 H-85 Q-98 73 -90 63 Z"/>
+  </defs>
+
+  <rect class="background" x="-28" y="-50" width="100%" height="100%" fill="#fff"/>
+  <text x="8" y="3" class="heading">Duplication of Constants &amp; Superpositions</text>
+  <path class="wire" d="M8.5 13 H791.5" stroke-width="1.12" opacity="0.5"/>
+
+  <g stroke-linejoin="round" stroke-width="2.2">
+    <g aria-label="Constant">
+      <path class="wire" d="M83 185 V221"/>
+      <path class="wire" d="M45 119 v-25"/>
+      <use xlink:href="#arrow" x="45" y="97"/>
+      <text x="45" y="83" style="font-size: 20px"><tspan class="var">z</tspan><tspan dy="5" font-size="14">1</tspan></text>
+      <path class="wire" d="M121 119 v-25"/>
+      <use xlink:href="#arrow" x="121" y="97"/>
+      <text x="121" y="83" style="font-size: 20px"><tspan class="var">z</tspan><tspan dy="5" font-size="14">2</tspan></text>
+      <use xlink:href="#agent-140-66" transform="translate(83 185) scale(1 -1)"/>
+      <use xlink:href="#negative-tip" x="83" y="185"/>
+      <text x="83" y="149" style="font-size: 21px">dup<tspan dy="5" font-size="14"><tspan class="var">ℓ</tspan></tspan></text>
+      <use xlink:href="#positive-port" x="45" y="119"/>
+      <use xlink:href="#positive-port" x="121" y="119"/>
+      <use xlink:href="#agent-102-59" x="83" y="221"/>
+      <use xlink:href="#positive-tip" x="83" y="221"/>
+      <text x="83" y="265" style="font-size: 21px"><tspan class="var">c</tspan></text>
+      <use xlink:href="#rewrite" x="194" y="183"/>
+      <path class="wire" d="M278 152 v-25"/>
+      <use xlink:href="#arrow" x="278" y="130"/>
+      <text x="278" y="116" style="font-size: 20px"><tspan class="var">z</tspan><tspan dy="5" font-size="14">1</tspan></text>
+      <use xlink:href="#agent-90-60" x="278" y="152"/>
+      <use xlink:href="#positive-tip" x="278" y="152"/>
+      <text x="278" y="196" style="font-size: 21px"><tspan class="var">c</tspan></text>
+      <path class="wire" d="M376 152 v-25"/>
+      <use xlink:href="#arrow" x="376" y="130"/>
+      <text x="376" y="116" style="font-size: 20px"><tspan class="var">z</tspan><tspan dy="5" font-size="14">2</tspan></text>
+      <use xlink:href="#agent-90-60" x="376" y="152"/>
+      <use xlink:href="#positive-tip" x="376" y="152"/>
+      <text x="376" y="196" style="font-size: 21px"><tspan class="var">c</tspan></text>
+    </g>
+
+    <g aria-label="Annihilation">
+      <path class="wire" d="M523 165 V201"/>
+      <path class="wire" d="M474 97 v-25"/>
+      <use xlink:href="#arrow" x="474" y="75"/>
+      <text x="474" y="61" style="font-size: 20px"><tspan class="var">z</tspan><tspan dy="5" font-size="14">1</tspan></text>
+      <path class="wire" d="M572 97 v-25"/>
+      <use xlink:href="#arrow" x="572" y="75"/>
+      <text x="572" y="61" style="font-size: 20px"><tspan class="var">z</tspan><tspan dy="5" font-size="14">2</tspan></text>
+      <use xlink:href="#agent-164-68" transform="translate(523 165) scale(1 -1)"/>
+      <use xlink:href="#negative-tip" x="523" y="165"/>
+      <text x="523" y="127" style="font-size: 19px">dup<tspan dy="5" font-size="14">DELTA</tspan></text>
+      <use xlink:href="#positive-port" x="474" y="97"/>
+      <use xlink:href="#positive-port" x="572" y="97"/>
+      <path class="wire" d="M485 263 v25"/>
+      <use xlink:href="#arrow" x="485" y="277"/>
+      <text x="485" y="309" style="font-size: 20px"><tspan class="var">x</tspan><tspan dy="5" font-size="14">1</tspan></text>
+      <path class="wire" d="M561 263 v25"/>
+      <use xlink:href="#arrow" x="561" y="277"/>
+      <text x="561" y="309" style="font-size: 20px"><tspan class="var">x</tspan><tspan dy="5" font-size="14">2</tspan></text>
+      <use xlink:href="#agent-132-62" x="523" y="201"/>
+      <use xlink:href="#positive-tip" x="523" y="201"/>
+      <text x="523" y="247" style="font-size: 21px">sup</text>
+      <use xlink:href="#negative-port" x="485" y="263"/>
+      <use xlink:href="#negative-port" x="561" y="263"/>
+      <use xlink:href="#rewrite" x="649" y="183"/>
+      <path class="wire" d="M712 132 V235"/>
+      <use xlink:href="#positive-port" x="712" y="132"/>
+      <use xlink:href="#negative-port" x="712" y="235"/>
+      <use xlink:href="#arrow" x="712" y="183"/>
+      <text x="712" y="110" style="font-size: 20px"><tspan class="var">z</tspan><tspan dy="5" font-size="14">1</tspan></text>
+      <text x="712" y="266" style="font-size: 20px"><tspan class="var">x</tspan><tspan dy="5" font-size="14">1</tspan></text>
+      <path class="wire" d="M766 132 V235"/>
+      <use xlink:href="#positive-port" x="766" y="132"/>
+      <use xlink:href="#negative-port" x="766" y="235"/>
+      <use xlink:href="#arrow" x="766" y="183"/>
+      <text x="766" y="110" style="font-size: 20px"><tspan class="var">z</tspan><tspan dy="5" font-size="14">2</tspan></text>
+      <text x="766" y="266" style="font-size: 20px"><tspan class="var">x</tspan><tspan dy="5" font-size="14">2</tspan></text>
+    </g>
+
+    <g aria-label="Copying a Superposition">
+      <path class="wire" d="M139 490 V526"/>
+      <path class="wire" d="M88 418 v-25"/>
+      <use xlink:href="#arrow" x="88" y="396"/>
+      <text x="88" y="382" style="font-size: 20px"><tspan class="var">z</tspan><tspan dy="5" font-size="14">1</tspan></text>
+      <path class="wire" d="M190 418 v-25"/>
+      <use xlink:href="#arrow" x="190" y="396"/>
+      <text x="190" y="382" style="font-size: 20px"><tspan class="var">z</tspan><tspan dy="5" font-size="14">2</tspan></text>
+      <use xlink:href="#agent-186-72" transform="translate(139 490) scale(1 -1)"/>
+      <use xlink:href="#negative-tip" x="139" y="490"/>
+      <text x="139" y="450" style="font-size: 20px">dup<tspan dy="5" font-size="14">COPY</tspan></text>
+      <use xlink:href="#positive-port" x="88" y="418"/>
+      <use xlink:href="#positive-port" x="190" y="418"/>
+      <path class="wire" d="M91 598 v25"/>
+      <use xlink:href="#arrow" x="91" y="612"/>
+      <text x="91" y="644" style="font-size: 20px"><tspan class="var">x</tspan><tspan dy="5" font-size="14">1</tspan></text>
+      <path class="wire" d="M187 598 v25"/>
+      <use xlink:href="#arrow" x="187" y="612"/>
+      <text x="187" y="644" style="font-size: 20px"><tspan class="var">x</tspan><tspan dy="5" font-size="14">2</tspan></text>
+      <use xlink:href="#agent-162-72" x="139" y="526"/>
+      <use xlink:href="#positive-tip" x="139" y="526"/>
+      <text x="139" y="578" style="font-size: 22px">sup</text>
+      <use xlink:href="#negative-port" x="91" y="598"/>
+      <use xlink:href="#negative-port" x="187" y="598"/>
+      <use xlink:href="#rewrite" x="294" y="508"/>
+      <path class="wire" d="M389 464 V552"/>
+      <path class="wire" d="M728 464 V552"/>
+      <path class="wire" d="M485 464 V475 C485 512 632 504 632 541 V552"/>
+      <path class="crossing" d="M632 464 V475 C632 512 485 504 485 541 V552"/>
+      <path class="wire" d="M632 464 V475 C632 512 485 504 485 541 V552"/>
+      <path class="wire" d="M437 391 v-25"/>
+      <use xlink:href="#arrow" x="437" y="369"/>
+      <text x="437" y="355" style="font-size: 20px"><tspan class="var">z</tspan><tspan dy="5" font-size="14">1</tspan></text>
+      <use xlink:href="#agent-162-73" x="437" y="391"/>
+      <use xlink:href="#positive-tip" x="437" y="391"/>
+      <text x="437" y="444" style="font-size: 22px">sup</text>
+      <use xlink:href="#negative-port" x="389" y="464"/>
+      <use xlink:href="#negative-port" x="485" y="464"/>
+      <path class="wire" d="M680 391 v-25"/>
+      <use xlink:href="#arrow" x="680" y="369"/>
+      <text x="680" y="355" style="font-size: 20px"><tspan class="var">z</tspan><tspan dy="5" font-size="14">2</tspan></text>
+      <use xlink:href="#agent-162-73" x="680" y="391"/>
+      <use xlink:href="#positive-tip" x="680" y="391"/>
+      <text x="680" y="444" style="font-size: 22px">sup</text>
+      <use xlink:href="#negative-port" x="632" y="464"/>
+      <use xlink:href="#negative-port" x="728" y="464"/>
+      <path class="wire" d="M437 625 v25"/>
+      <use xlink:href="#arrow" x="437" y="639"/>
+      <text x="437" y="671" style="font-size: 20px"><tspan class="var">x</tspan><tspan dy="5" font-size="14">1</tspan></text>
+      <use xlink:href="#agent-186-73" transform="translate(437 625) scale(1 -1)"/>
+      <use xlink:href="#negative-tip" x="437" y="625"/>
+      <text x="437" y="584" style="font-size: 20px">dup<tspan dy="5" font-size="14">COPY</tspan></text>
+      <use xlink:href="#positive-port" x="389" y="552"/>
+      <use xlink:href="#positive-port" x="485" y="552"/>
+      <path class="wire" d="M680 625 v25"/>
+      <use xlink:href="#arrow" x="680" y="639"/>
+      <text x="680" y="671" style="font-size: 20px"><tspan class="var">x</tspan><tspan dy="5" font-size="14">2</tspan></text>
+      <use xlink:href="#agent-186-73" transform="translate(680 625) scale(1 -1)"/>
+      <use xlink:href="#negative-tip" x="680" y="625"/>
+      <text x="680" y="584" style="font-size: 20px">dup<tspan dy="5" font-size="14">COPY</tspan></text>
+      <use xlink:href="#positive-port" x="632" y="552"/>
+      <use xlink:href="#positive-port" x="728" y="552"/>
+    </g>
+  </g>
+</svg>

@@ -1,0 +1,193 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+     width="858" height="709" viewBox="-29 -38 858 709" role="img" aria-labelledby="title">
+  <title id="title">Application &amp; Field Selection</title>
+  <style>
+    text { fill: #101e30; text-anchor: middle; font: 21px Georgia, "Times New Roman", serif; }
+    .heading { font: bold 21.6px Arial, sans-serif; text-anchor: start; }
+    .var { font-style: italic; }
+    .agent { fill: #e8f2fa; stroke: #254e74; }
+    .positive { color: #096931; }
+    .negative { color: #b51c24; }
+    .port { fill: white; stroke: currentColor; stroke-width: 1.6; }
+    .tip { stroke-width: 2.2; }
+    .sign { stroke: currentColor; stroke-width: 2; }
+    .arrow { fill: #254e74; }
+    .wire { fill: none; stroke: #254e74; stroke-linecap: round; }
+    @media (prefers-color-scheme: dark) {
+      .background { fill: #0d1117; }
+      text { fill: #dfebf5; }
+      .agent { fill: #183450; stroke: #8bbfe7; }
+      .positive { color: #55e38c; }
+      .negative { color: #ff7676; }
+      .port { fill: #0d1723; }
+      .arrow { fill: #8bbfe7; }
+      .wire { stroke: #8bbfe7; }
+    }
+  </style>
+
+  <defs>
+    <g id="positive-port" class="positive">
+      <circle class="port" r="7"/>
+      <path class="sign" d="M-3.8 0 H3.8 M0 -3.8 V3.8"/>
+    </g>
+    <g id="negative-port" class="negative">
+      <circle class="port" r="7"/>
+      <path class="sign" d="M-3.8 0 H3.8"/>
+    </g>
+    <g id="positive-tip" class="positive">
+      <circle class="port tip" r="7.5"/>
+      <path class="sign" d="M-4 0 H4 M0 -4 V4"/>
+    </g>
+    <g id="negative-tip" class="negative">
+      <circle class="port tip" r="7.5"/>
+      <path class="sign" d="M-4 0 H4"/>
+    </g>
+    <path id="rewrite" class="wire" d="M-25 -4 H20 M-25 4 H20 M12 -13 L26 0 12 13"/>
+    <path id="arrow" class="arrow" d="M0 -4 l-4 7 h8 Z"/>
+    <path id="agent-156-65" class="agent" d="M0 0 L75 55 Q83 65 70 65 H-70 Q-83 65 -75 55 Z"/>
+    <path id="agent-354-76" class="agent" d="M0 0 L174 66 Q182 76 169 76 H-169 Q-182 76 -174 66 Z"/>
+    <path id="agent-136-65" class="agent" d="M0 0 L65 55 Q73 65 60 65 H-60 Q-73 65 -65 55 Z"/>
+  </defs>
+
+  <rect class="background" x="-29" y="-38" width="100%" height="100%" fill="#fff"/>
+  <text x="7" y="15" class="heading">Application &amp; Field Selection</text>
+  <path class="wire" d="M7.5 25 H792.5" stroke-width="1.12" opacity="0.5"/>
+
+  <g stroke-linejoin="round" stroke-width="2.2">
+    <g aria-label="Application">
+      <path class="wire" d="M210 174 V210"/>
+      <path class="wire" d="M163 109 v-25"/>
+      <use xlink:href="#arrow" x="163" y="87"/>
+      <text x="163" y="73" style="font-size: 20px"><tspan class="var">z</tspan></text>
+      <path class="wire" d="M257 109 v-25"/>
+      <use xlink:href="#arrow" transform="translate(257 95) scale(1 -1)"/>
+      <text x="257" y="73" style="font-size: 20px"><tspan class="var">x</tspan></text>
+      <use xlink:href="#agent-156-65" transform="translate(210 174) scale(1 -1)"/>
+      <use xlink:href="#negative-tip" x="210" y="174"/>
+      <text x="210" y="138" style="font-size: 24px"><tspan class="var">α</tspan></text>
+      <use xlink:href="#positive-port" x="163" y="109"/>
+      <use xlink:href="#negative-port" x="257" y="109"/>
+      <path class="wire" d="M59 286 v25"/>
+      <use xlink:href="#arrow" x="59" y="300"/>
+      <text x="59" y="332" style="font-size: 20px"><tspan class="var">m</tspan></text>
+      <path class="wire" d="M118 286 v25"/>
+      <use xlink:href="#arrow" transform="translate(118 308) scale(1 -1)"/>
+      <text x="118" y="332" style="font-size: 20px"><tspan class="var">b</tspan></text>
+      <path class="wire" d="M178 286 v25"/>
+      <use xlink:href="#arrow" x="178" y="300"/>
+      <text x="178" y="332" style="font-size: 20px"><tspan class="var">v</tspan><tspan dy="5" font-size="14">1</tspan></text>
+      <path class="wire" d="M242 286 v25"/>
+      <use xlink:href="#arrow" x="242" y="300"/>
+      <text x="242" y="332" style="font-size: 20px"><tspan class="var">v</tspan><tspan dy="5" font-size="14"><tspan class="var">d</tspan></tspan></text>
+      <path class="wire" d="M296 286 v25"/>
+      <use xlink:href="#arrow" transform="translate(296 308) scale(1 -1)"/>
+      <text x="296" y="332" style="font-size: 20px"><tspan class="var">b</tspan><tspan dy="5" font-size="14">1</tspan></text>
+      <path class="wire" d="M360 286 v25"/>
+      <use xlink:href="#arrow" transform="translate(360 308) scale(1 -1)"/>
+      <text x="360" y="332" style="font-size: 20px"><tspan class="var">b</tspan><tspan dy="5" font-size="14"><tspan class="var">d</tspan></tspan></text>
+      <use xlink:href="#agent-354-76" x="210" y="210"/>
+      <use xlink:href="#positive-tip" x="210" y="210"/>
+      <text x="210" y="265" style="font-size: 24px"><tspan class="var">λ</tspan></text>
+      <use xlink:href="#negative-port" x="59" y="286"/>
+      <use xlink:href="#positive-port" x="118" y="286"/>
+      <use xlink:href="#negative-port" x="178" y="286"/>
+      <text x="210" y="332" style="font-size: 18px">⋯</text>
+      <use xlink:href="#negative-port" x="242" y="286"/>
+      <use xlink:href="#positive-port" x="296" y="286"/>
+      <text x="328" y="332" style="font-size: 18px">⋯</text>
+      <use xlink:href="#positive-port" x="360" y="286"/>
+      <use xlink:href="#rewrite" x="420" y="192"/>
+      <text x="420" y="154" style="font-size: 21px"><tspan class="var">α</tspan> ∈ { @, @! }</text>
+      <path class="wire" d="M515 147 V238"/>
+      <use xlink:href="#positive-port" x="515" y="147"/>
+      <use xlink:href="#negative-port" x="515" y="238"/>
+      <use xlink:href="#arrow" x="515" y="192"/>
+      <text x="515" y="125" style="font-size: 20px"><tspan class="var">z</tspan></text>
+      <text x="515" y="269" style="font-size: 20px"><tspan class="var">m</tspan></text>
+      <path class="wire" d="M582 147 V238"/>
+      <use xlink:href="#positive-port" x="582" y="147"/>
+      <use xlink:href="#negative-port" x="582" y="238"/>
+      <use xlink:href="#arrow" x="582" y="192"/>
+      <text x="582" y="125" style="font-size: 20px"><tspan class="var">b</tspan></text>
+      <text x="582" y="269" style="font-size: 20px"><tspan class="var">x</tspan></text>
+      <path class="wire" d="M670 147 V238"/>
+      <use xlink:href="#positive-port" x="670" y="147"/>
+      <use xlink:href="#negative-port" x="670" y="238"/>
+      <use xlink:href="#arrow" x="670" y="192"/>
+      <text x="670" y="125" style="font-size: 20px"><tspan class="var">b</tspan><tspan dy="5" font-size="14">1</tspan></text>
+      <text x="670" y="269" style="font-size: 20px"><tspan class="var">v</tspan><tspan dy="5" font-size="14">1</tspan></text>
+      <path class="wire" d="M753 147 V238"/>
+      <use xlink:href="#positive-port" x="753" y="147"/>
+      <use xlink:href="#negative-port" x="753" y="238"/>
+      <use xlink:href="#arrow" x="753" y="192"/>
+      <text x="753" y="125" style="font-size: 20px"><tspan class="var">b</tspan><tspan dy="5" font-size="14"><tspan class="var">d</tspan></tspan></text>
+      <text x="753" y="269" style="font-size: 20px"><tspan class="var">v</tspan><tspan dy="5" font-size="14"><tspan class="var">d</tspan></tspan></text>
+      <text x="711" y="192" style="font-size: 18px">⋯</text>
+      <text x="711" y="125" style="font-size: 18px">⋯</text>
+      <text x="711" y="269" style="font-size: 18px">⋯</text>
+    </g>
+
+    <g aria-label="Field Selection">
+      <path class="wire" d="M210 471 V507"/>
+      <path class="wire" d="M210 406 v-25"/>
+      <use xlink:href="#arrow" x="210" y="384"/>
+      <text x="210" y="370" style="font-size: 20px"><tspan class="var">z</tspan></text>
+      <use xlink:href="#agent-136-65" transform="translate(210 471) scale(1 -1)"/>
+      <use xlink:href="#negative-tip" x="210" y="471"/>
+      <text x="210" y="435" style="font-size: 24px"><tspan class="var">π</tspan><tspan dy="6" font-size="15"><tspan class="var">i</tspan></tspan><tspan dx="-4" dy="-14" font-size="15"><tspan class="var">K</tspan></tspan></text>
+      <use xlink:href="#positive-port" x="210" y="406"/>
+      <path class="wire" d="M59 583 v25"/>
+      <use xlink:href="#arrow" x="59" y="597"/>
+      <text x="59" y="629" style="font-size: 20px"><tspan class="var">f</tspan><tspan dy="5" font-size="14">1</tspan></text>
+      <path class="wire" d="M123 583 v25"/>
+      <use xlink:href="#arrow" x="123" y="597"/>
+      <text x="123" y="629" style="font-size: 20px"><tspan class="var">f</tspan><tspan dy="5" font-size="14"><tspan class="var">k</tspan></tspan></text>
+      <path class="wire" d="M178 583 v25"/>
+      <use xlink:href="#arrow" x="178" y="597"/>
+      <text x="178" y="629" style="font-size: 20px"><tspan class="var">v</tspan><tspan dy="5" font-size="14">1</tspan></text>
+      <path class="wire" d="M242 583 v25"/>
+      <use xlink:href="#arrow" x="242" y="597"/>
+      <text x="242" y="629" style="font-size: 20px"><tspan class="var">v</tspan><tspan dy="5" font-size="14"><tspan class="var">d</tspan></tspan></text>
+      <path class="wire" d="M296 583 v25"/>
+      <use xlink:href="#arrow" transform="translate(296 605) scale(1 -1)"/>
+      <text x="296" y="629" style="font-size: 20px"><tspan class="var">b</tspan><tspan dy="5" font-size="14">1</tspan></text>
+      <path class="wire" d="M360 583 v25"/>
+      <use xlink:href="#arrow" transform="translate(360 605) scale(1 -1)"/>
+      <text x="360" y="629" style="font-size: 20px"><tspan class="var">b</tspan><tspan dy="5" font-size="14"><tspan class="var">d</tspan></tspan></text>
+      <use xlink:href="#agent-354-76" x="210" y="507"/>
+      <use xlink:href="#positive-tip" x="210" y="507"/>
+      <text x="210" y="562" style="font-size: 24px"><tspan class="var">K</tspan></text>
+      <use xlink:href="#negative-port" x="59" y="583"/>
+      <text x="91" y="629" style="font-size: 18px">⋯</text>
+      <use xlink:href="#negative-port" x="123" y="583"/>
+      <use xlink:href="#negative-port" x="178" y="583"/>
+      <text x="210" y="629" style="font-size: 18px">⋯</text>
+      <use xlink:href="#negative-port" x="242" y="583"/>
+      <use xlink:href="#positive-port" x="296" y="583"/>
+      <text x="328" y="629" style="font-size: 18px">⋯</text>
+      <use xlink:href="#positive-port" x="360" y="583"/>
+      <use xlink:href="#rewrite" x="420" y="489"/>
+      <path class="wire" d="M545 444 V535"/>
+      <use xlink:href="#positive-port" x="545" y="444"/>
+      <use xlink:href="#negative-port" x="545" y="535"/>
+      <use xlink:href="#arrow" x="545" y="489"/>
+      <text x="545" y="422" style="font-size: 20px"><tspan class="var">z</tspan></text>
+      <text x="545" y="566" style="font-size: 20px"><tspan class="var">f</tspan><tspan dy="5" font-size="14"><tspan class="var">i</tspan></tspan></text>
+      <path class="wire" d="M670 444 V535"/>
+      <use xlink:href="#positive-port" x="670" y="444"/>
+      <use xlink:href="#negative-port" x="670" y="535"/>
+      <use xlink:href="#arrow" x="670" y="489"/>
+      <text x="670" y="422" style="font-size: 20px"><tspan class="var">b</tspan><tspan dy="5" font-size="14">1</tspan></text>
+      <text x="670" y="566" style="font-size: 20px"><tspan class="var">v</tspan><tspan dy="5" font-size="14">1</tspan></text>
+      <path class="wire" d="M753 444 V535"/>
+      <use xlink:href="#positive-port" x="753" y="444"/>
+      <use xlink:href="#negative-port" x="753" y="535"/>
+      <use xlink:href="#arrow" x="753" y="489"/>
+      <text x="753" y="422" style="font-size: 20px"><tspan class="var">b</tspan><tspan dy="5" font-size="14"><tspan class="var">d</tspan></tspan></text>
+      <text x="753" y="566" style="font-size: 20px"><tspan class="var">v</tspan><tspan dy="5" font-size="14"><tspan class="var">d</tspan></tspan></text>
+      <text x="711" y="489" style="font-size: 18px">⋯</text>
+      <text x="711" y="422" style="font-size: 18px">⋯</text>
+      <text x="711" y="566" style="font-size: 18px">⋯</text>
+    </g>
+  </g>
+</svg>
