@@ -648,7 +648,7 @@ find using this approximation sufficient.)
 
 TODO.
 
-## References
+## Footnotes
 
 [^lafont-1989]: Lafont, Yves. "Interaction nets." Proceedings of the 17th ACM SIGPLAN-SIGACT symposium on Principles of programming languages. 1989.
 
