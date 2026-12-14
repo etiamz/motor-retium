@@ -488,7 +488,7 @@ $b$ for its binder. A failed field selection is undefined.
 </div>
 
 In the `case` rule below, $t_i = \sum_{l=1}^{i-1} k_l$ counts  fields bound in the first $i-1$ arms.
-The ports $v'_j$ & $b'_j$  belong to the constructor $K_i$,  while $v_j$ & $b_{i, j}$  belong to the
+The ports $v'_j$ & $b'_j$ belong to the constructor $K_i$,  while $v_j$ & $`b_{i, j}`$ belong to the
 matcher. A `case` expression is undefined if no arm matches.
 
 <div align="center">
