@@ -29,13 +29,13 @@ def main() -> None:
         sys.exit(f"Expected a positive target, got {target}")
     # Schönhage's lower bound on addition-chain length, taken from [1].
     level = ceil(log2(target) + log2(target.bit_count()) - 2.13)
-    while (message := run(target, level)) is None:
+    while (chain := run(target, level)) is None:
         print(f"Level {level} exhausted.", file=sys.stderr)
         level += 1
-    render(message)
+    render(chain)
 
 
-def run(target: int, level: int) -> str | None:
+def run(target: int, level: int) -> list[int] | None:
     program = subprocess.run(
         [
             "cpp",
@@ -56,7 +56,11 @@ def run(target: int, level: int) -> str | None:
         text=True,
     )
     if engine.stderr.startswith(PANIC_PREFIX):
-        return engine.stderr[len(PANIC_PREFIX) :]
+        # Several workers may report a chain. Use the first one.
+        first_line, _, _ = engine.stderr.partition("\n")
+        message = first_line.removeprefix(PANIC_PREFIX)
+        numbers = message.strip('"').split()
+        return [int(n) for n in numbers]
     if engine.stdout.strip() == '"No solution"':
         return None
     sys.exit(
@@ -69,9 +73,7 @@ class Found(Exception):
     pass
 
 
-def render(message: str) -> None:
-    line, _, _ = message.partition("\n")
-    chain = [int(x) for x in line.strip('"').split()]
+def render(chain: list[int]) -> None:
     assert chain == sorted(set(chain))
     lines = [str(chain[0])]
     for k in range(1, len(chain)):

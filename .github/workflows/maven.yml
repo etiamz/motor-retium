@@ -36,5 +36,9 @@ jobs:
       - name: Build with Maven
         run: mvn clean package
 
+      - name: Test addition-chain search
+        timeout-minutes: 2
+        run: ./test_chain_search.py
+
       - name: Test nofib
         run: ./command/test_nofib.py
