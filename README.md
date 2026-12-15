@@ -1762,6 +1762,42 @@ None in particular.
 
 The informal definition of the `.rete` language is now complete.
 
+## Questions & Answers
+
+This section serves to anticipate some of the questions that can be asked about this project.
+
+ - **Q: Why Java as an implementation language?**\
+   The choice  of Java is not so important as the  choice of JVM. We  choose JVM because it provides
+   mature facilities for parallel execution, a wide range of garbage collectors, imperative style of
+   programming, & several fast implementations. Java is simply the most banal choice if we want  JVM
+   as our runtime.  C, C++, and Rust are  not good  candidates because implementing our own parallel
+   garbage  collector from scratch does not  sound like a  particularly  easy thing to do.  OCaml is
+   perhaps the most adequate  alternative, and indeed our first implementation of `motor-retium` was
+   written in OCaml.  However, after  reimplementing  it in Java, OpenJDK was several  times faster,
+   & we decided to abandon the OCaml prototype. (Also, one tiny but annoying  thing in OCaml was the
+   lack of `null`,  which we use in  our Java  implementation  to represent  disconnected ports;  in
+   OCaml, we were forced to use `option` with its allocation penalty.) Admittedly, an implementation
+   in a  native language  such as C/C++/Rust would make  a lot of sense provided we have a plenty of
+   free time to spare, but currently we doe not.
+ - **Q: How does `motor-retium` handle disconnected nets?**\
+   We simply delegate the work  to JVM's garbage collector. In [Optiscope], we have tried to  define
+   an eraser-passing  semantics such that cyclic garbage is  also collected, but  our experiments so
+   farre did not show any path forward.
+ - **Q: What are the real-world uses of `motor-retium`?**\
+   `motor-retium` has no real-world uses for now,  because GHC `-O2`  beats it on every benchmark we
+   have tried.  However, we believe that this is precisely  due to the optimizations and not due  to
+   the approach itself, because compared to GHC `-O0 -fstrictness`, highly parallelizeable workloads
+   seem to execute faster on `motor-retium`.  In general,  we think that an  ideal use  case for our
+   interpreter would be  a program that exposes  irregular  parallelisme  _and_ non-trivial sharing,
+   because  parallelizing such programs  by hand is notoriously a very hard problem.  Provided  that
+   necessary optimizations are  performed, we  conjecture that `motor-retium` can beat  GHC `-O2` on
+   high-end machines such as HPC 8a by Amazon.
+ - **Q: What does the name of the project mean?**\
+   _motor retium_  means "the  engine  of the  nets"  / "the net  engine"  in  Latin, a  pretty much
+   self-describing name if one is not afraid of hyphens.
+
+[Optiscope]: https://github.com/etiamz/optiscope
+
 ## Footnotes
 
 [^lafont-1989]: Lafont, Yves. "Interaction nets." Proceedings of the 17th ACM SIGPLAN-SIGACT symposium on Principles of programming languages. 1989.
