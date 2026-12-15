@@ -3,8 +3,6 @@ as possible onto each line. -->
 
 # `motor-retium`
 
-**🚧 WORK IN PROGRESS**
-
 `motor-retium` is a parallel interpreter for a subset of Haskell based on demand-driven  interaction
 nets.  `motor-retium`  translates   the  input   program  to  an   interaction  net   [^lafont-1989]
 [^lafont-1997] according to Mackie's closed  reduction [^closed-reduction], then starts reducing  it
