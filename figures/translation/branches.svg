@@ -49,7 +49,7 @@
       <text x="710" y="18" style="font-size: 18px">⋯</text>
       <text x="741" y="18" style="font-size: 18px"><tspan class="var">b</tspan><tspan dy="5" font-size="14">2, <tspan class="var">s</tspan></tspan></text>
       <use xlink:href="#negative496-98" transform="translate(524 157) scale(1 -1)"/>
-      <text x="524" y="101" style="font-size: 23px">if</text>
+      <text x="524" y="101" style="font-size: 23px">ite</text>
       <use xlink:href="#positive-port" x="297" y="59"/>
       <use xlink:href="#input" x="347" y="59"/>
       <use xlink:href="#input" x="401" y="59"/>
@@ -81,8 +81,8 @@
       <text x="751" y="18" style="font-size: 18px"><tspan class="var">b</tspan><tspan dy="5" font-size="14"><tspan class="var">r</tspan>, <tspan class="var">s</tspan></tspan></text>
       <use xlink:href="#negative496-98" transform="translate(524 157) scale(1 -1)"/>
       <g transform="translate(524 101)">
-        <text x="-19" style="font-size: 23px">case<tspan x="11" y="7" class="var" font-size="17">K</tspan><tspan x="20" y="7" font-size="17">,</tspan><tspan x="31" y="7" class="var" font-size="17">k</tspan></text>
-        <path class="arrow" d="M6 -10 h9 l-2 -2 h2 l3 2.6 -3 2.6 h-2 l2 -2 H6 Z M27 -10 h8 l-2 -2 h2 l3 2.6 -3 2.6 h-2 l2 -2 H27 Z"/>
+        <text x="-19" style="font-size: 23px">case-of<tspan x="27" y="7" class="var" font-size="17">K</tspan><tspan x="36" y="7" font-size="17">,</tspan><tspan x="47" y="7" class="var" font-size="17">k</tspan></text>
+        <path class="arrow" d="M22 -10 h9 l-2 -2 h2 l3 2.6 -3 2.6 h-2 l2 -2 H22 Z M43 -10 h8 l-2 -2 h2 l3 2.6 -3 2.6 h-2 l2 -2 H43 Z"/>
       </g>
       <use xlink:href="#positive-port" x="297" y="59"/>
       <use xlink:href="#input" x="342" y="59"/>

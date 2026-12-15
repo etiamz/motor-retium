@@ -311,8 +311,8 @@ order these $rs$ binders by $i$, then by $j$.
 | Capture | $\color{red}{\mathbf{-}}$ Captured variable | $2$ | $1$ | $1$ | $3$ |
 | Abstractor | $\color{green}{\mathbf{+}}$ Output | $1+d$ | $1$ | $1+d$ | $2+2d$ |
 | Constructor | $\color{green}{\mathbf{+}}$ Output | $k+d$ | $1$ | $d$ | $k+2d$ |
-| Conditional | $\color{red}{\mathbf{-}}$ Test | $3+s$ | $1$ | $2s$ | $3+3s$ |
-| Matcher $\mathsf{case}_{\vec K, \vec k}$ | $\color{red}{\mathbf{-}}$ Scrutinee | $1+r+s$ | $1$ | $t+rs$ | $1+r+t+(r+1)s$ |
+| Conditional $\mathsf{ite}$ | $\color{red}{\mathbf{-}}$ Test | $3+s$ | $1$ | $2s$ | $3+3s$ |
+| Matcher $\textsf{case-of}_{\vec K, \vec k}$ | $\color{red}{\mathbf{-}}$ Scrutinee | $1+r+s$ | $1$ | $t+rs$ | $1+r+t+(r+1)s$ |
 
 _Interfaces._  In the figures, a rectangular box represents a net.  Each net $\mathcal{T}(M)$  has a
 distinguished free positive port, its _result_ port, which we use to connect the net to an arbitrary
@@ -417,10 +417,10 @@ whereas in $M \lor N$ we demand $N$ onely if $M$ yields `false`.
 </div>
 
 _Conditionals & pattern matching._ The principal port of the branching agent takes $\mathcal{T}(L)$.
-In a conditional,  $h_1$ takes $\mathcal{T}(M)$ for  `true`, while $h_2$ takes  $\mathcal{T}(N)$ for
-`false`. In `case`, $h_i$ takes $\mathcal{T}(M_i)$ for arm $A_i = K_i \vec x_i \to M_i$. The matcher
-takes as  parameters $\vec K = (K_1, \ldots, K_r)$ &  $\vec k = (k_1, \ldots, k_r)$, where  $K_i$ is
-the constructor of arm $i$, with $k_i = |\vec x_i|$ fields.
+In `ite`, $h_1$  takes $\mathcal{T}(M)$  for `true`, while $h_2$ takes $\mathcal{T}(N)$ for `false`.
+In `case-of`, $h_i$ takes $\mathcal{T}(M_i)$ for arm $A_i = K_i \vec x_i \to M_i$. The matcher takes
+as parameters  $\vec K = (K_1, \ldots, K_r)$ &  $\vec k = (k_1, \ldots, k_r)$,  where  $K_i$  is the
+constructor of arm $i$, with $k_i = |\vec x_i|$ fields.
 
 <div align="center">
   <a href="figures/translation/branches.svg">
@@ -485,9 +485,9 @@ $b$ for its binder. A failed field selection is undefined.
   </a>
 </div>
 
-In the `case` rule below, $t_i = \sum_{l=1}^{i-1} k_l$ counts  fields bound in the first $i-1$ arms.
-The ports $v'_j$ & $b'_j$ belong to the constructor $K_i$,  while $v_j$ & $`b_{i, j}`$ belong to the
-matcher. A `case` expression is undefined if no arm matches.
+In the `case-of`  rule below, $t_i = \sum_{l=1}^{i-1} k_l$  counts fields bound  in the first  $i-1$
+arms. The ports $v'_j$ & $b'_j$ belong to  the constructor $K_i$, while $v_j$ & $`b_{i, j}`$  belong
+to the matcher. The result is undefined if no arm matches.
 
 <div align="center">
   <a href="figures/interaction/branches.svg">

@@ -383,7 +383,7 @@
       <path class="arrow" d="M0 146 l-4 7 h8 Z"/>
       <text y="181" class="label">test</text>
       <use xlink:href="#negative320-88" transform="translate(0 137) scale(1 -1)"/>
-      <text y="86" style="font-size: 22px">if</text>
+      <text y="86" style="font-size: 22px">ite</text>
       <use xlink:href="#positive-port" x="-144" y="49"/>
       <use xlink:href="#input" x="-103" y="49"/>
       <use xlink:href="#input" x="-68" y="49"/>
@@ -435,8 +435,8 @@
       <text y="181" class="label">scrutinee</text>
       <use xlink:href="#negative428-88" transform="translate(0 137) scale(1 -1)"/>
       <g transform="translate(0 86)">
-        <text x="-19" style="font-size: 22px">case<tspan x="11" y="7" class="var" font-size="17">K</tspan><tspan x="20" y="7" font-size="17">,</tspan><tspan x="31" y="7" class="var" font-size="17">k</tspan></text>
-        <path class="arrow" d="M6 -10 h9 l-2 -2 h2 l3 2.6 -3 2.6 h-2 l2 -2 H6 Z M27 -10 h8 l-2 -2 h2 l3 2.6 -3 2.6 h-2 l2 -2 H27 Z"/>
+        <text x="-19" style="font-size: 22px">case-of<tspan x="27" y="7" class="var" font-size="17">K</tspan><tspan x="36" y="7" font-size="17">,</tspan><tspan x="47" y="7" class="var" font-size="17">k</tspan></text>
+        <path class="arrow" d="M22 -10 h9 l-2 -2 h2 l3 2.6 -3 2.6 h-2 l2 -2 H22 Z M43 -10 h8 l-2 -2 h2 l3 2.6 -3 2.6 h-2 l2 -2 H43 Z"/>
       </g>
       <use xlink:href="#positive-port" x="-199" y="49"/>
       <use xlink:href="#input" x="-155" y="49"/>
