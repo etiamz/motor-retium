@@ -11,7 +11,7 @@ nets.  `motor-retium`  translates   the  input   program  to  an   interaction  
 to weak-head  normal form  (WHNF) [^wrinf]  across  as many  CPU cores  as available.  Unlike  other
 parallel interaction-net interpreters, `motor-retium` does not reduce a subgraph whose result is not
 required,  thereby  always  achieving  the  same  number  of  interactions  between  any  two   runs
-[^parallelism-note]. To control  the rate of  parallel task  promotion, we employ  the technique  of
+[^parallelism-note]. To control  the rate of  parallel-task  promotion, we employ  the technique  of
 heartbeat scheduling [^heartbeat-scheduling].
 
 In the following,  we first present  our benchmarks to  quantifie the performance  of the  approach.
@@ -631,7 +631,7 @@ particular,  the  onely further  synchronization  within  the  net  consists of 
 accesses, whereby  all  tasks see changes to the wiring. Thus, to redirect  consumer `a` to producer
 `b` is as simple as `a.producer = b;`.
 
-Finally, heartbeat  scheduling [^heartbeat-scheduling] is used to control the rate of parallel  task
+Finally, heartbeat  scheduling [^heartbeat-scheduling] is used to control  the rate of parallel-task
 promotion. Suppose that an agent such as $\mathsf{@!}$  demands both operands. If neither operand is
 in WHNF yet,  we put the right  one aside & proceed  with the left. Each  task keeps a queue  of the
 operands thus put aside &  promotes the oldest of them to a parallel task at  most once in every _N_
@@ -646,7 +646,1121 @@ find using this approximation sufficient.)
 
 ## Syntax & Semantics
 
-TODO.
+In this section, we specifie  the syntax &  semantics of our  `.rete`  language through a  series of
+examples.  Generally, in designing our language we  favoured Haskell for program structure & control
+flow, while favouring Rust  for primitive data types & operations.  Our intrinsics on the other hand
+take their names & semantics from different existing languages.  The precise  language, except a few
+details such as capture  evaluation, is arguably the  most boring  piece of the puzzle, so let us at
+least not complicate it with "innovations".
+
+Note that the interaction-net formalisme described above, with its abstract syntax, is a  restricted
+version  of the actual machinery  implemented in  the interpreter.  However, there is nothing new or
+interesting  in those  details that we  have omitted with a piece of heart.  (Just to mention  some:
+ranges, strict ternary operators, & lazy expansions.)
+
+### Program Structure
+
+A program conteyns zero  or more `data` declarations followed by one  or more top-level definitions.
+Exactly one  of the latter  must be  named `main`. To  evaluate the program,  `motor-retium` reduces
+`main` to WHNF & prints the resulting string.
+
+```
+main = "Hello, world!";
+```
+
+A  function definition  may take several  parameters.  (Here, `greet greeting name = ...`  is just a
+syntax sugar for `greet = \greeting -> \name -> ...`.)
+
+```
+main = greet "Hello" "world";
+
+greet greeting name =
+    greeting ++ ", " ++ name ++ "!";
+```
+
+The set of  top-level definitions is mutually recursive.  A definition may refer to itself  & to any
+other definition, irrespective of their order.
+
+```
+data Nat = Z | S Nat;
+
+main = $show (even (S (S Z))); -- Is two even?
+
+even n = case n of { Z -> true;  S m -> odd m };
+
+odd  n = case n of { Z -> false; S m -> even m };
+```
+
+Since `main`  must returne  a string,  we use  `$show` to  convert the  boolean `true`  to `"true"`.
+Without `$show`, the program would fail.
+
+ 1. `main`
+ 1. `$show (even (S (S Z)))`
+ 1. `$show (odd (S Z))`
+ 1. `$show (even Z)`
+ 1. `$show true`
+ 1. `"true"`
+
+A data type may take one or several type parameters. In the following example, `a` is a parameter of
+`Result`, as well as the type of the sole field of the constructor  `Success`. However,  we may also
+use a string literal as a field type, which is handy for primitive types,  as in  the first field of
+`Failure`, or when the precise type is of no concern.
+
+```
+data Result a = Success a | Failure "The error message" "The culprit";
+
+main = message (Failure "Index out of bounds" 42u64);
+
+message result =
+    case result of {
+        Success _ -> "The operation has succeeded";
+        Failure s culprit -> s ++ ": " ++ $show culprit
+    };
+```
+
+#### Identifiers & Comments
+
+Identifiers are case-sensitive. The names of data types & constructors begin with an uppercase ASCII
+letter, whereas those of top-level definitions, variables,  & type parameters begin with a lowercase
+ASCII  letter or  an  underscore. Thereafter,  an  identifier may  containe  ASCII letters,  digits,
+underscores, & apostrophes in any order.
+
+The  words `data`,  `let`, `in`,  `if`,  `then`, `else`,  `case`,  `of`, `true`,  `false`, `not`,  &
+`negate` are reserved. `if'` & `data1` are valid identifiers.
+
+Outside character & string literals,  `--` introduces a comment extending to the end  of the line. A
+comment may follow a definition or occupy a line of its own.
+
+Consider the following example:
+
+```
+data Pair a = Pair a a;
+
+main = join (Pair "left" "right"); -- A pair of strings.
+
+join pair =
+    case pair of { Pair _x x' -> _x ++ "--" ++ x' };
+```
+
+Here, `_x` & `x'` name the two fields of the pair. An underscore stands for an unused variable onely
+when it occurs  by itself. The first  `--` introduces a comment.  The second occurs within  a string
+literal & supplies the two hyphens in `"left--right"`.
+
+#### Syntactic Restrictions
+
+The parser rejects each of the following programs.
+
+- `f = "";`\
+  The program has no top-level definition of `main`.
+- `f = ""; f = ""; main = "";`\
+  Two top-level definitions have the name `f`.
+- `_ = ""; main = "";`\
+  `_` cannot name a top-level definition.
+- `f x x = x; main = "";`\
+  Two parameters of `f` have the name `x`.
+- `f = x; main = "";`\
+  `x` is out of scope in the body of `f`.
+- `f = C; main = "";`\
+  No `data` declaration introduces the constructor `C`.
+- `data T = C; data T = D; main = "";`\
+  Two `data` declarations introduce the type `T`.
+- `data T = C; data U = C; main = "";`\
+  The `data` declarations for `T` & `U` both introduce `C`.
+- `data T a a = C; main = "";`\
+  The `data` declaration for `T` repeats the type parameter `a`.
+- `data T _ = C; main = "";`\
+  `_` cannot name a type parameter of `T`.
+- `data T = C _; main = "";`\
+  `_` cannot occur as a type variable in a field type.
+- `data T a = C b; main = "";`\
+  The type variable `b` is not a parameter of `T`.
+- `data T = C U; main = "";`\
+  No `data` declaration introduces the type `U`.
+
+### Primitive Data Types & Literals
+
+The onely boolean values are `true` & `false`.
+
+```
+main = $show (true == false);
+```
+
+The suffix  of an  integer literal determines  its type.  The suffixes `u8`,  `u16`, `u32`,  & `u64`
+denote unsigned  integers of 8,  16, 32, & 64  bits, respectively. For  signed integers of  the same
+widths, we use `i8`, `i16`, `i32`, & `i64`.  An unsigned $n$-bit integer ranges from $0$ to $2^n-1$;
+a signed one from $-2^{n-1}$ to $2^{n-1}-1$, inclusively.
+
+```
+main = $show -128i8 ++ " " ++ $show 255u8;
+```
+
+We may write integers in binary, octal, decimal, or hexadecimal notation. The prefixes `0b`, `0o`, &
+`0x` may likewise  be written `0B`, `0O`, &  `0X`, respectively. The four summands  below denote the
+same unsigned 8-bit integer, namely `42u8`.
+
+```
+main = $show (0b101010u8 + 0o52u8 + 42u8 + 0x2Au8);
+```
+
+The suffix  `bigint` denotes a  signed integer of arbitrary  precision. For instance,  the following
+program prints the decimal representation of $-2^{64}$.
+
+```
+main = $show -18446744073709551616bigint;
+```
+
+A character literal denotes an unsigned 8-bit integer.  We may expresse any byte by `\x` followed by
+two hexadecimal digits. For instance, `'\x41'` denotes `65u8`.
+
+```
+main = $show ('A' == '\x41' && '\x41' == 65u8);
+```
+
+A  string is  an immutable  sequence of  bytes. The  following string  conteyns three  bytes, namely
+`65u8`, `0u8`, & `255u8`. A zero byte does not terminate it.
+
+```
+main = $show ($length "A\x00\xFF");
+```
+
+Onely printable ASCII characters may occur  verbatim in character & string literals. Both admit  the
+`\\`, `\'`, & `\"` escaped characters. The escapes on the left-hand side denote horizontal tab, line
+feed, vertical tab, form feed, & carriage return:
+
+```
+main = $show ("\t\n\v\f\r" == "\x09\x0A\x0B\x0C\x0D");
+```
+
+Internally, strings are implemented as persistent byte vectors.
+
+#### Syntactic Restrictions
+
+The parser rejects each of the following programs.
+
+- `main = $show -1u8;`\
+  An unsigned integer cannot be negative.
+- `main = $show 256u8;`\
+  $256$ exceeds the greatest unsigned 8-bit integer, namely $255$.
+- `main = $show -129i8;`\
+  $-129$ is below the least signed 8-bit integer, namely $-128$.
+
+### Lambdas & Applications
+
+The body of a lambda  extends as farre to the right as possible. In  the following example, the body
+of the lambda is the entire expression `x ++ x`.
+
+```
+main = (\x -> x ++ x) "ab";
+```
+
+An inner lambda may shadow  a parameter of an outer one. Here, the inner `x` stands for `"B"`, while
+the `x` to the right of `++` stands for `"A"`.
+
+```
+main = (\x -> (\x -> x) "B" ++ x) "A";
+```
+
+A lambda  with several parameters abbreviates  nested lambdas: for instance,  `\x y -> x + y` stands
+for  `\x -> \y -> x + y`.  By _partially applying_  `add` to `1u8`, we  obtaine the function  of one
+argument `\y -> 1u8 + y`, which we name `inc`.
+
+```
+add = \x y -> x + y;
+
+inc = add 1u8;
+
+main = $show (inc 41u8);
+```
+
+Application associates to the left, i.e., `twice f x` means `(twice f) x`. We may pass a function as
+an argument to  another function. For instance,  `twice` below takes the  partially applied operator
+`(+) 1u8` & applies it twice to `40u8`.
+
+```
+twice f x = f (f x);
+
+main = $show (twice ((+) 1u8) 40u8);
+```
+
+We write `f $ x` for `f x`. Juxtaposition binds  more tightly than any infix operator; the operators
+`$` & `$!` have the lowest precedence &  associate to the right. The following expression for `main`
+means `$show (double (20u8 + 1u8))`:
+
+```
+double x = x + x;
+
+main = $show $ double $ 20u8 + 1u8;
+```
+
+We  write  `f . g` for  `\x -> f (g x)`, where `x` is  picked fresh.  Composition associates to  the
+right. The program below computes `$show (double (inc 20u8))`:
+
+```
+inc x = x + 1u8;
+
+double x = x + x;
+
+main = $show . double . inc $ 20u8;
+```
+
+Ordinary application is  non-strict in its argument. Below we obtaine `"Hello!"`  without evaluating
+the argument of `ignore`; `_` stands for an unused parameter.
+
+```
+ignore = \_ -> "Hello!";
+
+main = ignore $ $panic "The argument of `ignore` has been evaluated";
+```
+
+In `f $! x`, we reduce `x` to WHNF before applying `f`. The  following program therefore panics even
+though `ignore` makes no use of its argument.
+
+```
+ignore = \_ -> "Hello!";
+
+main = ignore $! $panic "The argument of `ignore` has been evaluated";
+```
+
+The argument of `ignore` below is a  lambda with no captures.  Since we reach WHNF  without entering
+its body, the program correctly returnes `"Hello!"`.
+
+```
+ignore = \_ -> "Hello!";
+
+main = ignore $! (\_ -> $panic "This body passed to `ignore` has been evaluated");
+```
+
+By our semantics, closures are strict in their  captures: in reducing a closure to WHNF, we evaluate
+all its captures, transitively. In the program below, since  the lambda  returned by `keep` captures
+`x`, our strictnesse analysis infers that `keep` is strict in `x`. The compiler therefore translates
+`keep e` to `keep $! e`, causing the program to panic:
+
+```
+ignore = \_ -> "Hello!";
+
+keep x = \_ -> x;
+
+main = ignore $! keep ($panic "The argument of `keep` has been evaluated");
+```
+
+_The interpreter may omit the evaluation of a capture  whenever it can prove  that the program  will
+still reach the normal form, if  one exists._ In the program below, `f` captures `g`, which in turne
+captures `x`. Our semantics  requires evaluating `x`, which causes a panic;  thus, according to  the
+semantics, this program  has no normal form. However, since `ignore` discards the sole occurrence of
+`f`, the interpreter passes the closure directly to `ignore`, without evaluating either capture. The
+program returnes `"Hello!"`, terminating normally:
+
+```
+ignore = \_ -> "Hello!";
+
+main =
+    let x = $panic "The captured variable `x` has been evaluated" in
+    let g = \_ -> x in
+    let f = \_ -> g in
+    ignore $! f;
+```
+
+Consider  also the  following  example, where the  interpreter  is currently forced to adhere to the
+semantics. Both strict applications below demand `f`;  to  duplicate `f`, the interpreter must first
+evaluate its  capture `g`, whose own capture `x` causes a panic. Under  normal-order reduction, this
+program would have terminated with a string.
+
+```
+ignore = \_ -> "Hello!";
+
+main =
+    let x = $panic "The captured variable `x` has been evaluated" in
+    let g = \_ -> x in
+    let f = \_ -> g in
+    (ignore $! f) ++ (ignore $! f);
+```
+
+In general, users of `motor-retium` are advised to always consider how their programs will terminate
+if all  captures are  always evaluated;  the precise rules of  whether to  ignore an evaluation of a
+capture are intentionally not specified here.
+
+#### Syntactic Restrictions
+
+The parser rejects each of the following programs.
+
+- `main = (\x x -> x) "A" "B";`\
+  Two parameters of the lambda have the name `x`.
+- `main = (\_ -> _) "A";`\
+  The parameter `_` binds a fresh variable, leaving `_` unbound.
+- `main = (\x -> x) x;`\
+  The last `x` lies outside the scope of the parameter `x`.
+
+### Local Bindings & Sharing
+
+In `let x = M in N`,  the scope of identifier  `x` is the  body `N`,  which extends as  farre to the
+right as possible, just as in Haskell.
+
+Local bindings  are non-recursive. The  variable `x`  may not occur  free in `M`,  even if  an outer
+binding or a top-level definition bears the same name.
+
+All occurrences of a locally bound variable _share_ the evaluation of the same expression. Below, we
+compute `2u16 * 2u16`  once for  both uses of  `x`, &  `x * x` once  for both uses  of `y`.  We thus
+obtaine $2^8 = 256$ in onely three multiplications.
+
+```
+main =
+    let x = 2u16 * 2u16 in
+    let y = x * x in
+    $show (y * y);
+```
+
+We may  define a local function  by binding a  lambda. The second  binding of `x` below  shadows the
+first. The lambda  captures the outer `x`,  whose value is `"A"`,  while the argument of  `f` is the
+inner `x`, whose value is `"B"`. Hence, `f x` returnes `"AB"`.
+
+```
+main =
+    let x = "A" in
+    let f = \y -> x ++ y in
+    let x = "B" in
+    f x;
+```
+
+A local binding is non-strict. Below, `x` occurs onely  in the `else` branch. Since the condition is
+`true`, we obtaine `"Hello!"` without evaluating `x`.
+
+```
+main =
+    let x = $panic "The binding of `x` has been evaluated" in
+    if true then "Hello!" else x;
+```
+
+A constructor pattern in a `let` expression binds one  variable per field. Below, `x` names the sole
+field of `Full`, so `main` returnes `"A"`.
+
+```
+data Box a = Empty | Full a;
+
+main = let Full x = Full "A" in x;
+```
+
+The interpreter executes  the match onely when  the body demands one  of the variables bound  by the
+`let` pattern. Below, the body  makes no use of `x`, so `main` returnes  `"Hello!"`. (However, if we
+replace `"Hello!"` by `x`, the match would fail immediately.)
+
+```
+data Box a = Empty | Full a;
+
+main = let Full x = Empty in "Hello!";
+```
+
+A `case` expression is strict in its scrutinee. Below,  the interpreter must  match `Empty`  against
+`Full x` before it can returne `"Hello!"`; the match fails.
+
+```
+data Box a = Empty | Full a;
+
+main = case Empty of { Full x -> "Hello!" };
+```
+
+To select an arm of a `case` expression, the interpreter  needs to reduce the scrutinee to WHNF, but
+no farther. In the program below, `x` matches  any value,  so the interpreter can select the arm for
+`Full` without evaluating its field:
+
+```
+data Box a = Empty | Full a;
+
+main = case Full ($panic "Oops!") of { Full x -> "Hello!" };
+```
+
+#### Syntactic Restrictions
+
+The parser rejects each of the following programs.
+
+- `main = (let x = "A" in x) ++ x;`\
+  The last `x` lies outside the scope of the local binding.
+- `x = "A"; main = let x = x ++ "B" in x;`\
+  The right-hand side of the binding of `x` conteyns a free `x`.
+- `data Box a = Box a; main = let Box x = Box x in x;`\
+  The pattern binds `x`, which occurs free in `Box x`.
+- `data P a = P a a; main = let P x x = P "A" "B" in x;`\
+  Two fields of the same pattern bind the name `x`.
+- `data P a = P a a; main = let P x = P "A" "B" in x;`\
+  The pattern must bind one variable per field of `P`.
+
+### Constructors & Their Fields
+
+The _arity_ of a constructor is the number of  its fields. In the declaration below, `Nil` has arity
+zero;  `Cons` has arity  two. The parentheses make `List a` the type of  a single field. The pattern
+`Cons x _` binds `x` to `"A"`, to be returned by `main`.
+
+```
+data List a = Nil | Cons a (List a);
+
+main = let Cons x _ = Cons "A" Nil in x;
+```
+
+A field may containe a function. Below, the sole  field of `Function` has type `a -> b`. The pattern
+`Function f` binds `f` to `$show`, to be invoked by `main`.
+
+```
+data Function a b = Function (a -> b);
+
+main = let Function f = Function $show in f 42u8;
+```
+
+The interpreter  does not check  field values against  their declared  types. Below, both  fields of
+`Pair` have the same declared type `a`, yet the first conteyns a string & the second an integer. The
+expression `x ++ $show y` therefore returnes `"A1"`.
+
+```
+data Pair a = Pair a a;
+
+main = let Pair x y = Pair "A" 1u8 in x ++ $show y;
+```
+
+We  may partially  apply a  constructor.  In the  program below,  `Pair "A"`  is a  function of  one
+argument. The application `withA "B"` supplies the second  field of the pair. The pattern `Pair x y`
+binds `x` to `"A"` & `y` to `"B"`, so `main` returnes `"AB"`.
+
+```
+data Pair a = Pair a a;
+
+withA = Pair "A";
+
+main = let Pair x y = withA "B" in x ++ y;
+```
+
+A constructor  is non-strict  in its  fields. Below,  `first` returnes  `"A"` without  demanding the
+second field of `Pair`, so the program does not panic.
+
+```
+data Pair a = Pair a a;
+
+first p = let Pair x _ = p in x;
+
+main = first (Pair "A" ($panic "The second field of `Pair` has been evaluated"));
+```
+
+A constructor  captures the free  variables of its fields  & is strict  in its captures.  Below, the
+compiler translates `withA = Pair "A"` to `withA = \y -> Pair "A" y`. Since `Pair` captures `y`, the
+compiler infers  that `withA` is strict  in its argument.  The interpreter evaluates the  argument &
+panics, even though `first` ignores the second field.
+
+```
+data Pair a = Pair a a;
+
+first p = let Pair x _ = p in x;
+
+withA = Pair "A";
+
+main = first (withA ($panic "The argument of `withA` has been evaluated"));
+```
+
+The parser accepts the  program below. However, since `Box "A"` is fully  applied, the program fails
+when the interpreter tries to apply it to `"B"`.
+
+```
+data Box a = Box a;
+
+main = Box "A" "B";
+```
+
+#### Syntactic Restrictions
+
+The parser rejects the following program.
+
+- `data List a = Nil | Cons a (List a); main = let Cons x = Cons "A" Nil in x;`\
+  The pattern `Cons x` lacks a binder for the tail of the list.
+
+### Conditionals & Short-Circuiting
+
+In `if b then x else y`, the interpreter  evaluates `b` first. It then evaluates  onely the selected
+branch, namely `x` if `b` is `true` or `y` if `b` is `false`.
+
+The two branches  may have different types.  Below, `not true` returnes `false`,  so the interpreter
+selects the `else` branch, with `main` returning `"Hello!"`.
+
+```
+main = if not true then 0u8 else "Hello!";
+```
+
+The condition must  be a boolean. The parser accepts  the program below, but evaluation  of the `if`
+expression fails because `0u8` is an integer.
+
+```
+main = if 0u8 then "A" else "B";
+```
+
+The operators `&&` & `||` _short-circuit_. The interpreter  evaluates the left operand first & skips
+the right operand whenever the left one determines the result.
+
+The expression `x && y` means  `if x then y else false`. Below, the left operand is  `false`, so the
+interpreter skips `$panic`, with `main` returning `"false"`.
+
+```
+main = $show (false && $panic "The right operand of `&&` has been evaluated");
+```
+
+The expression  `x || y` means `if x then true else y`.  Below, the left  operand is `true`,  so the
+interpreter skips `$panic`, with `main` returning `"true"`.
+
+```
+main = $show (true || $panic "The right operand of `||` has been evaluated");
+```
+
+Onely the  left operand of  `&&` or `||`  must be  a boolean. In  the program below,  both operators
+returne their right operands, so `main` returnes `"AB"`.
+
+```
+main = (true && "A") ++ (false || "B");
+```
+
+On booleans, `&`, `|`, & `^` denote conjunction, disjunction, & exclusive disjunction, respectively.
+All three operators are strict in both operands.  Below, the interpreter evaluates the right operand
+of `&` even though the left one is `false`.
+
+```
+main = $show (false & $panic "The right operand of `&` has been evaluated");
+```
+
+#### Syntactic Restrictions
+
+None in particular.
+
+### Pattern Matching & Guards
+
+A  constructor pattern  binds one  variable per  field,  in order.  Below, `Named first last`  binds
+`first` to `"Ada"` & `last`  to `"Lovelace"`. The body of the second arm joins  the two names with a
+space, so `main` returnes `"Ada Lovelace"`.
+
+```
+data Name = Anonymous | Named "First name" "Last name";
+
+main =
+    case Named "Ada" "Lovelace" of {
+        Anonymous -> "Anonymous";
+        Named first last -> first ++ " " ++ last
+    };
+```
+
+We may  place a boolean  expression, called a  _guard_, between  `|` & `->`.  A variable bound  by a
+pattern is in scope in the guards & the body of that arm onely.
+
+The compiler combines the arms  for a given constructor into a single arm.  It translates the guards
+into nested `if` expressions in the order in which the arms occur. Thus, the interpreter selects the
+first arm whose guards all returne `true`.
+
+Below, `0u8` satisfies both guards for `Full`. Since `n == 0u8` is `true`, the interpreter skips the
+second guard, with `main` returning `"zero"`.
+
+```
+data Box a = Empty | Full a;
+
+main =
+    case Full 0u8 of {
+        Empty -> "empty";
+        Full n | n == 0u8 -> "zero";
+        Full n | n % 2u8 == 0u8 -> "even";
+        Full _ -> "odd"
+    };
+```
+
+We may write several guards after `|`, separated by  commas. The interpreter tests them from left to
+right. As soon as one guard returnes `false`, the interpreter skips the remaining guards & tries the
+next arm for the same constructor.
+
+In the example below, `d` is `0u8`, so the first guard fails. The interpreter skips `n % d == 0u8` &
+selects the second arm, thereby avoiding division by zero.
+
+```
+data Fraction a = Fraction a a;
+
+main =
+    case Fraction 6u8 0u8 of {
+        Fraction n d | d != 0u8, n % d == 0u8 -> $show (n / d);
+        Fraction _ _ -> "No integer quotient"
+    };
+```
+
+The  last  arm  for a given constructor  must be unguarded, serving as  a _fallback_  if none of the
+guarded arms for that constructor succeed.
+
+A `case` expression may omit a constructor altogether.  Below, the match fails because the scrutinee
+is `Empty`, but both arms are for `Full`.
+
+```
+data Box a = Empty | Full a;
+
+main =
+    case Empty of {
+        Full n | n == 0u8 -> "zero";
+        Full _ -> "nonzero"
+    };
+```
+
+#### Syntactic Restrictions
+
+The parser rejects each of the following programs.
+
+- `data Box a = Box a; main = case Box "A" of { Box -> "B" };`\
+  The pattern `Box` lacks a binder for its sole field.
+- `data P a = P a a; main = case P "A" "B" of { P x x -> x };`\
+  The pattern `P x x` binds the same variable twice.
+- `data T a = C a | D; main = case C "A" of { C x -> x; D -> x };`\
+  The scope of `x` is confined to the arm for `C`.
+- `data T = C | D; main = case C of { C | true -> "A"; D -> "B" };`\
+  The guarded arm for `C` lacks an unguarded fallback for `C`.
+- `data T = C; main = case C of { C -> "A"; C -> "B" };`\
+  The first arm for `C` makes the second unreachable.
+
+### Operators & Intrinsics
+
+The unary  operators `not` and `negate` precede their operands. In the program  below, `negate 42i8`
+returnes `-42i8`, which `$show` converts to `"-42"`.
+
+```
+main = $show (negate 42i8);
+```
+
+We may enclose  a binary operator in  parentheses to use it  as a function. For  instance, `(-) x y`
+means `x - y`.  Below, `(-) 10u8` fixes the  left operand of  `-` at `10u8`, so  `fromTen 3u8` means
+`10u8 - 3u8`, with `main` returning `"7"`.
+
+```
+fromTen = (-) 10u8;
+
+main = $show (fromTen 3u8);
+```
+
+We may  likewise write  `($)` & `($!)`  for the  two application operators.  This notation  does not
+extend to composition (`.`) or ranges (`..` & `..=`).
+
+We may also pass an operator as an argument. In the program below, `f` stands for `(++)`, so `f x y`
+means `x ++ y`, with `main` returning `"AB"`.
+
+```
+apply f x y = f x y;
+
+main = apply (++) "A" "B";
+```
+
+Parentheses preserve  the short-circuiting  behaviour of  `&&` &  `||`. Below,  the left  operand of
+`(&&)` is `false`, so the interpreter skips the right operand.
+
+```
+main = $show ((&&) false ($panic "The right operand of `&&` has been evaluated"));
+```
+
+An _intrinsic_ is a built-in function whose name begins  with `$`. Each intrinsic takes one, two, or
+three arguments & is strict in all of its arguments.
+
+Below, `$show` takes one  argument; `$max` takes two. The `$` between them denotes application, with
+`main` returning the value of `$show ($max 17u8 42u8)`.
+
+```
+main = $show $ $max 17u8 42u8;
+```
+
+We may also partially apply an intrinsic. Below, `$insert8`  takes a string, a zero-based index, & a
+byte. The definition of `insertMiddle` supplies the first  two arguments. Passing `'B'` as the third
+inserts it between `'A'` & `'C'`, with `main` returning `"ABC"`.
+
+```
+insertMiddle = $insert8 "AC" 1u64;
+
+main = insertMiddle 'B';
+```
+
+#### Syntactic Restrictions
+
+None in particular.
+
+### Operator Precedence & Associativity
+
+Operators in the  same row of the following  table have equal _precedence_. Each  binds more tightly
+than any operator in a row beneath it.
+
+| Operator | Associativity |
+| --- | --- |
+| Juxtaposition (`f x`) | Left |
+| `.` | Right |
+| `@` `@@` | Left |
+| `*` `/` `%` | Left |
+| `+` `-` | Left |
+| `<<` `>>` | Left |
+| `&` | Left |
+| `^` | Left |
+| `\|` | Left |
+| `++` | Right |
+| `==` `!=` `<` `<=` `>` `>=` | None |
+| `&&` | Left |
+| `\|\|` | Left |
+| `..` `..=` | None |
+| `$` `$!` | Right |
+
+Below, the parser groups the argument of `$show` as `2u8 + (3u8 * 4u8)`, so `main` returnes `"14"`.
+
+```
+main = $show (2u8 + 3u8 * 4u8);
+```
+
+We may use parentheses to change the grouping. In the  program below, the left operand of `*` is the
+sum `2u8 + 3u8`, so `main` returnes `"20"`.
+
+```
+main = $show ((2u8 + 3u8) * 4u8);
+```
+
+When two operators have the same precedence,  their _associativity_ determines how the parser groups
+their operands. Subtraction associates  to the left. In the program  below, `10u8 - 3u8 - 2u8` means
+`(10u8 - 3u8) - 2u8`, so `main` returnes `"5"`.
+
+```
+main = $show (10u8 - 3u8 - 2u8);
+```
+
+The operators `$` & `$!`  associate to the right. Thus, the parser groups  the applications below as
+`$show $ (negate $! 5i8)`, with `main` returning `"-5"`.
+
+```
+main = $show $ negate $! 5i8;
+```
+
+Comparisons & ranges are _non-associative_. We must enclose  a comparison in parentheses if it is an
+operand of another comparison. The same holds for ranges.
+
+To test whether  `2u8` lies strictly between `1u8` &  `3u8`, we may join two  comparisons with `&&`.
+Below, both comparisons returne `true`.
+
+```
+main = $show (1u8 < 2u8 && 2u8 < 3u8);
+```
+
+#### Syntactic Restrictions
+
+The parser rejects each of the following programs.
+
+- `main = $show (1u8 < 2u8 < 3u8);`\
+  Chained comparisons require parentheses.
+- `main = "abc" @@ (0u64 .. 1u64 .. 2u64);`\
+  Chained ranges require parentheses.
+
+### Arithmetic & Bitwise Operations
+
+We follow [Rust] for arithmetic & bitwise operations on fixed-width integers, with [overflow checks]
+always enabled for loud error messages.
+
+[Rust]: https://doc.rust-lang.org/reference/expressions/operator-expr.html#r-expr.arith-logic
+[overflow checks]: https://doc.rust-lang.org/reference/expressions/operator-expr.html#overflow
+
+We follow Java's [`BigInteger`] for the semantics of big (arbitrary-precision) integers.
+
+[`BigInteger`]: https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/math/BigInteger.html
+
+We write  `negate` & `not`  for Rust's  [unary operators]  `-` &  `!`, respectively.  However,  Rust
+permits  unary `-` on signed  integers onely;  in `motor-retium`, `negate`  also accepts zero of any
+unsigned-integer type: e.g., `negate 0u8` returnes `0u8`.
+
+[unary operators]: https://doc.rust-lang.org/reference/expressions/operator-expr.html#r-expr.negate
+
+For an arithmetic  or bitwise operator of  two integers, both must have the same type. A shift count
+of arbitrary precision must fit in a signed 32-bit integer.
+
+Below, `12bigint << -2bigint` returnes `3bigint`.
+
+```
+main = $show (12bigint << -2bigint);
+```
+
+The intrinsics  below preserve the type  of their argument,  save that `$length` always  returnes an
+unsigned 64-bit  integer. The intrinsics  `$popcount` &  `$parity` likewise returne  unsigned 64-bit
+integers when applied to arbitrary-precision integers.
+
+For  arbitrary-precision  integers, `$popcount`  has  the  semantics  of  Java's  `bitCount`,  while
+`$length` has the semantics  of Java's `bitLength`. For all integer  types, `$parity x` returnes the
+value of `$popcount x` modulo two.
+
+The intrinsics `$ffs`, `$clz`, & `$ctz` take onely fixed-width integers. Given zero, `$ffs` returnes
+zero, while `$clz` & `$ctz` cause the interpreter to panic.
+
+In the table below, `x` stands for `0b00101100i8`.
+
+| Expression | Argument | Meaning for fixed-width integers | Value |
+| --- | --- | --- | --- |
+| `$abs x` | Signed | Absolute value | `44i8` |
+| `$signum x` | Signed | Sign ($-1$, $0$, or $1$) | `1i8` |
+| `$ffs x` | Fixed-width | Position of the least-significant set bit, counting from one | `3i8` |
+| `$clz x` | Fixed-width | Number of leading zeroes | `2i8` |
+| `$ctz x` | Fixed-width | Number of trailing zeroes | `2i8` |
+| `$clrsb x` | Fixed-width | Length of the run of identical leading bits, less one | `1i8` |
+| `$popcount x` | Any integer | Number of set bits | `3i8` |
+| `$parity x` | Any integer | `$popcount x` modulo two | `1i8` |
+| `$length x` | Any integer | Bit length excluding the sign bit, if any | `6u64` |
+
+#### Syntactic Restrictions
+
+None in particular.
+
+### Comparisons & Type Conversions
+
+The operators  `==`, `!=`, `<`,  `<=`, `>`, & `>=`  compare two booleans,  two integers of  the same
+type, or two strings. Each returnes a boolean.
+
+The intrinsics `$min` & `$max` returne the lesser & the greater argument, respectively. Integers are
+ordered by value; `false` precedes `true`.
+
+Strings are ordered lexicographically  by unsigned-byte value. Below, `"car"` is  a proper prefix of
+`"cart"`, so `$min` returnes `"car"`.
+
+```
+main = $min "car" "cart";
+```
+
+The result of `$strcmp x y` is a signed 64-bit integer.  It is negative if `x` precedes `y`, zero if
+`x` equals `y`, & positive if `x` follows `y`.
+
+Below, the first unequal bytes are `'A'` & `'C'`.  Since their values are $65$ & $67$, respectively,
+`$strcmp` returnes their difference, `-2i64`.
+
+```
+main = $show ($strcmp "A" "C");
+```
+
+The interpreter does not  implicitly convert integers to a common type.  Below, the comparison fails
+because `1u8` & `1u16` have different types.
+
+```
+main = $show (1u8 == 1u16);
+```
+
+We  write `$oftype x y` to  convert `y` to  the  type of `x`, with  the interpreter evaluating  both
+operands. The table below lists all the permitted conversions.
+
+| Type of `x` | Type of `y` | Value of `$oftype x y` |
+| --- | --- | --- |
+| Any integer | Any integer | The value of `y` in the type of `x` |
+| Any integer | Boolean | Zero for `false` & one for `true`, in the type of `x` |
+| Boolean | Boolean | `y` |
+| Byte string | Byte string | `y` |
+
+In the  program below, `$oftype 0u16 1u8` returnes  `1u16`. The two  operands of `==` thus  have the
+same type & value, so `main` returnes `"true"`.
+
+```
+main = $show ($oftype 0u16 1u8 == 1u16);
+```
+
+If the value is out  of range for the target type, the interpreter  panics. Below, $256$ exceeds the
+greatest unsigned 8-bit integer, namely $255$.
+
+```
+main = $show ($oftype 0u8 256u16);
+```
+
+The intrinsic  `$show` converts an  integer to its decimal  representation, `false` to  `"false"`, &
+`true` to `"true"`. It returnes a string unchanged.
+
+The intrinsic  `$chr` converts an unsigned  8-bit integer to  a string conteyning that  single byte.
+Below, `$show 65u8` returnes `"65"`; `$chr 65u8` returnes `"A"`.
+
+```
+main = $show 65u8 ++ " " ++ $chr 65u8;
+```
+
+#### Syntactic Restrictions
+
+The parser rejects the following program.
+
+- `main = $show (1u8 < 2u8 == true);`\
+  Chained comparisons require parentheses.
+
+### Ranges, Indexing, & Slicing
+
+Indices are unsigned  64-bit integers starting at zero. On a string, `@` selects  one byte, counting
+from the  left. Below, `"ABCD" @ 1u64` selects  the second byte,  `'B'`, whose value is  `66u8`. The
+intrinsic `$chr` converts this byte to the one-byte string `"B"`.
+
+```
+main = $chr ("ABCD" @ 1u64);
+```
+
+On an  integer, `@` tests whether  the selected bit  is set. Bit  $0$  is the least-significant bit.
+Below, bit $1$ is set, so `main` returnes `"true"`.
+
+```
+main = $show (0b1010u8 @ 1u64);
+```
+
+We write `x @@ r` for the _slice_ of a string or  integer `x` selected by the _range_ `r`. The slice
+has the same type as `x`. Bounds are unsigned 64-bit integers.
+
+The range `i .. j` starts at `i` & stops just  before `j`. The range `i ..= j` includes `j` as well.
+Below, `r` selects the bytes `'B'` & `'C'`.
+
+```
+main = let r = 1u64 .. 3u64 in "ABCD" @@ r;
+```
+
+An omitted lower bound stands for zero. Without an upper  bound, a slice extends to the last byte of
+a string or the most-significant bit of a fixed-width integer.
+
+The table  below illustrates all six  forms of a  range. Since `@@`  binds more tightly than  `..` &
+`..=`, we enclose each range in parentheses.
+
+| Expression | Result |
+| --- | --- |
+| `"ABCD" @@ (1u64 .. 3u64)` | `"BC"` |
+| `"ABCD" @@ (1u64 ..= 3u64)` | `"BCD"` |
+| `"ABCD" @@ (1u64 ..)` | `"BCD"` |
+| `"ABCD" @@ (.. 3u64)` | `"ABC"` |
+| `"ABCD" @@ (..= 3u64)` | `"ABCD"` |
+| `"ABCD" @@ (..)` | `"ABCD"` |
+
+On integers,  `@@` moves the  selected bits to  the  least-significant positions. For  a fixed-width
+integer, it fills the remaining positions with zeroes.
+
+Below, all eight  bits of `-1i8` are set. The  slice consists of the four  most-significant bits, so
+its value is `0b00001111i8`, i.e., `15i8`.
+
+```
+main = $show (-1i8 @@ (4u64 ..));
+```
+
+With an  upper bound,  `@@` interprets  the selected bits  of an  arbitrary-precision integer  as an
+unsigned  magnitude, so  the result  is nonnegative.  Without one,  `@@` reteyns  the infinite  sign
+extension, thereby performing an arithmetic right shift.
+
+For a string of $n$ bytes or a fixed-width integer of $n$ bits, the index $i$ must satisfie $i < n$.
+For `i .. j`,  we require $i \leq  j \leq n$.  An inclusive upper  bound $j$ counts as  an exclusive
+bound $j+1$. An arbitrary-precision  integer admits indices up to $2^{31}-1$  & ranges `i .. j` with
+$i \leq j  \leq 2^{31}-1$, so $j \leq 2^{31}-2$  for `i ..= j`. A valid range  `i .. i` selects `""`
+for a string &  zero for an integer. The interpreter  panics if an index or range  is out of bounds.
+Below, `..=` includes the out-of-bounds index $4$.
+
+```
+main = "ABCD" @@ (1u64 ..= 4u64);
+```
+
+#### Syntactic Restrictions
+
+The parser rejects the following program.
+
+- `main = "ABCD" @@ (1u64 .. 2u64 ..= 3u64);`\
+  Chained ranges require parentheses.
+
+### String Operations
+
+In the table below, `s` is `"banana"`. The second  argument of `$strchr` & `$strrchr` is an unsigned
+8-bit integer  denoting the  byte to  search for. The  second argument  of `$strspn`,  `$strcspn`, &
+`$strpbrk` is a byte string denoting a set of bytes.
+
+The search intrinsics `$strchr`, `$strrchr`, `$strstr`, & `$strpbrk` returne a zero-based byte index
+as a signed 64-bit integer, or `-1i64` if there is no match. The empty string is a prefix & a suffix
+of every string, so `$strstr s ""` always returnes `0i64`.
+
+| Expression | Meaning | Result |
+| --- | --- | --- |
+| `s ++ "!"` | Concatenation of `s` & `"!"` | `"banana!"` |
+| `$length s` | Number of bytes in `s` | `6u64` |
+| `$hash s` | 64-bit FNV-1a hash of the bytes of `s` | `13029959021517523088u64` |
+| `$strchr s 'a'` | Index of the first occurrence of `'a'` | `1i64` |
+| `$strrchr s 'a'` | Index of the last occurrence of `'a'` | `5i64` |
+| `$strstr s "ana"` | Starting index of the first occurrence of `"ana"` | `1i64` |
+| `$strpbrk s "nx"` | Index of the first occurrence of either `'n'` or `'x'` | `2i64` |
+| `$strspn s "ab"` | Length of the longest prefix using onely bytes in `"ab"` (`"ba"`) | `2i64` |
+| `$strcspn s "an"` | Length of the longest prefix using no bytes in `"an"` (`"b"`) | `1i64` |
+| `$startswith s "ban"` | Whether `"ban"` is a prefix of `s` | `true` |
+| `$endswith s "ban"` | Whether `"ban"` is a suffix of `s` | `false` |
+
+In the  call to `key` below,  `s` is `"name=Ada"`. The  first `'='` occurs  at index $4$, so  `i` is
+`4i64`. In the `else` branch, `$oftype` converts `i` to  `4u64` for use as an exclusive upper bound.
+Thus, `@@`  selects the  first four  bytes, making  `main` returne  `"name"`. If  `s` had  no `'='`,
+`$strchr` would yield `-1i64`, with `key` returning `s`.
+
+```
+key s =
+    let i = $strchr s '=' in
+    if i == -1i64 then s else s @@ (.. $oftype 0u64 i);
+
+main = key "name=Ada";
+```
+
+#### Syntactic Restrictions
+
+None in particular.
+
+### Packed Strings
+
+The packed-string  intrinsics treat a string as  a sequence of unsigned integers.  The suffixes `8`,
+`16`, `32`,  & `64` specifie the  width of each element  in bits. Each element  occupies consecutive
+bytes, least-significant byte first.
+
+Indices count elements from zero. Each 16-bit integer  occupies two bytes, so at index `1u64` below,
+`$read16` reads  the third byte, `\x00`,  as the low  byte & the  fourth, `\x01`, as the  high byte.
+`$read16` thus returnes `0x0100u16`; `main` returnes `"256"`.
+
+```
+main = $show ($read16 "\x01\x00\x00\x01" 1u64);
+```
+
+The interpreter  panics if  `$make8`, `$make16`,  `$make32`, or  `$make64` would  produce more  than
+$2^{31}-1$ bytes.  Prepending & appending  accept strings of  any byte  length. For a  read, search,
+update, insertion, or removal, the interpreter panics if the string ends with an incomplete element.
+For $n$ elements, reads, updates, & removals require an  index $i < n$. Insertion allows $i \leq n$.
+At $i = n$, it appends the element. Other indices cause a panic.
+
+The table below gives the  8-bit variants. In each row, `s` is `"ABA"`.  Count & index arguments are
+unsigned 64-bit integers.  The two searches returne the index  of the first or last  occurrence as a
+signed 64-bit integer, or `-1i64` if the element is absent.
+
+| Expression | Meaning | Result |
+| --- | --- | --- |
+| `$make8 3u64 'A'` | Three copies of `'A'` | `"AAA"` |
+| `$prepend8 s 'C'` | Prepend `'C'` to `s` | `"CABA"` |
+| `$append8 s 'C'` | Append `'C'` to `s` | `"ABAC"` |
+| `$read8 s 1u64` | Element at index $1$ | `'B'` |
+| `$update8 s 1u64 'C'` | Replace the element at index $1$ with `'C'` | `"ACA"` |
+| `$insert8 s 1u64 'C'` | Insert `'C'` before the element at index $1$ | `"ACBA"` |
+| `$remove8 s 1u64` | Remove the element at index $1$ | `"AA"` |
+| `$find8 s 'A'` | Index of the first occurrence of `'A'` | `0i64` |
+| `$rfind8 s 'A'` | Index of the last occurrence of `'A'` | `2i64` |
+
+#### Syntactic Restrictions
+
+None in particular.
+
+### Run-Time Errors & Panics
+
+A _panic_ is  a defined outcome of evaluation. When  the interpreter panics, it writes  a message to
+standard error & exits with status $1$. The intrinsic `$panic` takes a string as its message. Below,
+the interpreter prints `Panic: User panic: "Stop"`.
+
+```
+main = $panic "Stop";
+```
+
+A program  _fails_ when  its behaviour  is undefined. To  see how  a failure  differs from  a panic,
+consider the  two additions  below.  In the first,  `255u8` plus `1u8` is $256$, one  more  than the
+greatest unsigned 8-bit integer, so the interpreter _panics_:
+
+```
+main = $show (255u8 + 1u8);
+```
+
+Below, the  operands of `+` now have different  types, so the addition _fails_ instead.  The current
+interpreter reports this type error  with the prefix  `Panic:`,  though  the  precise  format of the
+diagnostic may change without notice.
+
+```
+main = $show (255u8 + 1u16);
+```
+
+Note that we  intentionally  did not specifie  panics in  the interaction-net formalisme -- they are
+unrecoverable errors,  & so are pretty  much uninteresting from  the theoretical point of view.  But
+since  panics are so usefull  practically -- in situations such as  the head  of the  nil list -- we
+nonethelesse include them in the language definition.
+
+#### Syntactic Restrictions
+
+None in particular.
+
+The informal definition of the `.rete` language is now complete.
 
 ## Footnotes
 
