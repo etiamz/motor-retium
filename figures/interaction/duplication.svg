@@ -2,29 +2,18 @@
      width="856" height="762" viewBox="-28 -50 856 762" role="img" aria-labelledby="title">
   <title id="title">Duplication of Constants &amp; Superpositions</title>
   <style>
-    text { fill: #101e30; text-anchor: middle; font: 21px Georgia, "Times New Roman", serif; }
+    text { fill: #172d37; text-anchor: middle; font: 21px Georgia, "Times New Roman", serif; }
     .heading { font: bold 21.6px Arial, sans-serif; text-anchor: start; }
     .var { font-style: italic; }
-    .agent { fill: #e8f2fa; stroke: #254e74; }
+    .agent { fill: #c9d8e6; stroke: #3c73a5; }
     .positive { color: #096931; }
     .negative { color: #b51c24; }
-    .port { fill: white; stroke: currentColor; stroke-width: 1.6; }
+    .port { fill: currentColor; stroke: currentColor; stroke-width: 1.6; }
     .tip { stroke-width: 2.2; }
-    .sign { stroke: currentColor; stroke-width: 2; }
-    .arrow { fill: #254e74; }
-    .wire { fill: none; stroke: #254e74; stroke-linecap: round; }
-    .crossing { fill: none; stroke: white; stroke-width: 10; }
-    @media (prefers-color-scheme: dark) {
-      .background { fill: #0d1117; }
-      text { fill: #dfebf5; }
-      .agent { fill: #183450; stroke: #8bbfe7; }
-      .positive { color: #55e38c; }
-      .negative { color: #ff7676; }
-      .port { fill: #0d1723; }
-      .arrow { fill: #8bbfe7; }
-      .wire { stroke: #8bbfe7; }
-      .crossing { stroke: #0d1117; }
-    }
+    .sign { stroke: white; stroke-width: 2; }
+    .arrow { fill: #234565; }
+    .wire { fill: none; stroke: #234565; stroke-linecap: round; }
+    .rewrite { fill: none; stroke: #000; stroke-linecap: round; }
   </style>
 
   <defs>
@@ -44,7 +33,7 @@
       <circle class="port tip" r="7.5"/>
       <path class="sign" d="M-4 0 H4"/>
     </g>
-    <path id="rewrite" class="wire" d="M-25 -4 H20 M-25 4 H20 M12 -13 L26 0 12 13"/>
+    <path id="rewrite" class="rewrite" d="M-25 -4 H20 M-25 4 H20 M12 -13 L26 0 12 13"/>
     <path id="arrow" class="arrow" d="M0 -4 l-4 7 h8 Z"/>
     <path id="agent-140-66" class="agent" d="M0 0 L67 56 Q75 66 62 66 H-62 Q-75 66 -67 56 Z"/>
     <path id="agent-102-59" class="agent" d="M0 0 L48 49 Q56 59 43 59 H-43 Q-56 59 -48 49 Z"/>
@@ -160,7 +149,6 @@
       <path class="wire" d="M389 464 V552"/>
       <path class="wire" d="M728 464 V552"/>
       <path class="wire" d="M485 464 V475 C485 512 632 504 632 541 V552"/>
-      <path class="crossing" d="M632 464 V475 C632 512 485 504 485 541 V552"/>
       <path class="wire" d="M632 464 V475 C632 512 485 504 485 541 V552"/>
       <path class="wire" d="M437 391 v-25"/>
       <use xlink:href="#arrow" x="437" y="369"/>

@@ -2,29 +2,18 @@
      width="856" height="555" viewBox="-28 -34 856 555" role="img" aria-labelledby="title">
   <title id="title">Superposition at the Principal Port</title>
   <style>
-    text { fill: #101e30; text-anchor: middle; font: 21px Georgia, "Times New Roman", serif; }
+    text { fill: #172d37; text-anchor: middle; font: 21px Georgia, "Times New Roman", serif; }
     .heading { font: bold 21.6px Arial, sans-serif; text-anchor: start; }
     .var { font-style: italic; }
-    .agent { fill: #e8f2fa; stroke: #254e74; }
+    .agent { fill: #c9d8e6; stroke: #3c73a5; }
     .positive { color: #096931; }
     .negative { color: #b51c24; }
-    .port { fill: white; stroke: currentColor; stroke-width: 1.6; }
+    .port { fill: currentColor; stroke: currentColor; stroke-width: 1.6; }
     .tip { stroke-width: 2.2; }
-    .sign { stroke: currentColor; stroke-width: 2; }
-    .arrow { fill: #254e74; }
-    .wire { fill: none; stroke: #254e74; stroke-linecap: round; }
-    .crossing { fill: none; stroke: white; stroke-width: 10; }
-    @media (prefers-color-scheme: dark) {
-      .background { fill: #0d1117; }
-      text { fill: #dfebf5; }
-      .agent { fill: #183450; stroke: #8bbfe7; }
-      .positive { color: #55e38c; }
-      .negative { color: #ff7676; }
-      .port { fill: #0d1723; }
-      .arrow { fill: #8bbfe7; }
-      .wire { stroke: #8bbfe7; }
-      .crossing { stroke: #0d1117; }
-    }
+    .sign { stroke: white; stroke-width: 2; }
+    .arrow { fill: #234565; }
+    .wire { fill: none; stroke: #234565; stroke-linecap: round; }
+    .rewrite { fill: none; stroke: #000; stroke-linecap: round; }
   </style>
 
   <defs>
@@ -44,7 +33,7 @@
       <circle class="port tip" r="7.5"/>
       <path class="sign" d="M-4 0 H4"/>
     </g>
-    <path id="rewrite" class="wire" d="M-25 -4 H20 M-25 4 H20 M12 -13 L26 0 12 13"/>
+    <path id="rewrite" class="rewrite" d="M-25 -4 H20 M-25 4 H20 M12 -13 L26 0 12 13"/>
     <path id="arrow" class="arrow" d="M0 -4 l-4 7 h8 Z"/>
     <path id="agent-192-76" class="agent" d="M0 0 L93 66 Q101 76 88 76 H-88 Q-101 76 -93 66 Z"/>
     <path id="agent-141-65" class="agent" d="M0 0 L67 55 Q75 65 62 65 H-62 Q-75 65 -67 55 Z"/>
@@ -94,21 +83,13 @@
       <use xlink:href="#negative-port" x="67" y="357"/>
       <use xlink:href="#negative-port" x="143" y="357"/>
       <use xlink:href="#rewrite" x="233" y="274"/>
-      <path class="crossing" d="M276 186 V200 C276 261 276 281 276 342 V356"/>
       <path class="wire" d="M276 186 V200 C276 261 276 281 276 342 V356"/>
-      <path class="crossing" d="M336 186 V200 C336 261 534 281 534 342 V356"/>
       <path class="wire" d="M336 186 V200 C336 261 534 281 534 342 V356"/>
-      <path class="crossing" d="M398 186 V200 C398 261 342 281 342 342 V356"/>
       <path class="wire" d="M398 186 V200 C398 261 342 281 342 342 V356"/>
-      <path class="crossing" d="M458 186 V200 C458 261 600 281 600 342 V356"/>
       <path class="wire" d="M458 186 V200 C458 261 600 281 600 342 V356"/>
-      <path class="crossing" d="M531 186 V200 C531 261 400 281 400 342 V356"/>
       <path class="wire" d="M531 186 V200 C531 261 400 281 400 342 V356"/>
-      <path class="crossing" d="M601 186 V200 C601 261 684 281 684 342 V356"/>
       <path class="wire" d="M601 186 V200 C601 261 684 281 684 342 V356"/>
-      <path class="crossing" d="M680 186 V200 C680 261 466 281 466 342 V356"/>
       <path class="wire" d="M680 186 V200 C680 261 466 281 466 342 V356"/>
-      <path class="crossing" d="M750 186 V200 C750 261 750 281 750 342 V356"/>
       <path class="wire" d="M750 186 V200 C750 261 750 281 750 342 V356"/>
       <path class="wire" d="M306 112 v-25"/>
       <use xlink:href="#arrow" x="306" y="90"/>

@@ -2,30 +2,17 @@
      width="800" height="1036" viewBox="-10 -24 800 1036" role="img" aria-labelledby="title">
   <title id="title">Variable Sharing in Conditionals and Matchers</title>
   <style>
-    text { fill: #101e30; text-anchor: middle; font: 21px Georgia, "Times New Roman", serif; }
+    text { fill: #172d37; text-anchor: middle; font: 21px Georgia, "Times New Roman", serif; }
     .var { font-style: italic; }
-    .agent { fill: #e8f2fa; stroke: #254e74; }
+    .agent, .net { fill: #c9d8e6; stroke: #3c73a5; }
     .positive { color: #096931; }
     .negative { color: #b51c24; }
-    .port { fill: white; stroke: currentColor; stroke-width: 1.6; }
+    .port { fill: currentColor; stroke: currentColor; stroke-width: 1.6; }
     .tip { stroke-width: 2.2; }
-    .sign { stroke: currentColor; stroke-width: 2; }
-    .arrow { fill: #254e74; }
-    .net { fill: #e4f4ef; stroke: #19665c; }
-    .wire { fill: none; stroke: #254e74; stroke-linecap: round; }
-    .crossing { fill: none; stroke: white; stroke-width: 10; }
-    @media (prefers-color-scheme: dark) {
-      .background { fill: #0d1117; }
-      text { fill: #dfebf5; }
-      .agent { fill: #183450; stroke: #8bbfe7; }
-      .positive { color: #55e38c; }
-      .negative { color: #ff7676; }
-      .port { fill: #0d1723; }
-      .arrow { fill: #8bbfe7; }
-      .net { fill: #103b36; stroke: #73c8b6; }
-      .wire { stroke: #8bbfe7; }
-      .crossing { stroke: #0d1117; }
-    }
+    .sign { stroke: white; stroke-width: 2; }
+    .arrow { fill: #234565; }
+    .net { stroke-dasharray: 7 4; }
+    .wire { fill: none; stroke: #234565; stroke-linecap: round; }
   </style>
 
   <defs>
@@ -88,7 +75,6 @@
       <path class="wire" d="M64 36 V313 M462 36 V210 Q462 223 449 223 H163 Q150 223 150 236 V313"/>
       <use xlink:href="#inlet" x="64"/>
       <use xlink:href="#inlet" x="150"/>
-      <path class="crossing" d="M449 181 H475 M404 210 V236"/>
       <path class="wire" d="M404 313 V215 Q404 202 391 202 H185 Q172 202 172 189 V157 M492 313 V194 Q492 181 479 181 H327 Q314 181 314 168 V157"/>
       <path class="wire" d="M570 313 V157 M712 313 V157"/>
       <use xlink:href="#binder" x="404"/>

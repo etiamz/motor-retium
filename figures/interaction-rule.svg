@@ -3,21 +3,13 @@
   <title id="title">One Interaction Preserves the Interface</title>
   <style>
     svg { font: italic 22px Georgia, serif; }
-    text { fill: #101e30; }
-    .agent { fill: #e8f2fa; stroke: #254e74; }
-    .net { fill: #e4f4ef; stroke: #19665c; }
-    .aux { fill: white; stroke: #254e74; }
-    .principal { fill: #b45416; stroke: #b45416; }
-    .wire { fill: none; stroke: #254e74; }
-    @media (prefers-color-scheme: dark) {
-      .background { fill: #0d1117; }
-      text { fill: #dfebf5; }
-      .agent { fill: #183450; stroke: #8bbfe7; }
-      .net { fill: #103b36; stroke: #73c8b6; }
-      .aux { fill: #132335; stroke: #8bbfe7; }
-      .principal { fill: #ffad69; stroke: #ffad69; }
-      .wire { stroke: #8bbfe7; }
-    }
+    text { fill: #172d37; }
+    .agent, .net { fill: #c9d8e6; stroke: #3c73a5; }
+    .net { stroke-dasharray: 7 4; }
+    .aux { fill: white; stroke: #234565; }
+    .principal { fill: #234565; stroke: #234565; }
+    .wire { fill: none; stroke: #234565; }
+    .rewrite { fill: none; stroke: #000; stroke-linecap: round; }
   </style>
 
   <rect class="background" width="100%" height="100%" fill="#fff"/>
@@ -45,9 +37,9 @@
     <g transform="translate(90 0)">
       <use xlink:href="#agent" transform="translate(0 58)"/>
       <use xlink:href="#agent" transform="translate(0 242) scale(1 -1)"/>
+      <path class="wire" d="M0 130 V170" stroke-width="3.5"/>
       <g class="principal">
         <circle cy="130" r="5"/>
-        <path d="M0 130 V170" stroke-width="3.5"/>
         <circle cy="170" r="5"/>
       </g>
       <text y="91" font-size="28">α<tspan dy="5" font-size="17" font-style="normal">1</tspan></text>
@@ -55,7 +47,7 @@
       <use xlink:href="#interface"/>
     </g>
 
-    <path class="wire" stroke-linecap="round" d="M191 146 H243 M191 154 H243 M234 136 L249 150 234 164"/>
+    <path class="rewrite" d="M191 146 H243 M191 154 H243 M234 136 L249 150 234 164"/>
 
     <g transform="translate(350 0)">
       <rect class="net" x="-64" y="58" width="128" height="184" rx="9"/>

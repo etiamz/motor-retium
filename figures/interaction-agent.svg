@@ -3,20 +3,12 @@
   <title id="title">Ports of an Interaction-Net Agent</title>
   <style>
     svg { font: italic 22px Georgia, serif; }
-    text { fill: #101e30; }
+    text { fill: #172d37; }
     .labels text { font: 16px Arial, sans-serif; }
-    .agent { fill: #e8f2fa; stroke: #254e74; }
-    .aux { fill: white; stroke: #254e74; }
-    .principal { fill: #b45416; }
-    .guide { stroke: #677e94; }
-    @media (prefers-color-scheme: dark) {
-      .background { fill: #0d1117; }
-      text { fill: #dfebf5; }
-      .agent { fill: #183450; stroke: #8bbfe7; }
-      .aux { fill: #132335; stroke: #8bbfe7; }
-      .principal { fill: #ffad69; }
-      .guide { stroke: #748da4; }
-    }
+    .agent { fill: #c9d8e6; stroke: #3c73a5; }
+    .aux { fill: white; stroke: #234565; }
+    .principal { fill: #234565; }
+    .guide { stroke: #52656b; }
   </style>
 
   <rect class="background" x="-44" width="100%" height="100%" fill="#fff"/>
@@ -35,7 +27,7 @@
     <text x="130" y="156">x<tspan dy="5" font-size="15">N</tspan></text>
   </g>
 
-  <path class="guide" d="M105 40 H192 M145 98 H192 M153 151 H192"/>
+  <path class="guide" d="M153 40 H192 M153 98 H192 M153 151 H192"/>
   <g class="labels">
     <text x="204" y="45">Principal port</text>
     <text x="204" y="103">Agent</text>

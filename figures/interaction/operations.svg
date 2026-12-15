@@ -2,29 +2,19 @@
      width="856" height="621" viewBox="-28 -30 856 621" role="img" aria-labelledby="title">
   <title id="title">References &amp; Strict Operators</title>
   <style>
-    text { fill: #101e30; text-anchor: middle; font: 21px Georgia, "Times New Roman", serif; }
+    text { fill: #172d37; text-anchor: middle; font: 21px Georgia, "Times New Roman", serif; }
     .heading { font: bold 21.6px Arial, sans-serif; text-anchor: start; }
     .var { font-style: italic; }
-    .agent { fill: #e8f2fa; stroke: #254e74; }
+    .agent, .net { fill: #c9d8e6; stroke: #3c73a5; }
     .positive { color: #096931; }
     .negative { color: #b51c24; }
-    .port { fill: white; stroke: currentColor; stroke-width: 1.6; }
+    .port { fill: currentColor; stroke: currentColor; stroke-width: 1.6; }
     .tip { stroke-width: 2.2; }
-    .sign { stroke: currentColor; stroke-width: 2; }
-    .arrow { fill: #254e74; }
-    .net { fill: #e4f4ef; stroke: #19665c; }
-    .wire { fill: none; stroke: #254e74; stroke-linecap: round; }
-    @media (prefers-color-scheme: dark) {
-      .background { fill: #0d1117; }
-      text { fill: #dfebf5; }
-      .agent { fill: #183450; stroke: #8bbfe7; }
-      .positive { color: #55e38c; }
-      .negative { color: #ff7676; }
-      .port { fill: #0d1723; }
-      .arrow { fill: #8bbfe7; }
-      .net { fill: #103b36; stroke: #73c8b6; }
-      .wire { stroke: #8bbfe7; }
-    }
+    .sign { stroke: white; stroke-width: 2; }
+    .arrow { fill: #234565; }
+    .net { stroke-dasharray: 7 4; }
+    .wire { fill: none; stroke: #234565; stroke-linecap: round; }
+    .rewrite { fill: none; stroke: #000; stroke-linecap: round; }
   </style>
 
   <defs>
@@ -44,7 +34,7 @@
       <circle class="port tip" r="7.5"/>
       <path class="sign" d="M-4 0 H4"/>
     </g>
-    <path id="rewrite" class="wire" d="M-25 -4 H20 M-25 4 H20 M12 -13 L26 0 12 13"/>
+    <path id="rewrite" class="rewrite" d="M-25 -4 H20 M-25 4 H20 M12 -13 L26 0 12 13"/>
     <path id="arrow" class="arrow" d="M0 -4 l-4 7 h8 Z"/>
     <path id="agent-106-68" class="agent" d="M0 0 L50 58 Q58 68 45 68 H-45 Q-58 68 -50 58 Z"/>
     <path id="agent-102-59" class="agent" d="M0 0 L48 49 Q56 59 43 59 H-43 Q-56 59 -48 49 Z"/>

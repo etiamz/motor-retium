@@ -214,7 +214,7 @@ the reader to the concrete grammar in [`Motor.g4`].
 
 <div align="center">
   <a href="figures/abstract-syntax.svg">
-    <img src="figures/abstract-syntax.svg" width="500" alt="Abstract syntax of `motor-retium`" />
+    <img src="figures/abstract-syntax.svg" width="600" alt="Abstract syntax of `motor-retium`" />
   </a>
 </div>
 

@@ -2,36 +2,23 @@
      width="800" height="620" viewBox="0 0 800 620" role="img" aria-labelledby="title">
   <title id="title">Synchronizing a Duplicator</title>
   <style>
-    text { fill: #101e30; text-anchor: middle; font: 24px Georgia, "Times New Roman", serif; }
+    text { fill: #172d37; text-anchor: middle; font: 24px Georgia, "Times New Roman", serif; }
     .heading { font: bold 20px Arial, sans-serif; text-anchor: start; }
     .var { font-size: 28px; font-style: italic; }
-    .rule { stroke: #254e74; opacity: 0.5; }
-    .agent { fill: #e8f2fa; stroke: #254e74; }
+    .rule { stroke: #234565; opacity: 0.5; }
+    .agent { fill: #c9d8e6; stroke: #3c73a5; }
     .positive { color: #096931; }
     .negative { color: #b51c24; }
-    .port { fill: white; stroke: currentColor; stroke-width: 1.8; }
+    .port { fill: currentColor; stroke: currentColor; stroke-width: 1.8; }
     .tip { stroke-width: 2.4; }
-    .sign { stroke: currentColor; stroke-width: 2.2; }
-    .wire { fill: none; stroke: #254e74; stroke-linecap: round; }
-    .arrow { fill: #254e74; }
-    .first { color: #8524bd; }
+    .sign { stroke: white; stroke-width: 2.2; }
+    .wire { fill: none; stroke: #234565; stroke-linecap: round; }
+    .arrow { fill: #234565; }
+    .first { color: #704889; }
     .second { color: #985004; }
     .demand { fill: none; stroke: currentColor; stroke-width: 2.8; stroke-dasharray: 7 6; }
     .task { fill: currentColor; font: bold 20px Arial, sans-serif; }
     .action { fill: currentColor; font: 19px Arial, sans-serif; }
-    @media (prefers-color-scheme: dark) {
-      .background { fill: #0d1117; }
-      text { fill: #dfebf5; }
-      .rule { stroke: #8bbfe7; }
-      .agent { fill: #183450; stroke: #8bbfe7; }
-      .positive { color: #55e38c; }
-      .negative { color: #ff7676; }
-      .port { fill: #0d1723; }
-      .wire { stroke: #8bbfe7; }
-      .arrow { fill: #8bbfe7; }
-      .first { color: #dba2ff; }
-      .second { color: #ffbe69; }
-    }
   </style>
 
   <rect class="background" width="100%" height="100%" fill="#fff"/>

@@ -1,18 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
-     width="480" height="420" viewBox="0 0 243.5 213" role="img" aria-labelledby="title">
+     width="623" height="395" viewBox="0 0 311.5 197.5" role="img" aria-labelledby="title">
   <title id="title">Abstract Syntax of `motor-retium`</title>
   <style>
-    svg { color: #101e30; }
+    svg { color: #000; }
     use { fill: currentColor; stroke: currentColor; stroke-width: .18; stroke-linejoin: round; }
-    .keyword { color: #005347; stroke-width: .06; }
-    .rule { color: #304c68; stroke-width: .22; }
-    @media (prefers-color-scheme: dark) {
-      rect { fill: #0d1117; }
-      svg { color: #dfebf5; }
-      use { stroke: none; }
-      .keyword { color: #73c8b6; }
-      .rule { color: #9cb3c8; }
-    }
+    .keyword { color: #19665c; stroke-width: .06; }
+    .rule { stroke-width: .22; }
   </style>
 
   <defs>
@@ -169,54 +162,54 @@
     <use class="rule" xlink:href="#g48" x="121.159" y="85.89"/>
     <use xlink:href="#g16" x="126.678" y="85.89"/>
   </g>
-  <g aria-label="Abstraction and application">
+  <g aria-label="Abstraction">
+    <use class="rule" xlink:href="#g48" x="133.721" y="85.89"/>
+    <use class="keyword" xlink:href="#g28" x="139.24" y="84.499"/>
+    <use class="keyword" xlink:href="#g17" x="143.412" y="85.89"/>
+    <use class="keyword" xlink:href="#g28" x="149.207" y="84.499"/>
+    <use xlink:href="#g15" x="155.035" y="85.89"/>
+    <use class="keyword" xlink:href="#g28" x="162.368" y="84.499"/>
+    <use class="keyword" xlink:href="#g35" x="166.54" y="85.89"/>
+    <use class="keyword" xlink:href="#g28" x="171.755" y="84.499"/>
+    <use xlink:href="#g11" x="177.583" y="85.89"/>
+  </g>
+  <g aria-label="Applications and operators">
     <use class="rule" xlink:href="#g48" x="54.085" y="101.507"/>
-    <use class="keyword" xlink:href="#g28" x="68.71" y="100.116"/>
-    <use class="keyword" xlink:href="#g17" x="72.882" y="101.507"/>
-    <use class="keyword" xlink:href="#g28" x="78.677" y="100.116"/>
-    <use xlink:href="#g15" x="84.505" y="101.507"/>
-    <use class="keyword" xlink:href="#g28" x="91.838" y="100.116"/>
-    <use class="keyword" xlink:href="#g35" x="96.01" y="101.507"/>
-    <use class="keyword" xlink:href="#g28" x="101.225" y="100.116"/>
-    <use xlink:href="#g11" x="107.053" y="101.507"/>
-    <use class="rule" xlink:href="#g48" x="120.533" y="101.507"/>
-    <use xlink:href="#g11" x="126.052" y="101.507"/>
-    <use xlink:href="#g13" x="138.42" y="101.507"/>
-    <use class="rule" xlink:href="#g48" x="150.252" y="101.507"/>
-    <use xlink:href="#g11" x="155.771" y="101.507"/>
-    <use class="keyword" xlink:href="#g28" x="168.699" y="100.116"/>
-    <use class="keyword" xlink:href="#g36" x="172.871" y="101.507"/>
-    <use class="keyword" xlink:href="#g28" x="178.086" y="100.116"/>
-    <use xlink:href="#g13" x="184.466" y="101.507"/>
+    <use xlink:href="#g11" x="68.71" y="101.507"/>
+    <use xlink:href="#g13" x="81.078" y="101.507"/>
+    <use class="rule" xlink:href="#g48" x="92.91" y="101.507"/>
+    <use xlink:href="#g11" x="98.429" y="101.507"/>
+    <use class="keyword" xlink:href="#g28" x="111.357" y="100.116"/>
+    <use class="keyword" xlink:href="#g36" x="115.529" y="101.507"/>
+    <use class="keyword" xlink:href="#g28" x="120.744" y="100.116"/>
+    <use xlink:href="#g13" x="127.124" y="101.507"/>
+    <use class="rule" xlink:href="#g48" x="138.956" y="101.507"/>
+    <use xlink:href="#g11" x="144.475" y="101.507"/>
+    <use class="keyword" xlink:href="#g28" x="157.403" y="100.116"/>
+    <use class="keyword" xlink:href="#g49" x="161.575" y="101.507"/>
+    <use class="keyword" xlink:href="#g28" x="168.198" y="100.116"/>
+    <use xlink:href="#g13" x="174.578" y="101.507"/>
+    <use class="rule" xlink:href="#g48" x="186.402" y="101.507"/>
+    <use xlink:href="#g11" x="191.921" y="101.507"/>
+    <use class="keyword" xlink:href="#g28" x="204.849" y="100.116"/>
+    <use class="keyword" xlink:href="#g50" x="209.021" y="101.507"/>
+    <use class="keyword" xlink:href="#g28" x="215.643" y="100.116"/>
+    <use xlink:href="#g13" x="222.023" y="101.507"/>
+    <use class="rule" xlink:href="#g48" x="233.847" y="101.507"/>
+    <use xlink:href="#g52" x="239.366" y="101.507"/>
+    <use xlink:href="#g53" x="244.333" y="101.507"/>
+    <use xlink:href="#g54" x="249.465" y="103.935"/>
+    <use xlink:href="#g55" x="252.81" y="103.935"/>
+    <use xlink:href="#g11" x="257.587" y="101.507"/>
+    <use xlink:href="#g23" x="267.225" y="102.997"/>
+    <use xlink:href="#g2" x="273.337" y="101.507"/>
+    <use xlink:href="#g2" x="277.738" y="101.507"/>
+    <use xlink:href="#g2" x="282.148" y="101.507"/>
+    <use xlink:href="#g11" x="286.549" y="101.507"/>
+    <use xlink:href="#g54" x="296.219" y="102.997"/>
+    <use xlink:href="#g55" x="299.564" y="102.997"/>
   </g>
-  <g aria-label="Operators">
-    <use class="rule" xlink:href="#g48" x="54.085" y="117.123"/>
-    <use xlink:href="#g52" x="68.71" y="117.123"/>
-    <use xlink:href="#g53" x="73.677" y="117.123"/>
-    <use xlink:href="#g54" x="78.809" y="119.551"/>
-    <use xlink:href="#g55" x="82.154" y="119.551"/>
-    <use xlink:href="#g11" x="86.931" y="117.123"/>
-    <use xlink:href="#g23" x="96.569" y="118.613"/>
-    <use xlink:href="#g2" x="102.681" y="117.123"/>
-    <use xlink:href="#g2" x="107.082" y="117.123"/>
-    <use xlink:href="#g2" x="111.492" y="117.123"/>
-    <use xlink:href="#g11" x="115.893" y="117.123"/>
-    <use xlink:href="#g54" x="125.563" y="118.613"/>
-    <use xlink:href="#g55" x="128.908" y="118.613"/>
-    <use class="rule" xlink:href="#g48" x="134.789" y="117.123"/>
-    <use xlink:href="#g11" x="140.308" y="117.123"/>
-    <use class="keyword" xlink:href="#g28" x="153.236" y="115.732"/>
-    <use class="keyword" xlink:href="#g49" x="157.408" y="117.123"/>
-    <use class="keyword" xlink:href="#g28" x="164.031" y="115.732"/>
-    <use xlink:href="#g13" x="170.411" y="117.123"/>
-    <use class="rule" xlink:href="#g48" x="182.235" y="117.123"/>
-    <use xlink:href="#g11" x="187.754" y="117.123"/>
-    <use class="keyword" xlink:href="#g28" x="200.682" y="115.732"/>
-    <use class="keyword" xlink:href="#g50" x="204.854" y="117.123"/>
-    <use class="keyword" xlink:href="#g28" x="211.476" y="115.732"/>
-    <use xlink:href="#g13" x="217.856" y="117.123"/>
-  </g>
-  <g aria-label="Binding">
+  <g aria-label="Binding" transform="translate(0 -15.617)">
     <use class="rule" xlink:href="#g48" x="54.085" y="132.739"/>
     <use class="keyword" xlink:href="#g28" x="68.71" y="131.348"/>
     <use class="keyword" xlink:href="#g37" x="72.882" y="132.739"/>
@@ -234,7 +227,7 @@
     <use class="keyword" xlink:href="#g28" x="148.716" y="131.348"/>
     <use xlink:href="#g13" x="156.196" y="132.739"/>
   </g>
-  <g aria-label="Conditional">
+  <g aria-label="Conditional" transform="translate(0 -15.617)">
     <use class="rule" xlink:href="#g48" x="54.085" y="148.355"/>
     <use class="keyword" xlink:href="#g28" x="68.71" y="146.964"/>
     <use class="keyword" xlink:href="#g39" x="72.882" y="148.355"/>
@@ -256,7 +249,7 @@
     <use class="keyword" xlink:href="#g28" x="172.437" y="146.964"/>
     <use xlink:href="#g13" x="179.918" y="148.355"/>
   </g>
-  <g aria-label="Case">
+  <g aria-label="Case" transform="translate(0 -15.617)">
     <use class="rule" xlink:href="#g48" x="54.085" y="163.971"/>
     <use class="keyword" xlink:href="#g28" x="68.71" y="162.58"/>
     <use class="keyword" xlink:href="#g44" x="72.882" y="163.971"/>
@@ -289,7 +282,7 @@
     <use class="keyword" xlink:href="#g47" x="226.818" y="163.971"/>
     <use class="keyword" xlink:href="#g28" x="232.033" y="162.58"/>
   </g>
-  <g aria-label="Pattern">
+  <g aria-label="Pattern" transform="translate(0 -15.617)">
     <use xlink:href="#g19" x="37.221" y="186.044"/>
     <use class="rule" xlink:href="#g21" x="48.842" y="186.044"/>
     <use class="rule" xlink:href="#g21" x="51.594" y="186.044"/>
@@ -300,7 +293,7 @@
     <use xlink:href="#g5" x="93.325" y="186.044"/>
     <use xlink:href="#g15" x="93.474" y="186.044"/>
   </g>
-  <g aria-label="Alternative">
+  <g aria-label="Alternative" transform="translate(0 -15.617)">
     <use xlink:href="#g20" x="34.769" y="201.66"/>
     <use class="rule" xlink:href="#g21" x="48.842" y="201.66"/>
     <use class="rule" xlink:href="#g21" x="51.594" y="201.66"/>

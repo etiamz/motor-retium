@@ -2,29 +2,18 @@
      width="712" height="295" viewBox="-10 -10 712 295" role="img" aria-labelledby="title">
   <title id="title">Binding Zero, One, or Many Uses</title>
   <style>
-    text { fill: #101e30; text-anchor: middle; font: 21px Georgia, "Times New Roman", serif; }
+    text { fill: #172d37; text-anchor: middle; font: 21px Georgia, "Times New Roman", serif; }
     .var { font-style: italic; }
     .label { font: 15px Arial, sans-serif; }
-    .agent { fill: #e8f2fa; stroke: #254e74; }
+    .agent, .net { fill: #c9d8e6; stroke: #3c73a5; }
     .positive { color: #096931; }
     .negative { color: #b51c24; }
-    .port { fill: white; stroke: currentColor; stroke-width: 1.6; }
+    .port { fill: currentColor; stroke: currentColor; stroke-width: 1.6; }
     .tip { stroke-width: 2.2; }
-    .sign { stroke: currentColor; stroke-width: 2; }
-    .arrow { fill: #254e74; }
-    .net { fill: #e4f4ef; stroke: #19665c; }
-    .wire { fill: none; stroke: #254e74; stroke-linecap: round; }
-    @media (prefers-color-scheme: dark) {
-      .background { fill: #0d1117; }
-      text { fill: #dfebf5; }
-      .agent { fill: #183450; stroke: #8bbfe7; }
-      .positive { color: #55e38c; }
-      .negative { color: #ff7676; }
-      .port { fill: #0d1723; }
-      .arrow { fill: #8bbfe7; }
-      .net { fill: #103b36; stroke: #73c8b6; }
-      .wire { stroke: #8bbfe7; }
-    }
+    .sign { stroke: white; stroke-width: 2; }
+    .arrow { fill: #234565; }
+    .net { stroke-dasharray: 7 4; }
+    .wire { fill: none; stroke: #234565; stroke-linecap: round; }
   </style>
 
   <defs>

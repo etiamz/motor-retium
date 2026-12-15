@@ -2,30 +2,20 @@
      width="836" height="1494" viewBox="-10 -10 836 1494" role="img" aria-labelledby="title">
   <title id="title">Polarized Signature of the Interaction System</title>
   <style>
-    text { fill: #101e30; text-anchor: middle; font: 21px Georgia, "Times New Roman", serif; }
+    text { fill: #172d37; text-anchor: middle; font: 21px Georgia, "Times New Roman", serif; }
     .var { font-style: italic; }
     .label { font: 15px Arial, sans-serif; }
     .group { font: 14px Arial, sans-serif; }
     .heading { font: bold 20px Arial, sans-serif; text-anchor: start; }
     .caption { font: bold 16px Arial, sans-serif; }
-    .agent { fill: #e8f2fa; stroke: #254e74; }
+    .agent { fill: #c9d8e6; stroke: #3c73a5; }
     .positive { color: #096931; }
     .negative { color: #b51c24; }
-    .port { fill: white; stroke: currentColor; stroke-width: 1.6; }
+    .port { fill: currentColor; stroke: currentColor; stroke-width: 1.6; }
     .tip { stroke-width: 2.2; }
-    .sign { stroke: currentColor; stroke-width: 2; }
-    .arrow { fill: #254e74; }
-    .wire { fill: none; stroke: #254e74; stroke-linecap: round; }
-    @media (prefers-color-scheme: dark) {
-      .background { fill: #0d1117; }
-      text { fill: #dfebf5; }
-      .agent { fill: #183450; stroke: #8bbfe7; }
-      .positive { color: #55e38c; }
-      .negative { color: #ff7676; }
-      .port { fill: #0d1723; }
-      .arrow { fill: #8bbfe7; }
-      .wire { stroke: #8bbfe7; }
-    }
+    .sign { stroke: white; stroke-width: 2; }
+    .arrow { fill: #234565; }
+    .wire { fill: none; stroke: #234565; stroke-linecap: round; }
   </style>
 
   <defs>
