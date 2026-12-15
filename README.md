@@ -665,14 +665,16 @@ Exactly one  of the latter  must be  named `main`. To  evaluate the program,  `m
 `main` to WHNF & prints the resulting string.
 
 ```
-main = "Hello, world!";
+main =
+    "Hello, world!";
 ```
 
 A  function definition  may take several  parameters.  (Here, `greet greeting name = ...`  is just a
 syntax sugar for `greet = \greeting -> \name -> ...`.)
 
 ```
-main = greet "Hello" "world";
+main =
+    greet "Hello" "world";
 
 greet greeting name =
     greeting ++ ", " ++ name ++ "!";
@@ -684,11 +686,14 @@ other definition, irrespective of their order.
 ```
 data Nat = Z | S Nat;
 
-main = $show (even (S (S Z))); -- Is two even?
+main =
+    $show (even (S (S Z))); -- Is two even?
 
-even n = case n of { Z -> true;  S m -> odd m };
+even n =
+    case n of { Z -> true; S m -> odd m };
 
-odd  n = case n of { Z -> false; S m -> even m };
+odd n =
+    case n of { Z -> false; S m -> even m };
 ```
 
 Since `main`  must returne  a string,  we use  `$show` to  convert the  boolean `true`  to `"true"`.
@@ -709,7 +714,8 @@ use a string literal as a field type, which is handy for primitive types,  as in
 ```
 data Result a = Success a | Failure "The error message" "The culprit";
 
-main = message (Failure "Index out of bounds" 42u64);
+main =
+    message (Failure "Index out of bounds" 42u64);
 
 message result =
     case result of {
@@ -736,7 +742,8 @@ Consider the following example:
 ```
 data Pair a = Pair a a;
 
-main = join (Pair "left" "right"); -- A pair of strings.
+main =
+    join (Pair "left" "right"); -- A pair of strings.
 
 join pair =
     case pair of { Pair _x x' -> _x ++ "--" ++ x' };
@@ -782,7 +789,8 @@ The parser rejects each of the following programs.
 The onely boolean values are `true` & `false`.
 
 ```
-main = $show (true == false);
+main =
+    $show (true == false);
 ```
 
 The suffix  of an  integer literal determines  its type.  The suffixes `u8`,  `u16`, `u32`,  & `u64`
@@ -791,7 +799,8 @@ widths, we use `i8`, `i16`, `i32`, & `i64`.  An unsigned $n$-bit integer ranges 
 a signed one from $-2^{n-1}$ to $2^{n-1}-1$, inclusively.
 
 ```
-main = $show -128i8 ++ " " ++ $show 255u8;
+main =
+    $show -128i8 ++ " " ++ $show 255u8;
 ```
 
 We may write integers in binary, octal, decimal, or hexadecimal notation. The prefixes `0b`, `0o`, &
@@ -799,28 +808,32 @@ We may write integers in binary, octal, decimal, or hexadecimal notation. The pr
 same unsigned 8-bit integer, namely `42u8`.
 
 ```
-main = $show (0b101010u8 + 0o52u8 + 42u8 + 0x2Au8);
+main =
+    $show (0b101010u8 + 0o52u8 + 42u8 + 0x2Au8);
 ```
 
 The suffix  `bigint` denotes a  signed integer of arbitrary  precision. For instance,  the following
 program prints the decimal representation of $-2^{64}$.
 
 ```
-main = $show -18446744073709551616bigint;
+main =
+    $show -18446744073709551616bigint;
 ```
 
 A character literal denotes an unsigned 8-bit integer.  We may expresse any byte by `\x` followed by
 two hexadecimal digits. For instance, `'\x41'` denotes `65u8`.
 
 ```
-main = $show ('A' == '\x41' && '\x41' == 65u8);
+main =
+    $show ('A' == '\x41' && '\x41' == 65u8);
 ```
 
 A  string is  an immutable  sequence of  bytes. The  following string  conteyns three  bytes, namely
 `65u8`, `0u8`, & `255u8`. A zero byte does not terminate it.
 
 ```
-main = $show ($length "A\x00\xFF");
+main =
+    $show ($length "A\x00\xFF");
 ```
 
 Onely printable ASCII characters may occur  verbatim in character & string literals. Both admit  the
@@ -828,7 +841,8 @@ Onely printable ASCII characters may occur  verbatim in character & string liter
 feed, vertical tab, form feed, & carriage return:
 
 ```
-main = $show ("\t\n\v\f\r" == "\x09\x0A\x0B\x0C\x0D");
+main =
+    $show ("\t\n\v\f\r" == "\x09\x0A\x0B\x0C\x0D");
 ```
 
 Internally, strings are implemented as persistent byte vectors.
@@ -850,14 +864,16 @@ The body of a lambda  extends as farre to the right as possible. In  the followi
 of the lambda is the entire expression `x ++ x`.
 
 ```
-main = (\x -> x ++ x) "ab";
+main =
+    (\x -> x ++ x) "ab";
 ```
 
 An inner lambda may shadow  a parameter of an outer one. Here, the inner `x` stands for `"B"`, while
 the `x` to the right of `++` stands for `"A"`.
 
 ```
-main = (\x -> (\x -> x) "B" ++ x) "A";
+main =
+    (\x -> (\x -> x) "B" ++ x) "A";
 ```
 
 A lambda  with several parameters abbreviates  nested lambdas: for instance,  `\x y -> x + y` stands
@@ -865,11 +881,14 @@ for  `\x -> \y -> x + y`.  By _partially applying_  `add` to `1u8`, we  obtaine 
 argument `\y -> 1u8 + y`, which we name `inc`.
 
 ```
-add = \x y -> x + y;
+add =
+    \x y -> x + y;
 
-inc = add 1u8;
+inc =
+    add 1u8;
 
-main = $show (inc 41u8);
+main =
+    $show (inc 41u8);
 ```
 
 Application associates to the left, i.e., `twice f x` means `(twice f) x`. We may pass a function as
@@ -877,9 +896,11 @@ an argument to  another function. For instance,  `twice` below takes the  partia
 `(+) 1u8` & applies it twice to `40u8`.
 
 ```
-twice f x = f (f x);
+twice f x =
+    f (f x);
 
-main = $show (twice ((+) 1u8) 40u8);
+main =
+    $show (twice ((+) 1u8) 40u8);
 ```
 
 We write `f $ x` for `f x`. Juxtaposition binds  more tightly than any infix operator; the operators
@@ -887,47 +908,58 @@ We write `f $ x` for `f x`. Juxtaposition binds  more tightly than any infix ope
 means `$show (double (20u8 + 1u8))`:
 
 ```
-double x = x + x;
+double x =
+    x + x;
 
-main = $show $ double $ 20u8 + 1u8;
+main =
+    $show $ double $ 20u8 + 1u8;
 ```
 
 We  write  `f . g` for  `\x -> f (g x)`, where `x` is  picked fresh.  Composition associates to  the
 right. The program below computes `$show (double (inc 20u8))`:
 
 ```
-inc x = x + 1u8;
+inc x =
+    x + 1u8;
 
-double x = x + x;
+double x =
+    x + x;
 
-main = $show . double . inc $ 20u8;
+main =
+    $show . double . inc $ 20u8;
 ```
 
 Ordinary application is  non-strict in its argument. Below we obtaine `"Hello!"`  without evaluating
 the argument of `ignore`; `_` stands for an unused parameter.
 
 ```
-ignore = \_ -> "Hello!";
+ignore =
+    \_ -> "Hello!";
 
-main = ignore $ $panic "The argument of `ignore` has been evaluated";
+main =
+    ignore $ $panic "The argument of `ignore` has been evaluated";
 ```
 
 In `f $! x`, we reduce `x` to WHNF before applying `f`. The  following program therefore panics even
 though `ignore` makes no use of its argument.
 
 ```
-ignore = \_ -> "Hello!";
+ignore =
+    \_ -> "Hello!";
 
-main = ignore $! $panic "The argument of `ignore` has been evaluated";
+main =
+    ignore $! $panic "The argument of `ignore` has been evaluated";
 ```
 
 The argument of `ignore` below is a  lambda with no captures.  Since we reach WHNF  without entering
 its body, the program correctly returnes `"Hello!"`.
 
 ```
-ignore = \_ -> "Hello!";
+ignore =
+    \_ -> "Hello!";
 
-main = ignore $! (\_ -> $panic "This body passed to `ignore` has been evaluated");
+main =
+    ignore $! (\_ -> $panic "This body passed to `ignore` has been evaluated");
 ```
 
 By our semantics, closures are strict in their  captures: in reducing a closure to WHNF, we evaluate
@@ -936,11 +968,14 @@ all its captures, transitively. In the program below, since  the lambda  returne
 `keep e` to `keep $! e`, causing the program to panic:
 
 ```
-ignore = \_ -> "Hello!";
+ignore =
+    \_ -> "Hello!";
 
-keep x = \_ -> x;
+keep x =
+    \_ -> x;
 
-main = ignore $! keep ($panic "The argument of `keep` has been evaluated");
+main =
+    ignore $! keep ($panic "The argument of `keep` has been evaluated");
 ```
 
 _The interpreter may omit the evaluation of a capture  whenever it can prove  that the program  will
@@ -951,7 +986,8 @@ semantics, this program  has no normal form. However, since `ignore` discards th
 program returnes `"Hello!"`, terminating normally:
 
 ```
-ignore = \_ -> "Hello!";
+ignore =
+    \_ -> "Hello!";
 
 main =
     let x = $panic "The captured variable `x` has been evaluated" in
@@ -966,7 +1002,8 @@ evaluate its  capture `g`, whose own capture `x` causes a panic. Under  normal-o
 program would have terminated with a string.
 
 ```
-ignore = \_ -> "Hello!";
+ignore =
+    \_ -> "Hello!";
 
 main =
     let x = $panic "The captured variable `x` has been evaluated" in
@@ -1036,7 +1073,9 @@ field of `Full`, so `main` returnes `"A"`.
 ```
 data Box a = Empty | Full a;
 
-main = let Full x = Full "A" in x;
+main =
+    let Full x = Full "A" in
+    x;
 ```
 
 The interpreter executes  the match onely when  the body demands one  of the variables bound  by the
@@ -1046,7 +1085,9 @@ replace `"Hello!"` by `x`, the match would fail immediately.)
 ```
 data Box a = Empty | Full a;
 
-main = let Full x = Empty in "Hello!";
+main =
+    let Full x = Empty in
+    "Hello!";
 ```
 
 A `case` expression is strict in its scrutinee. Below,  the interpreter must  match `Empty`  against
@@ -1055,7 +1096,8 @@ A `case` expression is strict in its scrutinee. Below,  the interpreter must  ma
 ```
 data Box a = Empty | Full a;
 
-main = case Empty of { Full x -> "Hello!" };
+main =
+    case Empty of { Full x -> "Hello!" };
 ```
 
 To select an arm of a `case` expression, the interpreter  needs to reduce the scrutinee to WHNF, but
@@ -1065,7 +1107,8 @@ no farther. In the program below, `x` matches  any value,  so the interpreter ca
 ```
 data Box a = Empty | Full a;
 
-main = case Full ($panic "Oops!") of { Full x -> "Hello!" };
+main =
+    case Full ($panic "Oops!") of { Full x -> "Hello!" };
 ```
 
 #### Syntactic Restrictions
@@ -1092,7 +1135,9 @@ zero;  `Cons` has arity  two. The parentheses make `List a` the type of  a singl
 ```
 data List a = Nil | Cons a (List a);
 
-main = let Cons x _ = Cons "A" Nil in x;
+main =
+    let Cons x _ = Cons "A" Nil in
+    x;
 ```
 
 A field may containe a function. Below, the sole  field of `Function` has type `a -> b`. The pattern
@@ -1101,7 +1146,9 @@ A field may containe a function. Below, the sole  field of `Function` has type `
 ```
 data Function a b = Function (a -> b);
 
-main = let Function f = Function $show in f 42u8;
+main =
+    let Function f = Function $show in
+    f 42u8;
 ```
 
 The interpreter  does not check  field values against  their declared  types. Below, both  fields of
@@ -1111,7 +1158,9 @@ expression `x ++ $show y` therefore returnes `"A1"`.
 ```
 data Pair a = Pair a a;
 
-main = let Pair x y = Pair "A" 1u8 in x ++ $show y;
+main =
+    let Pair x y = Pair "A" 1u8 in
+    x ++ $show y;
 ```
 
 We  may partially  apply a  constructor.  In the  program below,  `Pair "A"`  is a  function of  one
@@ -1121,9 +1170,12 @@ binds `x` to `"A"` & `y` to `"B"`, so `main` returnes `"AB"`.
 ```
 data Pair a = Pair a a;
 
-withA = Pair "A";
+withA =
+    Pair "A";
 
-main = let Pair x y = withA "B" in x ++ y;
+main =
+    let Pair x y = withA "B" in
+    x ++ y;
 ```
 
 A constructor  is non-strict  in its  fields. Below,  `first` returnes  `"A"` without  demanding the
@@ -1132,9 +1184,12 @@ second field of `Pair`, so the program does not panic.
 ```
 data Pair a = Pair a a;
 
-first p = let Pair x _ = p in x;
+first p =
+    let Pair x _ = p in
+    x;
 
-main = first (Pair "A" ($panic "The second field of `Pair` has been evaluated"));
+main =
+    first (Pair "A" ($panic "The second field of `Pair` has been evaluated"));
 ```
 
 A constructor  captures the free  variables of its fields  & is strict  in its captures.  Below, the
@@ -1145,11 +1200,15 @@ panics, even though `first` ignores the second field.
 ```
 data Pair a = Pair a a;
 
-first p = let Pair x _ = p in x;
+first p =
+    let Pair x _ = p in
+    x;
 
-withA = Pair "A";
+withA =
+    Pair "A";
 
-main = first (withA ($panic "The argument of `withA` has been evaluated"));
+main =
+    first (withA ($panic "The argument of `withA` has been evaluated"));
 ```
 
 The parser accepts the  program below. However, since `Box "A"` is fully  applied, the program fails
@@ -1158,7 +1217,8 @@ when the interpreter tries to apply it to `"B"`.
 ```
 data Box a = Box a;
 
-main = Box "A" "B";
+main =
+    Box "A" "B";
 ```
 
 #### Syntactic Restrictions
@@ -1177,14 +1237,16 @@ The two branches  may have different types.  Below, `not true` returnes `false`,
 selects the `else` branch, with `main` returning `"Hello!"`.
 
 ```
-main = if not true then 0u8 else "Hello!";
+main =
+    if not true then 0u8 else "Hello!";
 ```
 
 The condition must  be a boolean. The parser accepts  the program below, but evaluation  of the `if`
 expression fails because `0u8` is an integer.
 
 ```
-main = if 0u8 then "A" else "B";
+main =
+    if 0u8 then "A" else "B";
 ```
 
 The operators `&&` & `||` _short-circuit_. The interpreter  evaluates the left operand first & skips
@@ -1194,21 +1256,24 @@ The expression `x && y` means  `if x then y else false`. Below, the left operand
 interpreter skips `$panic`, with `main` returning `"false"`.
 
 ```
-main = $show (false && $panic "The right operand of `&&` has been evaluated");
+main =
+    $show (false && $panic "The right operand of `&&` has been evaluated");
 ```
 
 The expression  `x || y` means `if x then true else y`.  Below, the left  operand is `true`,  so the
 interpreter skips `$panic`, with `main` returning `"true"`.
 
 ```
-main = $show (true || $panic "The right operand of `||` has been evaluated");
+main =
+    $show (true || $panic "The right operand of `||` has been evaluated");
 ```
 
 Onely the  left operand of  `&&` or `||`  must be  a boolean. In  the program below,  both operators
 returne their right operands, so `main` returnes `"AB"`.
 
 ```
-main = (true && "A") ++ (false || "B");
+main =
+    (true && "A") ++ (false || "B");
 ```
 
 On booleans, `&`, `|`, & `^` denote conjunction, disjunction, & exclusive disjunction, respectively.
@@ -1216,7 +1281,8 @@ All three operators are strict in both operands.  Below, the interpreter evaluat
 of `&` even though the left one is `false`.
 
 ```
-main = $show (false & $panic "The right operand of `&` has been evaluated");
+main =
+    $show (false & $panic "The right operand of `&` has been evaluated");
 ```
 
 #### Syntactic Restrictions
@@ -1315,7 +1381,8 @@ The unary  operators `not` and `negate` precede their operands. In the program  
 returnes `-42i8`, which `$show` converts to `"-42"`.
 
 ```
-main = $show (negate 42i8);
+main =
+    $show (negate 42i8);
 ```
 
 We may enclose  a binary operator in  parentheses to use it  as a function. For  instance, `(-) x y`
@@ -1323,9 +1390,11 @@ means `x - y`.  Below, `(-) 10u8` fixes the  left operand of  `-` at `10u8`, so 
 `10u8 - 3u8`, with `main` returning `"7"`.
 
 ```
-fromTen = (-) 10u8;
+fromTen =
+    (-) 10u8;
 
-main = $show (fromTen 3u8);
+main =
+    $show (fromTen 3u8);
 ```
 
 We may  likewise write  `($)` & `($!)`  for the  two application operators.  This notation  does not
@@ -1335,16 +1404,19 @@ We may also pass an operator as an argument. In the program below, `f` stands fo
 means `x ++ y`, with `main` returning `"AB"`.
 
 ```
-apply f x y = f x y;
+apply f x y =
+    f x y;
 
-main = apply (++) "A" "B";
+main =
+    apply (++) "A" "B";
 ```
 
 Parentheses preserve  the short-circuiting  behaviour of  `&&` &  `||`. Below,  the left  operand of
 `(&&)` is `false`, so the interpreter skips the right operand.
 
 ```
-main = $show ((&&) false ($panic "The right operand of `&&` has been evaluated"));
+main =
+    $show ((&&) false ($panic "The right operand of `&&` has been evaluated"));
 ```
 
 An _intrinsic_ is a built-in function whose name begins  with `$`. Each intrinsic takes one, two, or
@@ -1354,7 +1426,8 @@ Below, `$show` takes one  argument; `$max` takes two. The `$` between them denot
 `main` returning the value of `$show ($max 17u8 42u8)`.
 
 ```
-main = $show $ $max 17u8 42u8;
+main =
+    $show $ $max 17u8 42u8;
 ```
 
 We may also partially apply an intrinsic. Below, `$insert8`  takes a string, a zero-based index, & a
@@ -1362,9 +1435,11 @@ byte. The definition of `insertMiddle` supplies the first  two arguments. Passin
 inserts it between `'A'` & `'C'`, with `main` returning `"ABC"`.
 
 ```
-insertMiddle = $insert8 "AC" 1u64;
+insertMiddle =
+    $insert8 "AC" 1u64;
 
-main = insertMiddle 'B';
+main =
+    insertMiddle 'B';
 ```
 
 #### Syntactic Restrictions
@@ -1397,14 +1472,16 @@ than any operator in a row beneath it.
 Below, the parser groups the argument of `$show` as `2u8 + (3u8 * 4u8)`, so `main` returnes `"14"`.
 
 ```
-main = $show (2u8 + 3u8 * 4u8);
+main =
+    $show (2u8 + 3u8 * 4u8);
 ```
 
 We may use parentheses to change the grouping. In the  program below, the left operand of `*` is the
 sum `2u8 + 3u8`, so `main` returnes `"20"`.
 
 ```
-main = $show ((2u8 + 3u8) * 4u8);
+main =
+    $show ((2u8 + 3u8) * 4u8);
 ```
 
 When two operators have the same precedence,  their _associativity_ determines how the parser groups
@@ -1412,14 +1489,16 @@ their operands. Subtraction associates  to the left. In the program  below, `10u
 `(10u8 - 3u8) - 2u8`, so `main` returnes `"5"`.
 
 ```
-main = $show (10u8 - 3u8 - 2u8);
+main =
+    $show (10u8 - 3u8 - 2u8);
 ```
 
 The operators `$` & `$!`  associate to the right. Thus, the parser groups  the applications below as
 `$show $ (negate $! 5i8)`, with `main` returning `"-5"`.
 
 ```
-main = $show $ negate $! 5i8;
+main =
+    $show $ negate $! 5i8;
 ```
 
 Comparisons & ranges are _non-associative_. We must enclose  a comparison in parentheses if it is an
@@ -1429,7 +1508,8 @@ To test whether  `2u8` lies strictly between `1u8` &  `3u8`, we may join two  co
 Below, both comparisons returne `true`.
 
 ```
-main = $show (1u8 < 2u8 && 2u8 < 3u8);
+main =
+    $show (1u8 < 2u8 && 2u8 < 3u8);
 ```
 
 #### Syntactic Restrictions
@@ -1465,7 +1545,8 @@ of arbitrary precision must fit in a signed 32-bit integer.
 Below, `12bigint << -2bigint` returnes `3bigint`.
 
 ```
-main = $show (12bigint << -2bigint);
+main =
+    $show (12bigint << -2bigint);
 ```
 
 The intrinsics  below preserve the type  of their argument,  save that `$length` always  returnes an
@@ -1509,7 +1590,8 @@ Strings are ordered lexicographically  by unsigned-byte value. Below, `"car"` is
 `"cart"`, so `$min` returnes `"car"`.
 
 ```
-main = $min "car" "cart";
+main =
+    $min "car" "cart";
 ```
 
 The result of `$strcmp x y` is a signed 64-bit integer.  It is negative if `x` precedes `y`, zero if
@@ -1519,14 +1601,16 @@ Below, the first unequal bytes are `'A'` & `'C'`.  Since their values are $65$ &
 `$strcmp` returnes their difference, `-2i64`.
 
 ```
-main = $show ($strcmp "A" "C");
+main =
+    $show ($strcmp "A" "C");
 ```
 
 The interpreter does not  implicitly convert integers to a common type.  Below, the comparison fails
 because `1u8` & `1u16` have different types.
 
 ```
-main = $show (1u8 == 1u16);
+main =
+    $show (1u8 == 1u16);
 ```
 
 We  write `$oftype x y` to  convert `y` to  the  type of `x`, with  the interpreter evaluating  both
@@ -1543,14 +1627,16 @@ In the  program below, `$oftype 0u16 1u8` returnes  `1u16`. The two  operands of
 same type & value, so `main` returnes `"true"`.
 
 ```
-main = $show ($oftype 0u16 1u8 == 1u16);
+main =
+    $show ($oftype 0u16 1u8 == 1u16);
 ```
 
 If the value is out  of range for the target type, the interpreter  panics. Below, $256$ exceeds the
 greatest unsigned 8-bit integer, namely $255$.
 
 ```
-main = $show ($oftype 0u8 256u16);
+main =
+    $show ($oftype 0u8 256u16);
 ```
 
 The intrinsic  `$show` converts an  integer to its decimal  representation, `false` to  `"false"`, &
@@ -1560,7 +1646,8 @@ The intrinsic  `$chr` converts an unsigned  8-bit integer to  a string conteynin
 Below, `$show 65u8` returnes `"65"`; `$chr 65u8` returnes `"A"`.
 
 ```
-main = $show 65u8 ++ " " ++ $chr 65u8;
+main =
+    $show 65u8 ++ " " ++ $chr 65u8;
 ```
 
 #### Syntactic Restrictions
@@ -1577,14 +1664,16 @@ from the  left. Below, `"ABCD" @ 1u64` selects  the second byte,  `'B'`, whose v
 intrinsic `$chr` converts this byte to the one-byte string `"B"`.
 
 ```
-main = $chr ("ABCD" @ 1u64);
+main =
+    $chr ("ABCD" @ 1u64);
 ```
 
 On an  integer, `@` tests whether  the selected bit  is set. Bit  $0$  is the least-significant bit.
 Below, bit $1$ is set, so `main` returnes `"true"`.
 
 ```
-main = $show (0b1010u8 @ 1u64);
+main =
+    $show (0b1010u8 @ 1u64);
 ```
 
 We write `x @@ r` for the _slice_ of a string or  integer `x` selected by the _range_ `r`. The slice
@@ -1594,7 +1683,9 @@ The range `i .. j` starts at `i` & stops just  before `j`. The range `i ..= j` i
 Below, `r` selects the bytes `'B'` & `'C'`.
 
 ```
-main = let r = 1u64 .. 3u64 in "ABCD" @@ r;
+main =
+    let r = 1u64 .. 3u64 in
+    "ABCD" @@ r;
 ```
 
 An omitted lower bound stands for zero. Without an upper  bound, a slice extends to the last byte of
@@ -1619,7 +1710,8 @@ Below, all eight  bits of `-1i8` are set. The  slice consists of the four  most-
 its value is `0b00001111i8`, i.e., `15i8`.
 
 ```
-main = $show (-1i8 @@ (4u64 ..));
+main =
+    $show (-1i8 @@ (4u64 ..));
 ```
 
 With an  upper bound,  `@@` interprets  the selected bits  of an  arbitrary-precision integer  as an
@@ -1634,7 +1726,8 @@ for a string &  zero for an integer. The interpreter  panics if an index or rang
 Below, `..=` includes the out-of-bounds index $4$.
 
 ```
-main = "ABCD" @@ (1u64 ..= 4u64);
+main =
+    "ABCD" @@ (1u64 ..= 4u64);
 ```
 
 #### Syntactic Restrictions
@@ -1678,7 +1771,8 @@ key s =
     let i = $strchr s '=' in
     if i == -1i64 then s else s @@ (.. $oftype 0u64 i);
 
-main = key "name=Ada";
+main =
+    key "name=Ada";
 ```
 
 #### Syntactic Restrictions
@@ -1696,7 +1790,8 @@ Indices count elements from zero. Each 16-bit integer  occupies two bytes, so at
 `$read16` thus returnes `0x0100u16`; `main` returnes `"256"`.
 
 ```
-main = $show ($read16 "\x01\x00\x00\x01" 1u64);
+main =
+    $show ($read16 "\x01\x00\x00\x01" 1u64);
 ```
 
 The interpreter  panics if  `$make8`, `$make16`,  `$make32`, or  `$make64` would  produce more  than
@@ -1732,7 +1827,8 @@ standard error & exits with status $1$. The intrinsic `$panic` takes a string as
 the interpreter prints `Panic: User panic: "Stop"`.
 
 ```
-main = $panic "Stop";
+main =
+    $panic "Stop";
 ```
 
 A program  _fails_ when  its behaviour  is undefined. To  see how  a failure  differs from  a panic,
@@ -1740,7 +1836,8 @@ consider the  two additions  below.  In the first,  `255u8` plus `1u8` is $256$,
 greatest unsigned 8-bit integer, so the interpreter _panics_:
 
 ```
-main = $show (255u8 + 1u8);
+main =
+    $show (255u8 + 1u8);
 ```
 
 Below, the  operands of `+` now have different  types, so the addition _fails_ instead.  The current
@@ -1748,7 +1845,8 @@ interpreter reports this type error  with the prefix  `Panic:`,  though  the  pr
 diagnostic may change without notice.
 
 ```
-main = $show (255u8 + 1u16);
+main =
+    $show (255u8 + 1u16);
 ```
 
 Note that we  intentionally  did not specifie  panics in  the interaction-net formalisme -- they are
