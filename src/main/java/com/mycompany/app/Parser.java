@@ -663,7 +663,7 @@ public final class Parser {
             if (!text.endsWith(suffix)) {
                 throw new IllegalStateException(
                         String.format(
-                                "Unrecognized big integer literal: `%s`",
+                                "Unrecognized big-integer literal: `%s`",
                                 StringEscapeUtils.escapeJava(text)));
             }
             final var i = text.substring(0, text.length() - suffix.length());

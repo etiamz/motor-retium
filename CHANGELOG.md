@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## unreleased
 
+### Fixed
+
+ - The interpreter now  panics instead  of failing  with an unhandled exception  when a  big-integer
+   operation overflows $(-2^{2^{31}-1}, 2^{2^{31}-1})$.
+
 ## 0.1.0 - 2026-12-15
 
 ### Added

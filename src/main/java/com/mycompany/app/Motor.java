@@ -418,7 +418,7 @@ public final class Motor {
             } catch (final CheckedInteger.OutOfRange e) {
                 panic("Out of range: %s", Primitives.describe(e.ty));
             } catch (final MyBigInteger.OutOfRange e) {
-                panic("Out of big integer range");
+                panic("Out of big-integer range");
             }
         }
 
@@ -548,7 +548,7 @@ public final class Motor {
             } catch (final CheckedInteger.OutOfRange e) {
                 panic("Out of range: %s", Primitives.describe(e.ty));
             } catch (final MyBigInteger.OutOfRange e) {
-                panic("Out of big integer range");
+                panic("Out of big-integer range");
             } catch (final MyString.LengthTooBig e) {
                 panic("Length out of bounds: %s", op.describe());
             } catch (final Primitives.IndexOutOfBounds e) {
@@ -1531,6 +1531,14 @@ public final class Motor {
         }
 
         private void interact() {
+            try {
+                interactAux();
+            } catch (final MyBigInteger.OutOfRange e) {
+                panic("Out of big-integer range");
+            }
+        }
+
+        private void interactAux() {
             final ANot not = this;
             final Agent data = not.a.chase();
             switch (data) {

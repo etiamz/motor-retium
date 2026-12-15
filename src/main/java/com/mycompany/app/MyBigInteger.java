@@ -2,6 +2,7 @@ package com.mycompany.app;
 
 import com.mycompany.app.CheckedInteger.IntegerTy;
 import java.math.BigInteger;
+import java.util.function.Supplier;
 
 public final class MyBigInteger {
     @SuppressWarnings("serial")
@@ -113,29 +114,27 @@ public final class MyBigInteger {
     }
 
     public MyBigInteger add(final MyBigInteger other) {
-        return new MyBigInteger(this.value.add(other.value));
+        return checked(() -> new MyBigInteger(this.value.add(other.value)));
     }
 
     public MyBigInteger subtract(final MyBigInteger other) {
-        return new MyBigInteger(this.value.subtract(other.value));
+        return checked(() -> new MyBigInteger(this.value.subtract(other.value)));
     }
 
     public MyBigInteger multiply(final MyBigInteger other) {
-        return new MyBigInteger(this.value.multiply(other.value));
+        return checked(() -> new MyBigInteger(this.value.multiply(other.value)));
     }
 
     public MyBigInteger divide(final MyBigInteger other) {
-        ensure(other.value.signum() != 0);
-        return new MyBigInteger(this.value.divide(other.value));
+        return checked(() -> new MyBigInteger(this.value.divide(other.value)));
     }
 
     public MyBigInteger remainder(final MyBigInteger other) {
-        ensure(other.value.signum() != 0);
-        return new MyBigInteger(this.value.remainder(other.value));
+        return checked(() -> new MyBigInteger(this.value.remainder(other.value)));
     }
 
     public MyBigInteger not() {
-        return new MyBigInteger(this.value.not());
+        return checked(() -> new MyBigInteger(this.value.not()));
     }
 
     public boolean at(final long index) {
@@ -180,35 +179,23 @@ public final class MyBigInteger {
     }
 
     public MyBigInteger or(final MyBigInteger other) {
-        return new MyBigInteger(this.value.or(other.value));
+        return checked(() -> new MyBigInteger(this.value.or(other.value)));
     }
 
     public MyBigInteger and(final MyBigInteger other) {
-        return new MyBigInteger(this.value.and(other.value));
+        return checked(() -> new MyBigInteger(this.value.and(other.value)));
     }
 
     public MyBigInteger xor(final MyBigInteger other) {
-        return new MyBigInteger(this.value.xor(other.value));
+        return checked(() -> new MyBigInteger(this.value.xor(other.value)));
     }
 
     public MyBigInteger shiftLeft(final MyBigInteger n) {
-        final int shift;
-        try {
-            shift = n.value.intValueExact();
-        } catch (final ArithmeticException e) {
-            throw new OutOfRange();
-        }
-        return new MyBigInteger(this.value.shiftLeft(shift));
+        return checked(() -> new MyBigInteger(this.value.shiftLeft(n.value.intValueExact())));
     }
 
     public MyBigInteger shiftRight(final MyBigInteger n) {
-        final int shift;
-        try {
-            shift = n.value.intValueExact();
-        } catch (final ArithmeticException e) {
-            throw new OutOfRange();
-        }
-        return new MyBigInteger(this.value.shiftRight(shift));
+        return checked(() -> new MyBigInteger(this.value.shiftRight(n.value.intValueExact())));
     }
 
     @Override
@@ -229,6 +216,14 @@ public final class MyBigInteger {
 
     private static <T> T fail() {
         throw new OutOfRange();
+    }
+
+    private static <T> T checked(final Supplier<T> f) {
+        try {
+            return f.get();
+        } catch (final ArithmeticException e) {
+            throw new OutOfRange();
+        }
     }
 
     private static class Parsing {
