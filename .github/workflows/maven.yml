@@ -36,6 +36,9 @@ jobs:
       - name: Build with Maven
         run: mvn clean package
 
+      - name: Test the language primitives
+        run: ./command/test_primitives.py
+
       - name: Test addition-chain search
         timeout-minutes: 2
         run: ./test_chain_search.py
