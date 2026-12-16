@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+     width="800" height="498" viewBox="0 0 800 498" role="img" aria-labelledby="title">
+  <title id="title">Two Orders of Events</title>
+  <style>
+    text { fill: #172d37; text-anchor: middle; font: 24px Georgia, "Times New Roman", serif; }
+    .heading { font: bold 20px Arial, sans-serif; text-anchor: start; }
+    .rule { stroke: #234565; opacity: 0.5; }
+    .first { color: #704889; }
+    .second { color: #985004; }
+    .task { fill: currentColor; font: bold 20px Arial, sans-serif; }
+    .action { fill: currentColor; font: 19px Arial, sans-serif; }
+    .var { font: italic 22px Georgia, "Times New Roman", serif; }
+    .track { fill: none; stroke: currentColor; stroke-width: 2.8; }
+    .wait { stroke-dasharray: 7 6; }
+    .delay { stroke-dasharray: 0 7; stroke-linecap: round; }
+  </style>
+
+  <rect class="background" width="100%" height="100%" fill="#fff"/>
+  <text class="heading" x="34" y="48">Two Orders of Events</text>
+  <path class="rule" d="M34 60 H766" stroke-width="1.1"/>
+  <text x="400" y="286"><tspan font-style="italic">vs.</tspan></text>
+
+  <defs>
+    <circle id="event" r="5.5" fill="currentColor"/>
+    <path id="arrow" fill="currentColor" d="M758 0 l-12 -6 v12 Z"/>
+    <g id="owner" class="first">
+      <text class="task" x="72" y="7">Task <tspan font-style="italic">A</tspan></text>
+      <path class="track" d="M128 0 H748"/>
+      <use xlink:href="#arrow"/>
+      <use xlink:href="#event" x="201"/>
+      <use xlink:href="#event" x="390"/>
+      <use xlink:href="#event" x="580"/>
+      <text class="action" x="201" y="-17">claims the duplicator</text>
+      <text class="action" x="390" y="-17">reconnects <tspan class="var">z</tspan><tspan dy="5" font-size="15">1</tspan><tspan dx="6" dy="-5">&amp;</tspan><tspan dx="6" class="var">z</tspan><tspan dy="5" font-size="15">2</tspan></text>
+      <text class="action" x="580" y="-17">completes the future</text>
+    </g>
+    <g id="reader" class="second">
+      <text class="task" x="72" y="7">Task <tspan font-style="italic">B</tspan></text>
+      <use xlink:href="#arrow"/>
+    </g>
+  </defs>
+
+  <use xlink:href="#owner" y="123"/>
+  <use xlink:href="#reader" y="189"/>
+  <g class="second">
+    <path class="track" d="M128 189 H290 M636 189 H748"/>
+    <path class="track wait" d="M290 189 H580"/>
+    <path class="track delay" d="M580 189 H636"/>
+    <use xlink:href="#event" x="290" y="189"/>
+    <use xlink:href="#event" x="636" y="189"/>
+    <text class="action" x="290" y="219">reaches the duplicator</text>
+    <text class="action" x="435" y="175">awaits the future</text>
+    <text class="action" x="636" y="219">resumes</text>
+  </g>
+
+  <use xlink:href="#owner" y="371"/>
+  <use xlink:href="#reader" y="437"/>
+  <g class="second">
+    <path class="track" d="M128 437 H748"/>
+    <use xlink:href="#event" x="430" y="437"/>
+    <use xlink:href="#event" x="538" y="437"/>
+    <text class="action" x="430" y="467">follows <tspan class="var">z</tspan><tspan dy="5" font-size="15">2</tspan></text>
+    <text class="action" x="538" y="467">proceeds</text>
+  </g>
+</svg>

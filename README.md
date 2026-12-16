@@ -629,6 +629,38 @@ particular,  the  onely further  synchronization  within  the  net  consists of 
 accesses, whereby  all  tasks see changes to the wiring. Thus, to redirect  consumer `a` to producer
 `b` is as simple as `a.producer = b;`.
 
+One might aske why  we need `volatile` accesses at all, given that task _B_ awaits the future before
+resuming  its search at  the second  output $z_2$.  Consider the following two  possible  orders  of
+events, where time flows from left to right:
+
+<div align="center">
+  <a href="figures/parallelism/arrival.svg">
+    <img src="figures/parallelism/arrival.svg" width="600" alt="Two possible orders of events" />
+  </a>
+</div>
+
+In the latter case, _B_ never encounters the  duplicator, so it is entirely unaware of the existence
+of the future. Suppose now  that _A_ duplicates a constructor $K$ of arity  two. Both field ports of
+the fresh constructor are initially  disconnected; _A_ connects them to the outputs of the two fresh
+duplicators, then reconnects $z_2$ to the constructor itself.
+
+In the following  figure, on the left  we see the net  as wired by _A_,  while on the right what _B_
+may observe once _A_ has wired all the ports.  When _B_ reaches $K$ at $z_2$, it sees neither of the
+wires connecting its  fields to the duplicators,  because without `volatile`  synchronization, those
+changes may simply not be published yet:
+
+<div align="center">
+  <a href="figures/parallelism/disconnected-fields.svg">
+    <img src="figures/parallelism/disconnected-fields.svg" width="600" alt="A constructor with disconnected fields" />
+  </a>
+</div>
+
+Were  _B_ now to  demand either  field, it  would  simply find  no wire  to follow. To preclude this
+possibility, we (1) reconnect the outputs $z_1$  & $z_2$ onely after  the other wiring is completed,
+and (2)  make  `volatile` both  the write  whereby _A_ reconnects  $z_2$ (so that _A_ also publishes
+that  completed wiring) &   the read  whereby  _B_ follows the  wire at  $z_2$  (so that  _B_,  upon
+reaching $K$ at $z_2$, sees those changes too).
+
 Finally, heartbeat  scheduling [^heartbeat-scheduling] is used to control  the rate of parallel-task
 promotion. Suppose that an agent such as $\mathsf{@!}$  demands both operands. If neither operand is
 in WHNF yet,  we put the right  one aside & proceed  with the left. Each  task keeps a queue  of the

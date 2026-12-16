@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+     width="800" height="485" viewBox="0 0 800 485" role="img" aria-labelledby="title">
+  <title id="title">Disconnected Fields</title>
+  <style>
+    text { fill: #172d37; text-anchor: middle; font: 24px Georgia, "Times New Roman", serif; }
+    .heading { font: bold 20px Arial, sans-serif; text-anchor: start; }
+    .var { font-style: italic; }
+    .rule { stroke: #234565; opacity: 0.5; }
+    .agent { fill: #c9d8e6; stroke: #3c73a5; }
+    .positive { color: #096931; }
+    .negative { color: #b51c24; }
+    .port { fill: currentColor; stroke: currentColor; stroke-width: 1.8; }
+    .tip { stroke-width: 2.4; }
+    .sign { stroke: white; stroke-width: 2.2; }
+    .wire { fill: none; stroke: #234565; stroke-linecap: round; }
+    .arrow { fill: #234565; }
+    .first { color: #704889; }
+    .second { color: #985004; }
+    .demand { fill: none; stroke: currentColor; stroke-width: 2.8; stroke-dasharray: 7 6; }
+    .task { fill: currentColor; font: bold 20px Arial, sans-serif; }
+  </style>
+
+  <rect class="background" width="100%" height="100%" fill="#fff"/>
+  <text class="heading" x="34" y="48">Disconnected Fields</text>
+  <path class="rule" d="M34 60 H766 M400 86 V458" stroke-width="1.1"/>
+
+  <defs>
+    <g id="positive" class="positive">
+      <circle class="port" r="8"/>
+      <path class="sign" d="M-4.3 0 H4.3 M0 -4.3 V4.3"/>
+    </g>
+    <g id="negative" class="negative">
+      <circle class="port" r="8"/>
+      <path class="sign" d="M-4.3 0 H4.3"/>
+    </g>
+    <g id="positive-tip" class="positive">
+      <circle class="port tip" r="8.5"/>
+      <path class="sign" d="M-4.5 0 H4.5 M0 -4.5 V4.5"/>
+    </g>
+    <g id="negative-tip" class="negative">
+      <circle class="port tip" r="8.5"/>
+      <path class="sign" d="M-4.5 0 H4.5"/>
+    </g>
+    <path id="arrow" class="arrow" d="M0 -5 l-5 9 h10 Z"/>
+    <path id="triangle" class="agent" d="M0 0 L72 56 Q81 67 67 67 H-67 Q-81 67 -72 56 Z"/>
+    <g id="constructor">
+      <path class="wire" d="M0 188 V147"/>
+      <use xlink:href="#arrow" y="148"/>
+      <use xlink:href="#triangle" y="188"/>
+      <use xlink:href="#positive-tip" y="188"/>
+      <use xlink:href="#negative" x="-41" y="255"/>
+      <use xlink:href="#negative" x="41" y="255"/>
+      <text class="var" y="239">K</text>
+    </g>
+    <g id="duplicator">
+      <path class="wire" d="M0 414 V444"/>
+      <use xlink:href="#arrow" y="433"/>
+      <use xlink:href="#triangle" transform="translate(0 414) scale(1 -1)"/>
+      <use xlink:href="#negative-tip" y="414"/>
+      <use xlink:href="#positive" x="-41" y="347"/>
+      <use xlink:href="#positive" x="41" y="347"/>
+      <text y="378">dup<tspan dx="1" dy="6" font-size="18" font-style="italic">ℓ</tspan></text>
+    </g>
+    <g id="net">
+      <text x="-89" y="130"><tspan class="var">z</tspan><tspan dy="6" font-size="17">1</tspan></text>
+      <text x="89" y="130"><tspan class="var">z</tspan><tspan dy="6" font-size="17">2</tspan></text>
+      <path class="wire" d="M-130 255 V347 M-48 255 V266 C-48 301 48 301 48 336 V347"/>
+      <use xlink:href="#constructor" x="-89"/>
+      <use xlink:href="#constructor" x="89"/>
+      <use xlink:href="#duplicator" x="-89"/>
+      <use xlink:href="#duplicator" x="89"/>
+      <text x="-89" y="466"><tspan class="var">f</tspan><tspan dy="6" font-size="17">1</tspan></text>
+      <text x="89" y="466"><tspan class="var">f</tspan><tspan dy="6" font-size="17">2</tspan></text>
+    </g>
+  </defs>
+
+  <g stroke-linejoin="round" stroke-width="2.4">
+    <g class="first" transform="translate(214 0)">
+      <text class="task" y="101">Task <tspan font-style="italic">A</tspan></text>
+      <path class="wire" d="M130 255 V347 M48 255 V266 C48 301 -48 301 -48 336 V347"/>
+      <use xlink:href="#net"/>
+    </g>
+    <g class="second" transform="translate(586 0)">
+      <text class="task" y="101">Task <tspan font-style="italic">B</tspan></text>
+      <use xlink:href="#net"/>
+      <path class="demand" d="M114 145 V175"/>
+      <path fill="currentColor" d="M114 185 l-6 -12 h12 Z"/>
+    </g>
+  </g>
+</svg>
