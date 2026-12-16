@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## unreleased
 
+## 0.2.0 - 2026-12-16
+
 ### Fixed
 
  - The interpreter now  panics instead  of failing  with an unhandled exception  when a  big-integer
