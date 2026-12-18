@@ -2,9 +2,6 @@ package com.mycompany.app.passes;
 
 import com.mycompany.app.Program;
 import com.mycompany.app.Term;
-import io.vavr.collection.HashMap;
-import io.vavr.collection.HashSet;
-import io.vavr.collection.Set;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -50,14 +47,14 @@ public final class StrictnessAnalyzer {
 
     // Limiting demand summaries to 64 positions keeps the fixed point finite even for functions
     // that returne themselves.
-    private record Summary(Set<String> demand, long strictParameters) {
+    private record Summary(io.vavr.collection.Set<String> demand, long strictParameters) {
         public Summary intersect(final Summary other) {
             return new Summary(
                     demand.intersect(other.demand),
                     strictParameters & other.strictParameters);
         }
 
-        public Summary demanding(final Set<String> additional) {
+        public Summary demanding(final io.vavr.collection.Set<String> additional) {
             return new Summary(demand.union(additional), strictParameters);
         }
 
@@ -70,9 +67,9 @@ public final class StrictnessAnalyzer {
         }
     }
 
-    private record Locals(HashMap<String, Long> bindings) {
+    private record Locals(io.vavr.collection.HashMap<String, Long> bindings) {
         public Locals() {
-            this(HashMap.empty());
+            this(io.vavr.collection.HashMap.empty());
         }
 
         public long lookup(final String x) {
@@ -92,7 +89,7 @@ public final class StrictnessAnalyzer {
         }
     }
 
-    private static Set<String> computeDemand(
+    private static io.vavr.collection.Set<String> computeDemand(
             final Map<String, Long> phi,
             final Term term,
             final Locals locals) {
@@ -111,8 +108,10 @@ public final class StrictnessAnalyzer {
             final Term term,
             final Locals locals) {
         return switch (term) {
-            case Term.Reference(var name) -> new Summary(HashSet.empty(), phi.get(name));
-            case Term.Variable(var x) -> new Summary(HashSet.of(x), locals.lookup(x));
+            case Term.Reference(var name) ->
+                new Summary(io.vavr.collection.HashSet.empty(), phi.get(name));
+            case Term.Variable(var x) ->
+                new Summary(io.vavr.collection.HashSet.of(x), locals.lookup(x));
             case Term.Lambda(var x, var t) -> {
                 final var body = summarize(phi, t, locals.shadow(x));
                 final long positions = (body.strictParameters << 1)
@@ -120,7 +119,9 @@ public final class StrictnessAnalyzer {
                 // Unlike normal-order reduction, our closures are strict in captures. (The engine
                 // is however free to skip evaluation of a capture, depending on when the closure is
                 // applied during the course of reduction.)
-                yield new Summary(HashSet.ofAll(term.freeVariables()), positions);
+                yield new Summary(
+                        io.vavr.collection.HashSet.ofAll(term.freeVariables()),
+                        positions);
             }
             case Term.Let(var x, var e, var t) -> {
                 final var value = summarize(phi, e, locals);
@@ -170,9 +171,9 @@ public final class StrictnessAnalyzer {
             case Term.Or(var t1, var _) -> new Summary(computeDemand(phi, t1, locals), 0L);
             case Term.Range(var t1, var t2, var _) -> {
                 final var start = t1.map(t -> computeDemand(phi, t, locals))
-                        .orElseGet(HashSet::empty);
+                        .orElseGet(io.vavr.collection.HashSet::empty);
                 final var end = t2.map(t -> computeDemand(phi, t, locals))
-                        .orElseGet(HashSet::empty);
+                        .orElseGet(io.vavr.collection.HashSet::empty);
                 yield new Summary(start.union(end), 0L);
             }
             case Term.StrictOp1(var _, var t) -> new Summary(computeDemand(phi, t, locals), 0L);
@@ -188,12 +189,12 @@ public final class StrictnessAnalyzer {
                     throw new IllegalStateException("Constructors must be already saturated");
                 }
                 // Just like with lambdas, we treat constructors as strict in captures.
-                yield new Summary(HashSet.ofAll(term.freeVariables()), 0L);
+                yield new Summary(io.vavr.collection.HashSet.ofAll(term.freeVariables()), 0L);
             }
             case Term.Operator _ ->
                 throw new IllegalStateException("Operators must be already saturated");
             case Term.BooleanLiteral _,Term.IntegerLiteral _,Term.BigIntegerLiteral _,Term.StringLiteral _ ->
-                new Summary(HashSet.empty(), 0L);
+                new Summary(io.vavr.collection.HashSet.empty(), 0L);
         };
     }
 
