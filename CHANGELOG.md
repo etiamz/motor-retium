@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## unreleased
 
+### Changed
+
+ - The  compiler now  computes  strict parameters  compositionally  as part  of  each term's  demand
+   summary, rather than peeling off consecutive lambdas syntactically.  The effect of this change is
+   that it lets the analyzer  propagate strict  parameters through  aliases, `let`-bindings, partial
+   applications, & mutually exclusive branches.
+
 ## 0.2.0 - 2026-12-16
 
 ### Fixed

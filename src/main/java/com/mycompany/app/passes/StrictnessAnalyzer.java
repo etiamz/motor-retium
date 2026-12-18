@@ -2,18 +2,16 @@ package com.mycompany.app.passes;
 
 import com.mycompany.app.Program;
 import com.mycompany.app.Term;
+import io.vavr.collection.HashMap;
+import io.vavr.collection.HashSet;
+import io.vavr.collection.Set;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 
 public final class StrictnessAnalyzer {
     public StrictnessAnalyzer() {
-    }
-
-    @SuppressWarnings("serial")
-    private static final class Environment extends LinkedHashMap<String, Set<Integer>> {
     }
 
     // Poor man's strictnesse analyzer: applications become strict when proven safe.
@@ -25,173 +23,211 @@ public final class StrictnessAnalyzer {
     // Thanks to heartbeat scheduling, there is no concern of strictifying "too many" applications,
     // as long as each of them is strict in nature.
     public Program analyze(final Program program) {
-        final var analyzer = new Analyzer();
-        analyzer.fix(program.definitions());
+        final var analyzer = fix(program.definitions());
         final var main = analyzer.annotate(program.main());
         final var definitions = new LinkedHashMap<String, Term>();
         program.definitions().forEach((name, t) -> definitions.put(name, analyzer.annotate(t)));
         return new Program(main, definitions);
     }
 
+    private static Analyzer fix(final Map<String, Term> definitions) {
+        final var phi = new LinkedHashMap<String, Long>();
+        definitions.forEach((name, _) -> phi.put(name, 0L));
+        final var analyzer = new Analyzer(phi);
+        boolean changed;
+        do {
+            changed = false;
+            for (final var entry : definitions.entrySet()) {
+                final var name = entry.getKey();
+                final var term = entry.getValue();
+                final var summary = analyzer.computeStrictParameters(term, new Locals());
+                if (summary != phi.put(name, summary)) {
+                    changed = true;
+                }
+            }
+        } while (changed);
+        return new Analyzer(Map.copyOf(phi));
+    }
+
+    // Limiting demand summaries to 64 positions keeps the fixed point finite even for functions
+    // that returne themselves.
+    private record Summary(Set<String> demand, long strictParameters) {
+        public Summary intersect(final Summary other) {
+            return new Summary(
+                    demand.intersect(other.demand),
+                    strictParameters & other.strictParameters);
+        }
+
+        public Summary demanding(final Set<String> additional) {
+            return new Summary(demand.union(additional), strictParameters);
+        }
+
+        public Summary without(final String x) {
+            return new Summary(demand.remove(x), strictParameters);
+        }
+
+        public Summary without(final List<String> xs) {
+            return new Summary(demand.removeAll(xs), strictParameters);
+        }
+    }
+
+    private record Locals(HashMap<String, Long> bindings) {
+        public Locals() {
+            this(HashMap.empty());
+        }
+
+        public long lookup(final String x) {
+            return bindings.getOrElse(x, 0L);
+        }
+
+        public Locals bind(final String x, final Summary value) {
+            return new Locals(bindings.put(x, value.strictParameters));
+        }
+
+        public Locals shadow(final String x) {
+            return new Locals(bindings.remove(x));
+        }
+
+        public Locals shadow(final List<String> xs) {
+            return new Locals(bindings.removeAll(xs));
+        }
+    }
+
     private static final class Analyzer {
-        private final Environment phi;
+        private final Map<String, Long> phi;
 
-        public Analyzer() {
-            this.phi = new Environment();
+        public Analyzer(final Map<String, Long> phi) {
+            this.phi = phi;
         }
 
-        // Refines `phi` until the summaries stop changing; must run before any `annotate`.
-        public void fix(final Map<String, Term> definitions) {
-            definitions.forEach((name, _) -> phi.put(name, Set.of()));
-            boolean fix = false;
-            while (!fix) {
-                fix = true;
-                for (final var entry : definitions.entrySet()) {
-                    final var name = entry.getKey();
-                    final var summary = strictParameters(entry.getValue());
-                    if (!summary.equals(phi.put(name, summary))) {
-                        fix = false;
-                    }
-                }
-            }
+        public Set<String> computeDemand(final Term term, final Locals locals) {
+            return summarize(term, locals).demand;
         }
 
-        private Set<Integer> strictPositions(final Term head) {
-            return switch (head) {
-                case Term.Reference(var name) when phi.get(name) instanceof Set<Integer> summary ->
-                    summary;
-                default -> strictParameters(head);
-            };
+        public long computeStrictParameters(final Term term, final Locals locals) {
+            return summarize(term, locals).strictParameters;
         }
 
-        private Set<Integer> strictParameters(final Term term) {
-            final var summary = new LinkedHashSet<Integer>();
-            Term body = term;
-            for (int i = 0; body instanceof Term.Lambda(var x, var t); i++) {
-                if (demand(t).contains(x)) {
-                    summary.add(i);
-                }
-                body = t;
-            }
-            return summary;
-        }
-
-        private Set<String> demand(final Term term) {
+        private Summary summarize(final Term term, final Locals locals) {
             return switch (term) {
-                case Term.Variable(var x) -> new LinkedHashSet<>(List.of(x));
-                case Term.Lambda _ ->
+                case Term.Reference(var name) -> new Summary(HashSet.empty(), phi.get(name));
+                case Term.Variable(var x) -> new Summary(HashSet.of(x), locals.lookup(x));
+                case Term.Lambda(var x, var t) -> {
+                    final var body = summarize(t, locals.shadow(x));
+                    final long positions = (body.strictParameters << 1)
+                            | (body.demand.contains(x) ? 1L : 0L);
                     // Unlike normal-order reduction, our closures are strict in captures. The
                     // engine is however free to either evaluate a capture or not, depending on the
                     // context of application.
-                    term.freeVariables();
+                    yield new Summary(HashSet.ofAll(term.freeVariables()), positions);
+                }
                 case Term.Let(var x, var e, var t) -> {
-                    final var result = demand(t);
-                    if (result.remove(x)) {
-                        result.addAll(demand(e));
-                    }
-                    yield result;
+                    final var value = summarize(e, locals);
+                    final var result = summarize(t, locals.bind(x, value));
+                    yield result.demand.contains(x)
+                            ? result.without(x).demanding(value.demand)
+                            : result;
                 }
                 case Term.Destructure(var _, var xs, var e, var t) -> {
-                    final var result = demand(t);
-                    if (xs.stream().anyMatch(result::contains)) {
-                        result.addAll(demand(e));
-                    }
-                    xs.forEach(result::remove);
-                    yield result;
+                    final var result = summarize(t, locals.shadow(xs));
+                    yield xs.stream().anyMatch(result.demand::contains)
+                            ? result.demanding(computeDemand(e, locals)).without(xs)
+                            : result;
                 }
                 case Term.StrictApplication(var t1, var t2, var _) -> {
-                    final var result = demand(t1);
-                    result.addAll(demand(t2));
-                    yield result;
+                    final var function = summarize(t1, locals);
+                    yield new Summary(
+                            function.demand.union(computeDemand(t2, locals)),
+                            function.strictParameters >>> 1);
                 }
                 case Term.Application _ -> {
                     final var spine = term.nonStrictSpine();
-                    final var result = demand(spine.head());
-                    final var positions = strictPositions(spine.head());
-                    for (int i = 0; i < spine.arguments().size(); i++) {
-                        if (positions.contains(i)) {
-                            result.addAll(demand(spine.arguments().get(i)));
+                    final var function = summarize(spine.head(), locals);
+                    var result = function.demand;
+                    long positions = function.strictParameters;
+                    for (final var argument : spine.arguments()) {
+                        if ((positions & 1L) != 0) {
+                            result = result.union(computeDemand(argument, locals));
                         }
+                        positions >>>= 1;
                     }
-                    yield result;
+                    yield new Summary(result, positions);
                 }
-                case Term.IfThenElse(var t1, var t2, var t3) -> {
-                    final var result = demand(t1);
-                    final var branches = demand(t2);
-                    branches.retainAll(demand(t3));
-                    result.addAll(branches);
-                    yield result;
-                }
+                case Term.IfThenElse(var t1, var t2, var t3) -> summarize(t2, locals)
+                        .intersect(summarize(t3, locals)).demanding(computeDemand(t1, locals));
                 case Term.Match(var s, var cases) -> {
-                    final var result = demand(s);
-                    final var common = caseDemand(cases.getFirst());
+                    var common = summarizeCase(cases.getFirst(), locals);
                     for (final var myCase : cases.subList(1, cases.size())) {
-                        common.retainAll(caseDemand(myCase));
+                        common = common.intersect(summarizeCase(myCase, locals));
                     }
-                    result.addAll(common);
-                    yield result;
+                    yield common.demanding(computeDemand(s, locals));
                 }
-                case Term.Select(var _, var _, var t) -> demand(t);
-                case Term.Not(var t) -> demand(t);
-                case Term.And(var t1, var _) -> demand(t1);
-                case Term.Or(var t1, var _) -> demand(t1);
+                case Term.Select(var _, var _, var t) -> new Summary(computeDemand(t, locals), 0L);
+                case Term.Not(var t) -> new Summary(computeDemand(t, locals), 0L);
+                case Term.And(var t1, var _) -> new Summary(computeDemand(t1, locals), 0L);
+                case Term.Or(var t1, var _) -> new Summary(computeDemand(t1, locals), 0L);
                 case Term.Range(var t1, var t2, var _) -> {
-                    final var result = new LinkedHashSet<String>();
-                    t1.ifPresent(t -> result.addAll(demand(t)));
-                    t2.ifPresent(t -> result.addAll(demand(t)));
-                    yield result;
+                    final var start = t1.map(t -> computeDemand(t, locals))
+                            .orElseGet(HashSet::empty);
+                    final var end = t2.map(t -> computeDemand(t, locals)).orElseGet(HashSet::empty);
+                    yield new Summary(start.union(end), 0L);
                 }
-                case Term.StrictOp1(var _, var t) -> demand(t);
-                case Term.StrictOp2(var t1, var _, var t2) -> {
-                    final var result = demand(t1);
-                    result.addAll(demand(t2));
-                    yield result;
-                }
-                case Term.StrictOp3(var _, var t1, var t2, var t3) -> {
-                    final var result = demand(t1);
-                    result.addAll(demand(t2));
-                    result.addAll(demand(t3));
-                    yield result;
-                }
+                case Term.StrictOp1(var _, var t) -> new Summary(computeDemand(t, locals), 0L);
+                case Term.StrictOp2(var t1, var _, var t2) ->
+                    new Summary(computeDemand(t1, locals).union(computeDemand(t2, locals)), 0L);
+                case Term.StrictOp3(var _, var t1, var t2, var t3) -> new Summary(
+                        computeDemand(t1, locals).union(computeDemand(t2, locals))
+                                .union(computeDemand(t3, locals)),
+                        0L);
                 case Term.Constructor(var _, var _, var missing) -> {
                     if (missing != 0) {
                         throw new IllegalStateException("Constructors must be already saturated");
                     }
                     // Just like with lambdas, we treat constructors as strict in captures.
-                    yield term.freeVariables();
+                    yield new Summary(HashSet.ofAll(term.freeVariables()), 0L);
                 }
                 case Term.Operator _ ->
                     throw new IllegalStateException("Operators must be already saturated");
-                case Term.Reference _,Term.BooleanLiteral _,Term.IntegerLiteral _,Term.BigIntegerLiteral _,Term.StringLiteral _ ->
-                    new LinkedHashSet<>();
+                case Term.BooleanLiteral _,Term.IntegerLiteral _,Term.BigIntegerLiteral _,Term.StringLiteral _ ->
+                    new Summary(HashSet.empty(), 0L);
             };
         }
 
-        private Set<String> caseDemand(final Term.Case myCase) {
-            final var result = demand(myCase.t());
-            myCase.xs().forEach(result::remove);
-            return result;
+        private Summary summarizeCase(final Term.Case myCase, final Locals locals) {
+            return summarize(myCase.t(), locals.shadow(myCase.xs())).without(myCase.xs());
         }
 
         public Term annotate(final Term term) {
+            return goAnnotate(term, new Locals());
+        }
+
+        private Term goAnnotate(final Term term, final Locals locals) {
             return switch (term) {
-                case Term.Lambda(var x, var t) -> new Term.Lambda(x, annotate(t));
-                case Term.Let(var x, var e, var t) -> new Term.Let(x, annotate(e), annotate(t));
-                case Term.Destructure myTerm -> destructure(myTerm);
+                case Term.Lambda(var x, var t) ->
+                    new Term.Lambda(x, goAnnotate(t, locals.shadow(x)));
+                case Term.Let(var x, var e, var t) -> new Term.Let(
+                        x,
+                        goAnnotate(e, locals),
+                        goAnnotate(t, locals.bind(x, summarize(e, locals))));
+                case Term.Destructure myTerm -> destructure(myTerm, locals);
                 case Term.StrictApplication(var t1, var t2, var source) ->
-                    new Term.StrictApplication(annotate(t1), annotate(t2), source);
+                    new Term.StrictApplication(
+                            goAnnotate(t1, locals),
+                            goAnnotate(t2, locals),
+                            source);
                 case Term.Application _ -> {
                     final var spine = term.nonStrictSpine();
-                    final var positions = strictPositions(spine.head());
-                    Term result = annotate(spine.head());
-                    for (int i = 0; i < spine.arguments().size(); i++) {
-                        final var argument = annotate(spine.arguments().get(i));
-                        result = positions.contains(i)
+                    long positions = computeStrictParameters(spine.head(), locals);
+                    Term result = goAnnotate(spine.head(), locals);
+                    for (final var argument : spine.arguments()) {
+                        final var myArgument = goAnnotate(argument, locals);
+                        result = (positions & 1L) != 0
                                 ? new Term.StrictApplication(
                                         result,
-                                        argument,
+                                        myArgument,
                                         Term.StrictnessSource.INFERRED)
-                                : new Term.Application(result, argument);
+                                : new Term.Application(result, myArgument);
+                        positions >>>= 1;
                     }
                     yield result;
                 }
@@ -199,24 +235,37 @@ public final class StrictnessAnalyzer {
                     if (missing != 0) {
                         throw new IllegalStateException("Constructors must be already saturated");
                     }
-                    yield new Term.Constructor(name, ts.stream().map(this::annotate).toList(), 0);
+                    yield new Term.Constructor(
+                            name,
+                            ts.stream().map(t -> goAnnotate(t, locals)).toList(),
+                            0);
                 }
-                case Term.Match(var s, var cases) ->
-                    new Term.Match(annotate(s), cases.stream().map(this::annotateCase).toList());
-                case Term.IfThenElse(var t1, var t2, var t3) ->
-                    new Term.IfThenElse(annotate(t1), annotate(t2), annotate(t3));
+                case Term.Match(var s, var cases) -> new Term.Match(
+                        goAnnotate(s, locals),
+                        cases.stream().map(myCase -> annotateCase(myCase, locals)).toList());
+                case Term.IfThenElse(var t1, var t2, var t3) -> new Term.IfThenElse(
+                        goAnnotate(t1, locals),
+                        goAnnotate(t2, locals),
+                        goAnnotate(t3, locals));
                 case Term.Select(var name, var index, var t) ->
-                    new Term.Select(name, index, annotate(t));
-                case Term.Not(var t) -> new Term.Not(annotate(t));
-                case Term.And(var t1, var t2) -> new Term.And(annotate(t1), annotate(t2));
-                case Term.Or(var t1, var t2) -> new Term.Or(annotate(t1), annotate(t2));
-                case Term.Range(var t1, var t2, var inclusive) ->
-                    new Term.Range(t1.map(this::annotate), t2.map(this::annotate), inclusive);
-                case Term.StrictOp1(var op, var t) -> new Term.StrictOp1(op, annotate(t));
+                    new Term.Select(name, index, goAnnotate(t, locals));
+                case Term.Not(var t) -> new Term.Not(goAnnotate(t, locals));
+                case Term.And(var t1, var t2) ->
+                    new Term.And(goAnnotate(t1, locals), goAnnotate(t2, locals));
+                case Term.Or(var t1, var t2) ->
+                    new Term.Or(goAnnotate(t1, locals), goAnnotate(t2, locals));
+                case Term.Range(var t1, var t2, var inclusive) -> new Term.Range(
+                        t1.map(t -> goAnnotate(t, locals)),
+                        t2.map(t -> goAnnotate(t, locals)),
+                        inclusive);
+                case Term.StrictOp1(var op, var t) -> new Term.StrictOp1(op, goAnnotate(t, locals));
                 case Term.StrictOp2(var t1, var op, var t2) ->
-                    new Term.StrictOp2(annotate(t1), op, annotate(t2));
-                case Term.StrictOp3(var op, var t1, var t2, var t3) ->
-                    new Term.StrictOp3(op, annotate(t1), annotate(t2), annotate(t3));
+                    new Term.StrictOp2(goAnnotate(t1, locals), op, goAnnotate(t2, locals));
+                case Term.StrictOp3(var op, var t1, var t2, var t3) -> new Term.StrictOp3(
+                        op,
+                        goAnnotate(t1, locals),
+                        goAnnotate(t2, locals),
+                        goAnnotate(t3, locals));
                 case Term.Operator _ ->
                     throw new IllegalStateException("Operators must be already saturated");
                 case Term.Variable _,Term.Reference _,Term.BooleanLiteral _,Term.IntegerLiteral _,Term.BigIntegerLiteral _,Term.StringLiteral _ ->
@@ -224,41 +273,45 @@ public final class StrictnessAnalyzer {
             };
         }
 
-        private Term.Case annotateCase(final Term.Case myCase) {
+        private Term.Case annotateCase(final Term.Case myCase, final Locals locals) {
             if (!myCase.guards().isEmpty()) {
                 throw new IllegalStateException("`|`-guards must be already eliminated");
             }
-            return new Term.Case(myCase.name(), myCase.xs(), List.of(), annotate(myCase.t()));
+            return new Term.Case(
+                    myCase.name(),
+                    myCase.xs(),
+                    List.of(),
+                    goAnnotate(myCase.t(), locals.shadow(myCase.xs())));
         }
 
         // If the demand of `t` conteyns at least one variable from `xs`, use the cheaper lowering
         // `Term.Match`; otherwise, use Haskell's lazy lowering.
-        private Term destructure(final Term.Destructure term) {
-            final var myDemand = demand(term.t());
+        private Term destructure(final Term.Destructure term, final Locals locals) {
+            final var myDemand = computeDemand(term.t(), locals.shadow(term.xs()));
             if (term.xs().stream().anyMatch(myDemand::contains)) {
-                return strictDestructure(term);
+                return strictDestructure(term, locals);
             }
-            return lazyDestructure(term);
+            return lazyDestructure(term, locals);
         }
 
-        private Term strictDestructure(final Term.Destructure term) {
+        private Term strictDestructure(final Term.Destructure term, final Locals locals) {
             final var name = term.name();
             final var xs = term.xs();
             final var e = term.e();
             final var t = term.t();
             final List<Term> guards = List.of();
             return new Term.Match(
-                    annotate(e),
-                    List.of(new Term.Case(name, xs, guards, annotate(t))));
+                    goAnnotate(e, locals),
+                    List.of(new Term.Case(name, xs, guards, goAnnotate(t, locals.shadow(xs)))));
         }
 
-        private Term lazyDestructure(final Term.Destructure term) {
+        private Term lazyDestructure(final Term.Destructure term, final Locals locals) {
             final var name = term.name();
             final var xs = term.xs();
             final var e = term.e();
             final var t = term.t();
-            final var scrutinee = annotate(e);
-            final var continuation = annotate(t);
+            final var scrutinee = goAnnotate(e, locals);
+            final var continuation = goAnnotate(t, locals.shadow(xs));
             final var banlist = new LinkedHashSet<>(t.freeVariables());
             banlist.addAll(xs);
             final var v = Term.freshen("v", banlist);
