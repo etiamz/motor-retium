@@ -19,7 +19,8 @@ import java.util.concurrent.atomic.LongAdder;
 import java.util.stream.Collectors;
 
 public final class Motor {
-    private static final int HEARTBEAT = 128; // empirically established
+    // 128 is empirically established for our benchmarks.
+    private static final int HEARTBEAT = Integer.getInteger("motor.heartbeat", 128);
 
     private static final boolean STATS = Boolean.getBoolean("motor.stats");
 
