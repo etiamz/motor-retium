@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## unreleased
 
+### Added
+
+ - Document the supported JVM system properties `motor.heartbeat` & `motor.stats`.
+
 ### Changed
 
  - The  compiler now  computes  strict parameters  compositionally  as part  of  each term's  demand

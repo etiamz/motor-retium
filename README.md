@@ -25,6 +25,16 @@ $ mvn clean package
 $ ./drive_chain_search.py 1000
 ```
 
+The JAR file `target/motor-retium.jar`, built by `mvn clean package`, accepts the following optional
+JVM system properties:
+ - `-Dmotor.heartbeat=N` to set the heartbeat  value, i.e., the minimum number  of interactions that
+   happen between task promotions. Defaults to `128`.
+ - `-Dmotor.stats=true` to print the  total number  of interactions to standard error. This value is
+   supposed  to be stable across different runs of the  same program, provided that the program does
+   not panic. Defaults to `false`.
+
+Make sure to pass these properties before `-jar`.
+
 ## Measurements
 
 We present  [`chain-search.rete`], a  program for  `motor-retium` that  searches for  minimal-length
