@@ -11,6 +11,12 @@ public final class StrictnessAnalyzer {
     public StrictnessAnalyzer() {
     }
 
+    // The read-only view of demand summaries accepted by `summarize` and `annotate`.
+    @FunctionalInterface
+    private interface Phi {
+        long lookup(String name);
+    }
+
     // Poor man's strictnesse analyzer: applications become strict when proven safe.
     // Recall two facts: (1) strict applicators are "duplex" in the engine, meaning that their right
     // operands are considered for parallel evaluation; (2) the majority of applications in a
@@ -27,9 +33,10 @@ public final class StrictnessAnalyzer {
         return new Program(main, definitions);
     }
 
-    private static Map<String, Long> fix(final Map<String, Term> definitions) {
-        final var phi = new LinkedHashMap<String, Long>();
-        definitions.forEach((name, _) -> phi.put(name, -1L)); // greatest fixed-point analysis
+    private static Phi fix(final Map<String, Term> definitions) {
+        final var summaries = new LinkedHashMap<String, Long>();
+        final Phi phi = summaries::get;
+        definitions.forEach((name, _) -> summaries.put(name, -1L)); // greatest fixed-point analysis
         boolean changed;
         do {
             changed = false;
@@ -37,12 +44,12 @@ public final class StrictnessAnalyzer {
                 final var name = entry.getKey();
                 final var term = entry.getValue();
                 final var summary = computeStrictParameters(phi, term, new Locals());
-                if (summary != phi.put(name, summary)) {
+                if (summary != summaries.put(name, summary)) {
                     changed = true;
                 }
             }
         } while (changed);
-        return Map.copyOf(phi);
+        return phi;
     }
 
     // Limiting demand summaries to 64 positions keeps the fixed point finite even for functions
@@ -90,26 +97,23 @@ public final class StrictnessAnalyzer {
     }
 
     private static io.vavr.collection.Set<String> computeDemand(
-            final Map<String, Long> phi,
+            final Phi phi,
             final Term term,
             final Locals locals) {
         return summarize(phi, term, locals).demand;
     }
 
     private static long computeStrictParameters(
-            final Map<String, Long> phi,
+            final Phi phi,
             final Term term,
             final Locals locals) {
         return summarize(phi, term, locals).strictParameters;
     }
 
-    private static Summary summarize(
-            final Map<String, Long> phi,
-            final Term term,
-            final Locals locals) {
+    private static Summary summarize(final Phi phi, final Term term, final Locals locals) {
         return switch (term) {
             case Term.Reference(var name) ->
-                new Summary(io.vavr.collection.HashSet.empty(), phi.get(name));
+                new Summary(io.vavr.collection.HashSet.empty(), phi.lookup(name));
             case Term.Variable(var x) ->
                 new Summary(io.vavr.collection.HashSet.of(x), locals.lookup(x));
             case Term.Lambda(var x, var t) -> {
@@ -199,20 +203,17 @@ public final class StrictnessAnalyzer {
     }
 
     private static Summary summarizeCase(
-            final Map<String, Long> phi,
+            final Phi phi,
             final Term.Case myCase,
             final Locals locals) {
         return summarize(phi, myCase.t(), locals.shadow(myCase.xs())).without(myCase.xs());
     }
 
-    private static Term annotate(final Map<String, Long> phi, final Term term) {
+    private static Term annotate(final Phi phi, final Term term) {
         return goAnnotate(phi, term, new Locals());
     }
 
-    private static Term goAnnotate(
-            final Map<String, Long> phi,
-            final Term term,
-            final Locals locals) {
+    private static Term goAnnotate(final Phi phi, final Term term, final Locals locals) {
         return switch (term) {
             case Term.Lambda(var x, var t) ->
                 new Term.Lambda(x, goAnnotate(phi, t, locals.shadow(x)));
@@ -285,7 +286,7 @@ public final class StrictnessAnalyzer {
     }
 
     private static Term.Case annotateCase(
-            final Map<String, Long> phi,
+            final Phi phi,
             final Term.Case myCase,
             final Locals locals) {
         if (!myCase.guards().isEmpty()) {
@@ -301,7 +302,7 @@ public final class StrictnessAnalyzer {
     // If the demand of `t` conteyns at least one variable from `xs`, use the cheaper lowering
     // `Term.Match`; otherwise, use Haskell's lazy lowering.
     private static Term destructure(
-            final Map<String, Long> phi,
+            final Phi phi,
             final Term.Destructure term,
             final Locals locals) {
         final var myDemand = computeDemand(phi, term.t(), locals.shadow(term.xs()));
@@ -312,7 +313,7 @@ public final class StrictnessAnalyzer {
     }
 
     private static Term strictDestructure(
-            final Map<String, Long> phi,
+            final Phi phi,
             final Term.Destructure term,
             final Locals locals) {
         final var name = term.name();
@@ -326,7 +327,7 @@ public final class StrictnessAnalyzer {
     }
 
     private static Term lazyDestructure(
-            final Map<String, Long> phi,
+            final Phi phi,
             final Term.Destructure term,
             final Locals locals) {
         final var name = term.name();
