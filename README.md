@@ -84,8 +84,8 @@ one socket to 192 workers across both sockets:
 </div>
 
 As we can see, the speedup over one worker rises  from 46.0x at 96 workers to 68.5x at 128  workers,
-then to 71.2x at 192 workers. Compared to single-threaded `motor-retium`, GHC `-O0 -fstrictness`  is
-9.56 times faster.
+peaking at  72.2x at  160 workers  before falling  slightly to  71.2x at  192 workers.  Compared  to
+one worker, GHC `-O0 -fstrictness` is 9.56 times faster.
 
 For the reasons of monitoring correctnesse &  performance regressions, we have also ported a  number
 of programs from GHC's  benchmark suite called  [nofib]. We have  specifically chosen programs  with
