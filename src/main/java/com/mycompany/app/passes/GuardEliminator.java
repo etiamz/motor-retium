@@ -26,10 +26,14 @@ public final class GuardEliminator {
     // fN/xN] else if ... else tN[f1/z1, ..., fN/zN]`, where `f1 ... fN` are fresh variables not
     // occurring anywhere else.
     public Program eliminate(final Program program) {
-        final var main = eliminate(program.main());
-        final var definitions = new LinkedHashMap<String, Term>();
-        program.definitions().forEach((name, t) -> definitions.put(name, eliminate(t)));
-        return new Program(main, definitions);
+        return switch (program) {
+            case Program(var main, var definitions) -> {
+                final var myMain = eliminate(main);
+                final var myDefinitions = new LinkedHashMap<String, Term>();
+                definitions.forEach((name, t) -> myDefinitions.put(name, eliminate(t)));
+                yield new Program(myMain, myDefinitions);
+            }
+        };
     }
 
     public Term eliminate(final Term term) {

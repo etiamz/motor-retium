@@ -26,11 +26,15 @@ public final class StrictnessAnalyzer {
     // Thanks to heartbeat scheduling, there is no concern of strictifying "too many" applications,
     // as long as each of them is strict in nature.
     public Program analyze(final Program program) {
-        final var phi = fix(program.definitions());
-        final var main = annotate(phi, program.main());
-        final var definitions = new LinkedHashMap<String, Term>();
-        program.definitions().forEach((name, t) -> definitions.put(name, annotate(phi, t)));
-        return new Program(main, definitions);
+        return switch (program) {
+            case Program(var main, var definitions) -> {
+                final var phi = fix(definitions);
+                final var mainAnn = annotate(phi, main);
+                final var definitionsAnn = new LinkedHashMap<String, Term>();
+                definitions.forEach((name, t) -> definitionsAnn.put(name, annotate(phi, t)));
+                yield new Program(mainAnn, definitionsAnn);
+            }
+        };
     }
 
     private static Phi fix(final Map<String, Term> definitions) {
@@ -43,8 +47,8 @@ public final class StrictnessAnalyzer {
             for (final var entry : definitions.entrySet()) {
                 final var name = entry.getKey();
                 final var term = entry.getValue();
-                final var summary = computeStrictParameters(phi, term, new Locals());
-                if (summary != summaries.put(name, summary)) {
+                final var signature = computeStrictParameters(phi, term, new Locals());
+                if (signature != summaries.put(name, signature)) {
                     changed = true;
                 }
             }
@@ -56,9 +60,11 @@ public final class StrictnessAnalyzer {
     // that returne themselves.
     private record Summary(io.vavr.collection.Set<String> demand, long strictParameters) {
         public Summary intersect(final Summary other) {
-            return new Summary(
-                    demand.intersect(other.demand),
-                    strictParameters & other.strictParameters);
+            return switch (other) {
+                case Summary(var otherDemand, var otherStrictParameters) -> new Summary(
+                        demand.intersect(otherDemand),
+                        strictParameters & otherStrictParameters);
+            };
         }
 
         public Summary demanding(final io.vavr.collection.Set<String> additional) {
@@ -117,9 +123,11 @@ public final class StrictnessAnalyzer {
             case Term.Variable(var x) ->
                 new Summary(io.vavr.collection.HashSet.of(x), locals.lookup(x));
             case Term.Lambda(var x, var t) -> {
-                final var body = summarize(phi, t, locals.shadow(x));
-                final long positions = (body.strictParameters << 1)
-                        | (body.demand.contains(x) ? 1L : 0L);
+                final var tSummary = summarize(phi, t, locals.shadow(x));
+                final long positions = switch (tSummary) {
+                    case Summary(var demand, var strictParameters) ->
+                        (strictParameters << 1) | (demand.contains(x) ? 1L : 0L);
+                };
                 // Unlike normal-order reduction, our closures are strict in captures. (The engine
                 // is however free to skip evaluation of a capture, depending on when the closure is
                 // applied during the course of reduction.)
@@ -128,66 +136,96 @@ public final class StrictnessAnalyzer {
                         positions);
             }
             case Term.Let(var x, var e, var t) -> {
-                final var value = summarize(phi, e, locals);
-                final var result = summarize(phi, t, locals.bind(x, value));
-                yield result.demand.contains(x)
-                        ? result.without(x).demanding(value.demand)
-                        : result;
+                final var eSummary = summarize(phi, e, locals);
+                final var tSummary = summarize(phi, t, locals.bind(x, eSummary));
+                yield tSummary.demand.contains(x)
+                        ? tSummary.without(x).demanding(eSummary.demand)
+                        : tSummary;
             }
             case Term.Destructure(var _, var xs, var e, var t) -> {
-                final var result = summarize(phi, t, locals.shadow(xs));
-                yield xs.stream().anyMatch(result.demand::contains)
-                        ? result.demanding(computeDemand(phi, e, locals)).without(xs)
-                        : result;
+                final var tSummary = summarize(phi, t, locals.shadow(xs));
+                yield xs.stream().anyMatch(tSummary.demand::contains)
+                        ? tSummary.demanding(computeDemand(phi, e, locals)).without(xs)
+                        : tSummary;
             }
             case Term.StrictApplication(var t1, var t2, var _) -> {
-                final var function = summarize(phi, t1, locals);
-                yield new Summary(
-                        function.demand.union(computeDemand(phi, t2, locals)),
-                        function.strictParameters >>> 1);
+                final var t1Summary = summarize(phi, t1, locals);
+                final var t2Demand = computeDemand(phi, t2, locals);
+                yield switch (t1Summary) {
+                    case Summary(var demand, var strictParameters) ->
+                        new Summary(demand.union(t2Demand), strictParameters >>> 1);
+                };
             }
             case Term.Application _ -> {
-                final var spine = term.nonStrictSpine();
-                final var function = summarize(phi, spine.head(), locals);
-                var result = function.demand;
-                long positions = function.strictParameters;
-                for (final var argument : spine.arguments()) {
-                    if ((positions & 1L) != 0) {
-                        result = result.union(computeDemand(phi, argument, locals));
+                yield switch (term.nonStrictSpine()) {
+                    case Term.Spine(var head, var arguments) -> {
+                        final var function = summarize(phi, head, locals);
+                        yield switch (function) {
+                            case Summary(var result, var positions) -> {
+                                for (final var t : arguments) {
+                                    if ((positions & 1L) != 0) {
+                                        result = result.union(computeDemand(phi, t, locals));
+                                    }
+                                    positions >>>= 1;
+                                }
+                                yield new Summary(result, positions);
+                            }
+                        };
                     }
-                    positions >>>= 1;
-                }
-                yield new Summary(result, positions);
+                };
             }
-            case Term.IfThenElse(var t1, var t2, var t3) ->
-                summarize(phi, t2, locals).intersect(summarize(phi, t3, locals))
-                        .demanding(computeDemand(phi, t1, locals));
+            case Term.IfThenElse(var t1, var t2, var t3) -> {
+                final var t1Demand = computeDemand(phi, t1, locals);
+                final var t2Summary = summarize(phi, t2, locals);
+                final var t3Summary = summarize(phi, t3, locals);
+                yield t2Summary.intersect(t3Summary).demanding(t1Demand);
+            }
             case Term.Match(var s, var cases) -> {
-                var common = summarizeCase(phi, cases.getFirst(), locals);
+                final var sDemand = computeDemand(phi, s, locals);
+                var commonSummary = summarizeCase(phi, cases.getFirst(), locals);
                 for (final var myCase : cases.subList(1, cases.size())) {
-                    common = common.intersect(summarizeCase(phi, myCase, locals));
+                    commonSummary = commonSummary.intersect(summarizeCase(phi, myCase, locals));
                 }
-                yield common.demanding(computeDemand(phi, s, locals));
+                yield commonSummary.demanding(sDemand);
             }
-            case Term.Select(var _, var _, var t) -> new Summary(computeDemand(phi, t, locals), 0L);
-            case Term.Not(var t) -> new Summary(computeDemand(phi, t, locals), 0L);
-            case Term.And(var t1, var _) -> new Summary(computeDemand(phi, t1, locals), 0L);
-            case Term.Or(var t1, var _) -> new Summary(computeDemand(phi, t1, locals), 0L);
+            case Term.Select(var _, var _, var t) -> {
+                final var tDemand = computeDemand(phi, t, locals);
+                yield new Summary(tDemand, 0L);
+            }
+            case Term.Not(var t) -> {
+                final var tDemand = computeDemand(phi, t, locals);
+                yield new Summary(tDemand, 0L);
+            }
+            case Term.And(var t1, var _) -> {
+                final var t1Demand = computeDemand(phi, t1, locals);
+                yield new Summary(t1Demand, 0L);
+            }
+            case Term.Or(var t1, var _) -> {
+                final var t1Demand = computeDemand(phi, t1, locals);
+                yield new Summary(t1Demand, 0L);
+            }
             case Term.Range(var t1, var t2, var _) -> {
-                final var start = t1.map(t -> computeDemand(phi, t, locals))
+                final var t1Demand = t1.map(t -> computeDemand(phi, t, locals))
                         .orElseGet(io.vavr.collection.HashSet::empty);
-                final var end = t2.map(t -> computeDemand(phi, t, locals))
+                final var t2Demand = t2.map(t -> computeDemand(phi, t, locals))
                         .orElseGet(io.vavr.collection.HashSet::empty);
-                yield new Summary(start.union(end), 0L);
+                yield new Summary(t1Demand.union(t2Demand), 0L);
             }
-            case Term.StrictOp1(var _, var t) -> new Summary(computeDemand(phi, t, locals), 0L);
-            case Term.StrictOp2(var t1, var _, var t2) -> new Summary(
-                    computeDemand(phi, t1, locals).union(computeDemand(phi, t2, locals)),
-                    0L);
-            case Term.StrictOp3(var _, var t1, var t2, var t3) -> new Summary(
-                    computeDemand(phi, t1, locals).union(computeDemand(phi, t2, locals))
-                            .union(computeDemand(phi, t3, locals)),
-                    0L);
+            case Term.StrictOp1(var _, var t) -> {
+                final var tDemand = computeDemand(phi, t, locals);
+                yield new Summary(tDemand, 0L);
+            }
+            case Term.StrictOp2(var t1, var _, var t2) -> {
+                final var t1Demand = computeDemand(phi, t1, locals);
+                final var t2Demand = computeDemand(phi, t2, locals);
+                yield new Summary(t1Demand.union(t2Demand), 0L);
+            }
+            case Term.StrictOp3(var _, var t1, var t2, var t3) -> {
+                final var t1Demand = computeDemand(phi, t1, locals);
+                final var t2Demand = computeDemand(phi, t2, locals);
+                final var t3Demand = computeDemand(phi, t3, locals);
+                yield new Summary(t1Demand.union(t2Demand).union(t3Demand), 0L);
+            }
             case Term.Constructor(var _, var _, var missing) -> {
                 if (missing != 0) {
                     throw new IllegalStateException("Constructors must be already saturated");
@@ -206,7 +244,9 @@ public final class StrictnessAnalyzer {
             final Phi phi,
             final Term.Case myCase,
             final Locals locals) {
-        return summarize(phi, myCase.t(), locals.shadow(myCase.xs())).without(myCase.xs());
+        return switch (myCase) {
+            case Term.Case(_, var xs, _, var t) -> summarize(phi, t, locals.shadow(xs)).without(xs);
+        };
     }
 
     private static Term annotate(final Phi phi, final Term term) {
@@ -215,69 +255,100 @@ public final class StrictnessAnalyzer {
 
     private static Term goAnnotate(final Phi phi, final Term term, final Locals locals) {
         return switch (term) {
-            case Term.Lambda(var x, var t) ->
-                new Term.Lambda(x, goAnnotate(phi, t, locals.shadow(x)));
-            case Term.Let(var x, var e, var t) -> new Term.Let(
-                    x,
-                    goAnnotate(phi, e, locals),
-                    goAnnotate(phi, t, locals.bind(x, summarize(phi, e, locals))));
-            case Term.Destructure myTerm -> destructure(phi, myTerm, locals);
-            case Term.StrictApplication(var t1, var t2, var source) -> new Term.StrictApplication(
-                    goAnnotate(phi, t1, locals),
-                    goAnnotate(phi, t2, locals),
-                    source);
+            case Term.Lambda(var x, var t) -> {
+                final var tAnn = goAnnotate(phi, t, locals.shadow(x));
+                yield new Term.Lambda(x, tAnn);
+            }
+            case Term.Let(var x, var e, var t) -> {
+                final var eAnn = goAnnotate(phi, e, locals);
+                final var eSummary = summarize(phi, e, locals);
+                final var tAnn = goAnnotate(phi, t, locals.bind(x, eSummary));
+                yield new Term.Let(x, eAnn, tAnn);
+            }
+            case Term.Destructure myTerm -> {
+                yield destructure(phi, myTerm, locals);
+            }
+            case Term.StrictApplication(var t1, var t2, var source) -> {
+                final var t1Ann = goAnnotate(phi, t1, locals);
+                final var t2Ann = goAnnotate(phi, t2, locals);
+                yield new Term.StrictApplication(t1Ann, t2Ann, source);
+            }
             case Term.Application _ -> {
-                final var spine = term.nonStrictSpine();
-                long positions = computeStrictParameters(phi, spine.head(), locals);
-                Term result = goAnnotate(phi, spine.head(), locals);
-                for (final var argument : spine.arguments()) {
-                    final var myArgument = goAnnotate(phi, argument, locals);
-                    result = (positions & 1L) != 0
-                            ? new Term.StrictApplication(
-                                    result,
-                                    myArgument,
-                                    Term.StrictnessSource.INFERRED)
-                            : new Term.Application(result, myArgument);
-                    positions >>>= 1;
-                }
-                yield result;
+                yield switch (term.nonStrictSpine()) {
+                    case Term.Spine(var head, var arguments) -> {
+                        long positions = computeStrictParameters(phi, head, locals);
+                        Term result = goAnnotate(phi, head, locals);
+                        for (final var t : arguments) {
+                            final var tAnn = goAnnotate(phi, t, locals);
+                            result = (positions & 1L) != 0
+                                    ? new Term.StrictApplication(
+                                            result,
+                                            tAnn,
+                                            Term.StrictnessSource.INFERRED)
+                                    : new Term.Application(result, tAnn);
+                            positions >>>= 1;
+                        }
+                        yield result;
+                    }
+                };
             }
             case Term.Constructor(var name, var ts, var missing) -> {
                 if (missing != 0) {
                     throw new IllegalStateException("Constructors must be already saturated");
                 }
-                yield new Term.Constructor(
-                        name,
-                        ts.stream().map(t -> goAnnotate(phi, t, locals)).toList(),
-                        0);
+                final var tsAnn = ts.stream().map(t -> goAnnotate(phi, t, locals)).toList();
+                yield new Term.Constructor(name, tsAnn, 0);
             }
-            case Term.Match(var s, var cases) -> new Term.Match(
-                    goAnnotate(phi, s, locals),
-                    cases.stream().map(myCase -> annotateCase(phi, myCase, locals)).toList());
-            case Term.IfThenElse(var t1, var t2, var t3) -> new Term.IfThenElse(
-                    goAnnotate(phi, t1, locals),
-                    goAnnotate(phi, t2, locals),
-                    goAnnotate(phi, t3, locals));
-            case Term.Select(var name, var index, var t) ->
-                new Term.Select(name, index, goAnnotate(phi, t, locals));
-            case Term.Not(var t) -> new Term.Not(goAnnotate(phi, t, locals));
-            case Term.And(var t1, var t2) ->
-                new Term.And(goAnnotate(phi, t1, locals), goAnnotate(phi, t2, locals));
-            case Term.Or(var t1, var t2) ->
-                new Term.Or(goAnnotate(phi, t1, locals), goAnnotate(phi, t2, locals));
-            case Term.Range(var t1, var t2, var inclusive) -> new Term.Range(
-                    t1.map(t -> goAnnotate(phi, t, locals)),
-                    t2.map(t -> goAnnotate(phi, t, locals)),
-                    inclusive);
-            case Term.StrictOp1(var op, var t) ->
-                new Term.StrictOp1(op, goAnnotate(phi, t, locals));
-            case Term.StrictOp2(var t1, var op, var t2) ->
-                new Term.StrictOp2(goAnnotate(phi, t1, locals), op, goAnnotate(phi, t2, locals));
-            case Term.StrictOp3(var op, var t1, var t2, var t3) -> new Term.StrictOp3(
-                    op,
-                    goAnnotate(phi, t1, locals),
-                    goAnnotate(phi, t2, locals),
-                    goAnnotate(phi, t3, locals));
+            case Term.Match(var s, var cases) -> {
+                final var sAnn = goAnnotate(phi, s, locals);
+                final var casesAnn = cases.stream().map(myCase -> annotateCase(phi, myCase, locals))
+                        .toList();
+                yield new Term.Match(sAnn, casesAnn);
+            }
+            case Term.IfThenElse(var t1, var t2, var t3) -> {
+                final var t1Ann = goAnnotate(phi, t1, locals);
+                final var t2Ann = goAnnotate(phi, t2, locals);
+                final var t3Ann = goAnnotate(phi, t3, locals);
+                yield new Term.IfThenElse(t1Ann, t2Ann, t3Ann);
+            }
+            case Term.Select(var name, var index, var t) -> {
+                final var tAnn = goAnnotate(phi, t, locals);
+                yield new Term.Select(name, index, tAnn);
+            }
+            case Term.Not(var t) -> {
+                final var tAnn = goAnnotate(phi, t, locals);
+                yield new Term.Not(tAnn);
+            }
+            case Term.And(var t1, var t2) -> {
+                final var t1Ann = goAnnotate(phi, t1, locals);
+                final var t2Ann = goAnnotate(phi, t2, locals);
+                yield new Term.And(t1Ann, t2Ann);
+            }
+            case Term.Or(var t1, var t2) -> {
+                final var t1Ann = goAnnotate(phi, t1, locals);
+                final var t2Ann = goAnnotate(phi, t2, locals);
+                yield new Term.Or(t1Ann, t2Ann);
+            }
+            case Term.Range(var t1, var t2, var inclusive) -> {
+                final var t1Ann = t1.map(t -> goAnnotate(phi, t, locals));
+                final var t2Ann = t2.map(t -> goAnnotate(phi, t, locals));
+                yield new Term.Range(t1Ann, t2Ann, inclusive);
+            }
+            case Term.StrictOp1(var op, var t) -> {
+                final var tAnn = goAnnotate(phi, t, locals);
+                yield new Term.StrictOp1(op, tAnn);
+            }
+            case Term.StrictOp2(var t1, var op, var t2) -> {
+                final var t1Ann = goAnnotate(phi, t1, locals);
+                final var t2Ann = goAnnotate(phi, t2, locals);
+                yield new Term.StrictOp2(t1Ann, op, t2Ann);
+            }
+            case Term.StrictOp3(var op, var t1, var t2, var t3) -> {
+                final var t1Ann = goAnnotate(phi, t1, locals);
+                final var t2Ann = goAnnotate(phi, t2, locals);
+                final var t3Ann = goAnnotate(phi, t3, locals);
+                yield new Term.StrictOp3(op, t1Ann, t2Ann, t3Ann);
+            }
             case Term.Operator _ ->
                 throw new IllegalStateException("Operators must be already saturated");
             case Term.Variable _,Term.Reference _,Term.BooleanLiteral _,Term.IntegerLiteral _,Term.BigIntegerLiteral _,Term.StringLiteral _ ->
@@ -305,47 +376,53 @@ public final class StrictnessAnalyzer {
             final Phi phi,
             final Term.Destructure term,
             final Locals locals) {
-        final var myDemand = computeDemand(phi, term.t(), locals.shadow(term.xs()));
-        if (term.xs().stream().anyMatch(myDemand::contains)) {
-            return strictDestructure(phi, term, locals);
-        }
-        return lazyDestructure(phi, term, locals);
+        return switch (term) {
+            case Term.Destructure(_, var xs, _, var t) -> {
+                final var myDemand = computeDemand(phi, t, locals.shadow(xs));
+                if (xs.stream().anyMatch(myDemand::contains)) {
+                    yield strictDestructure(phi, term, locals);
+                }
+                yield lazyDestructure(phi, term, locals);
+            }
+        };
     }
 
     private static Term strictDestructure(
             final Phi phi,
             final Term.Destructure term,
             final Locals locals) {
-        final var name = term.name();
-        final var xs = term.xs();
-        final var e = term.e();
-        final var t = term.t();
-        final List<Term> guards = List.of();
-        return new Term.Match(
-                goAnnotate(phi, e, locals),
-                List.of(new Term.Case(name, xs, guards, goAnnotate(phi, t, locals.shadow(xs)))));
+        return switch (term) {
+            case Term.Destructure(var name, var xs, var e, var t) -> {
+                final List<Term> guards = List.of();
+                final var scrutinee = goAnnotate(phi, e, locals);
+                final var continuation = goAnnotate(phi, t, locals.shadow(xs));
+                yield new Term.Match(
+                        scrutinee,
+                        List.of(new Term.Case(name, xs, guards, continuation)));
+            }
+        };
     }
 
     private static Term lazyDestructure(
             final Phi phi,
             final Term.Destructure term,
             final Locals locals) {
-        final var name = term.name();
-        final var xs = term.xs();
-        final var e = term.e();
-        final var t = term.t();
-        final var scrutinee = goAnnotate(phi, e, locals);
-        final var continuation = goAnnotate(phi, t, locals.shadow(xs));
-        final var banlist = new LinkedHashSet<>(t.freeVariables());
-        banlist.addAll(xs);
-        final var v = Term.freshen("v", banlist);
-        Term result = continuation;
-        for (int i = xs.size() - 1; i >= 0; i--) {
-            result = new Term.Let(
-                    xs.get(i),
-                    new Term.Select(name, i, new Term.Variable(v)),
-                    result);
-        }
-        return new Term.Let(v, scrutinee, result);
+        return switch (term) {
+            case Term.Destructure(var name, var xs, var e, var t) -> {
+                final var scrutinee = goAnnotate(phi, e, locals);
+                final var continuation = goAnnotate(phi, t, locals.shadow(xs));
+                final var banlist = new LinkedHashSet<>(t.freeVariables());
+                banlist.addAll(xs);
+                final var v = Term.freshen("v", banlist);
+                Term result = continuation;
+                for (int i = xs.size() - 1; i >= 0; i--) {
+                    result = new Term.Let(
+                            xs.get(i),
+                            new Term.Select(name, i, new Term.Variable(v)),
+                            result);
+                }
+                yield new Term.Let(v, scrutinee, result);
+            }
+        };
     }
 }

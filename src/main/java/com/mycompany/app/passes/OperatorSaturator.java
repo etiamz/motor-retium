@@ -37,10 +37,14 @@ public final class OperatorSaturator {
     // onely the captures of `a` instead of `a` itself.
     // We doe not throw any errors on over-saturation.
     public Program saturate(final Program program) {
-        final var main = saturate(program.main());
-        final var definitions = new LinkedHashMap<String, Term>();
-        program.definitions().forEach((name, t) -> definitions.put(name, saturate(t)));
-        return new Program(main, definitions);
+        return switch (program) {
+            case Program(var main, var definitions) -> {
+                final var myMain = saturate(main);
+                final var myDefinitions = new LinkedHashMap<String, Term>();
+                definitions.forEach((name, t) -> myDefinitions.put(name, saturate(t)));
+                yield new Program(myMain, myDefinitions);
+            }
+        };
     }
 
     public Term saturate(final Term term) {
