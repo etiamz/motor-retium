@@ -56,10 +56,10 @@
             "GHC -O2": 25.77
         },
         "parallel/matrix-multiplication": {
-            "motor-retium OpenJDK G1": 19.56,
-            "motor-retium OpenJDK ParallelGC": 31.03,
-            "motor-retium GraalVM G1": 17.41,
-            "motor-retium GraalVM ParallelGC": 39.12,
+            "motor-retium OpenJDK G1": 18.57,
+            "motor-retium OpenJDK ParallelGC": 38.51,
+            "motor-retium GraalVM G1": 18.43,
+            "motor-retium GraalVM ParallelGC": 33.52,
             "GHC -O0 -fstrictness": 1.55,
             "GHC -O2": 0.37
         },
@@ -72,10 +72,10 @@
             "GHC -O2": 0.07
         },
         "spectral/lcss": {
-            "motor-retium OpenJDK G1": 81.92,
-            "motor-retium OpenJDK ParallelGC": 79.84,
-            "motor-retium GraalVM G1": 76.43,
-            "motor-retium GraalVM ParallelGC": 62.13,
+            "motor-retium OpenJDK G1": 81.49,
+            "motor-retium OpenJDK ParallelGC": 86.6,
+            "motor-retium GraalVM G1": 82.04,
+            "motor-retium GraalVM ParallelGC": 78.06,
             "GHC -O0 -fstrictness": 2.07,
             "GHC -O2": 2.97
         },

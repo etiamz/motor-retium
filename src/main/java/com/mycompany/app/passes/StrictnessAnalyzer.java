@@ -29,7 +29,7 @@ public final class StrictnessAnalyzer {
 
     private static Map<String, Long> fix(final Map<String, Term> definitions) {
         final var phi = new LinkedHashMap<String, Long>();
-        definitions.forEach((name, _) -> phi.put(name, 0L));
+        definitions.forEach((name, _) -> phi.put(name, -1L)); // greatest fixed-point analysis
         boolean changed;
         do {
             changed = false;

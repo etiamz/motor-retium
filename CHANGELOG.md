@@ -17,6 +17,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
    summary, rather than peeling off consecutive lambdas syntactically.  The effect of this change is
    that it lets the analyzer  propagate strict  parameters through  aliases, `let`-bindings, partial
    applications, & mutually exclusive branches.
+ - Change strictnesse analysis from least fixed point to greatest fixed point.
 
 ## 0.2.0 - 2026-12-16
 

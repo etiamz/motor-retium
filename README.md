@@ -65,17 +65,17 @@ interactions across runs.
   </a>
 </div>
 
-That is, `motor-retium` is faster than GHC `-O0 -fstrictness` **by 7.28–9.55x**, across the four JVM
+That is, `motor-retium` is faster than GHC `-O0 -fstrictness` **by 7.42–9.60x**, across the four JVM
 configurations. Although GHC with maximum optimization  level`-O2` is faster than `motor-retium`  by
-6.27–7.75x across the same four configurations, we  doe not consider it a negative result,  inasmuch
+6.24–7.62x across the same four configurations, we  doe not consider it a negative result,  inasmuch
 as  (1)  `motor-retium`  lackes  any  compile-time  optimizations  besides  first-order  strictnesse
 analysis, & (2)  many of  GHC's optimizations  can be mapped  to our  language with  some degree  of
 effort. The reader should therefore treat this  section purely as a comparison of reduction  methods
 rather than end-to-end pipelines.
 
 Indeed, `motor-retium`'s performance  in this  case is  comparable to that  of GHC  onely thanks  to
-autoparallelization. As the  following figure shows,  `motor-retium` is scaling  across all 192  CPU
-cores across both sockets:
+autoparallelization. The following  figure shows how  `motor-retium` scales from a single  worker on
+one socket to 192 workers across both sockets:
 
 <div align="center">
   <a href="figures/scaling.png">
@@ -83,9 +83,9 @@ cores across both sockets:
   </a>
 </div>
 
-As we can see, the speedup over one worker rises  from 45.4x at 96 workers to 68.7x at 128  workers,
-then to 71.8x at 192 workers. Compared to single-threaded `motor-retium`, GHC `-O0 -fstrictness`  is
-9.63 times faster.
+As we can see, the speedup over one worker rises  from 46.0x at 96 workers to 68.5x at 128  workers,
+then to 71.2x at 192 workers. Compared to single-threaded `motor-retium`, GHC `-O0 -fstrictness`  is
+9.56 times faster.
 
 For the reasons of monitoring correctnesse &  performance regressions, we have also ported a  number
 of programs from GHC's  benchmark suite called  [nofib]. We have  specifically chosen programs  with
@@ -137,8 +137,8 @@ faster than `motor-retium` on all ten.
 
 Just like addition-chain search, matrix multiplication also benefitted from parallel execution,  but
 the speedup was insufficient  to approach the  performance of GHC  `-O0 -fstrictness`. Based on  our
-scaling inquiry, matrix multiplication  on GraalVM +  Parallel GC ran 9.97x  faster with 96  workers
-(28.23 s) &  8.78x faster  with 192 workers  (32.06 s)  than with one  worker (281.37  s). GHC  `-O0
+scaling inquiry, matrix multiplication  on GraalVM +  Parallel GC ran 7.99x  faster with 96  workers
+(35.19 s) &  7.44x faster  with 192 workers  (37.78 s)  than with one  worker (281.17  s). GHC  `-O0
 -fstrictness` completed the same multiplication in 1.55  seconds. Why two sockets turned out  slower
 than one is a further question for investigation.
 
