@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## unreleased
 
+## 0.4.0 - 2026-12-22
+
 ### Changed
 
  - `C x y z | condition -> M` is now  `C x y z when condition -> M`  to  avoid  visually displeasing
