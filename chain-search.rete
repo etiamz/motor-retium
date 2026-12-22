@@ -60,7 +60,7 @@ search st =
     else case rest of {
         -- Slant pruning.
         Cons penultimate _
-            | top + penultimate < $read64 slantBounds nremaining
+            when top + penultimate < $read64 slantBounds nremaining
                 && top * (1u64 << nremaining) != target ->
                     Exhausted;
         Cons _ _ -> expand st;
@@ -85,8 +85,8 @@ pairs st top elems =
 sums st top x elems pending =
     case elems of {
         Nil -> pairs st top pending;
-        Cons y ys | x + y <= top -> sums st top x ys pending;
-        Cons y ys | x + y > target -> sums st top x ys pending;
+        Cons y ys when x + y <= top -> sums st top x ys pending;
+        Cons y ys when x + y > target -> sums st top x ys pending;
         Cons y ys -> join (proceed st (x + y)) (sums st top x ys pending)
     };
 
@@ -94,7 +94,7 @@ sums st top x elems pending =
 stars st top elems =
     case elems of {
         Nil -> Exhausted;
-        Cons y ys | top + y > target -> stars st top ys;
+        Cons y ys when top + y > target -> stars st top ys;
         Cons y ys -> join (proceed st (top + y)) (stars st top ys)
     };
 

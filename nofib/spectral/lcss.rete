@@ -59,7 +59,7 @@ findk k km m xys =
     case xys of {
         Nil -> km;
         Cons xy xys -> case xy of {
-            Pair x y | x + y >= m -> findk (k + 1i64) k (x + y) xys;
+            Pair x y when x + y >= m -> findk (k + 1i64) k (x + y) xys;
             Pair _ _ -> findk (k + 1i64) km m xys
         }
     };

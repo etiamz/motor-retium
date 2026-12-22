@@ -137,7 +137,7 @@ public final class Compiler {
                     final var t = myCase.t();
                     if (!guards.isEmpty()) {
                         throw new IllegalStateException(
-                                String.format("Uneliminated `|`-guard for `%s`", name));
+                                String.format("Uneliminated `when`-guard for `%s`", name));
                     }
                     results[i] = new Consumer(null);
                     final var branch = expand(builder, t, results[i]);

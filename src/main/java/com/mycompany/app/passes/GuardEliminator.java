@@ -20,11 +20,11 @@ public final class GuardEliminator {
         this.banlist = banlist;
     }
 
-    // Transformes all `|`-guards into if-then-else expressions: same-constructor case-groups of the
-    // form `C x1 ... xN | b1, ..., bK -> t1; ...; C z1 ... zN -> tN` become single case-statements
-    // of the form `C f1 ... fN -> if (b1 && (... && bK))[f1/x1, ..., fN/xN] then t1[f1/x1, ...,
-    // fN/xN] else if ... else tN[f1/z1, ..., fN/zN]`, where `f1 ... fN` are fresh variables not
-    // occurring anywhere else.
+    // Transformes all `when`-guards into if-then-else expressions: same-constructor case-groups of
+    // the form `C x1 ... xN when b1, ..., bK -> t1; ...; C z1 ... zN -> tN` become single
+    // case-statements of the form `C f1 ... fN -> if (b1 && (... && bK))[f1/x1, ..., fN/xN] then
+    // t1[f1/x1, ..., fN/xN] else if ... else tN[f1/z1, ..., fN/zN]`, where `f1 ... fN` are fresh
+    // variables not occurring anywhere else.
     public Program eliminate(final Program program) {
         return switch (program) {
             case Program(var main, var definitions) -> {

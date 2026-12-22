@@ -771,8 +771,8 @@ letter, whereas those of top-level definitions, variables,  & type parameters be
 ASCII  letter or  an  underscore. Thereafter,  an  identifier may  containe  ASCII letters,  digits,
 underscores, & apostrophes in any order.
 
-The  words `data`,  `let`, `in`,  `if`,  `then`, `else`,  `case`,  `of`, `true`,  `false`, `not`,  &
-`negate` are reserved. `if'` & `data1` are valid identifiers.
+The words `data`, `let`, `in`, `if`, `then`, `else`, `case`, `of`, `when`, `true`, `false`, `not`, &
+`negate` are reserved. `if'`, `when'`, & `data1` are valid identifiers.
 
 Outside character & string literals,  `--` introduces a comment extending to the end  of the line. A
 comment may follow a definition or occupy a line of its own.
@@ -1345,7 +1345,7 @@ main =
     };
 ```
 
-We may  place a boolean  expression, called a  _guard_, between  `|` & `->`.  A variable bound  by a
+We may place  a boolean expression, called a _guard_,  between `when` & `->`. A variable  bound by a
 pattern is in scope in the guards & the body of that arm onely.
 
 The compiler combines the arms  for a given constructor into a single arm.  It translates the guards
@@ -1361,15 +1361,15 @@ data Box a = Empty | Full a;
 main =
     case Full 0u8 of {
         Empty -> "empty";
-        Full n | n == 0u8 -> "zero";
-        Full n | n % 2u8 == 0u8 -> "even";
+        Full n when n == 0u8 -> "zero";
+        Full n when n % 2u8 == 0u8 -> "even";
         Full _ -> "odd"
     };
 ```
 
-We may write several guards after `|`, separated by  commas. The interpreter tests them from left to
-right. As soon as one guard returnes `false`, the interpreter skips the remaining guards & tries the
-next arm for the same constructor.
+We may write several guards after `when`, separated  by commas. The interpreter tests them from left
+to right. As soon as one guard returnes `false`,  the interpreter skips the remaining guards & tries
+the next arm for the same constructor.
 
 In the example below, `d` is `0u8`, so the first guard fails. The interpreter skips `n % d == 0u8` &
 selects the second arm, thereby avoiding division by zero.
@@ -1379,7 +1379,7 @@ data Fraction a = Fraction a a;
 
 main =
     case Fraction 6u8 0u8 of {
-        Fraction n d | d != 0u8, n % d == 0u8 -> $show (n / d);
+        Fraction n d when d != 0u8, n % d == 0u8 -> $show (n / d);
         Fraction _ _ -> "No integer quotient"
     };
 ```
@@ -1395,7 +1395,7 @@ data Box a = Empty | Full a;
 
 main =
     case Empty of {
-        Full n | n == 0u8 -> "zero";
+        Full n when n == 0u8 -> "zero";
         Full _ -> "nonzero"
     };
 ```
@@ -1410,7 +1410,7 @@ The parser rejects each of the following programs.
   The pattern `P x x` binds the same variable twice.
 - `data T a = C a | D; main = case C "A" of { C x -> x; D -> x };`\
   The scope of `x` is confined to the arm for `C`.
-- `data T = C | D; main = case C of { C | true -> "A"; D -> "B" };`\
+- `data T = C | D; main = case C of { C when true -> "A"; D -> "B" };`\
   The guarded arm for `C` lacks an unguarded fallback for `C`.
 - `data T = C; main = case C of { C -> "A"; C -> "B" };`\
   The first arm for `C` makes the second unreachable.

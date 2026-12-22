@@ -132,7 +132,7 @@ _TESTS: list[tuple[str, str]] = [
         "<stdin>:1:59: Variable not in scope: `x`",
     ),
     (
-        'data T = C | D; main = case C of { C | true -> "A"; D -> "B" };',
+        'data T = C | D; main = case C of { C when true -> "A"; D -> "B" };',
         "<stdin>:1:36: No fallback case for `C` is provided",
     ),
     (

@@ -70,7 +70,7 @@ glue s xs ys =
 limit boards =
     let Cons x rest = boards in
     case rest of {
-        Cons y _ | equalBoard x y -> Cons x Nil;
+        Cons y _ when equalBoard x y -> Cons x Nil;
         Cons y xs -> Cons x (limit (Cons y xs))
     };
 

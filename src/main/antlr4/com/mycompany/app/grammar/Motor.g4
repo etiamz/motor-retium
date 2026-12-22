@@ -60,7 +60,7 @@ term
     ;
 
 case
-    : CONSTRUCTOR SYMBOL* ('|' term (',' term)*)? '->' term
+    : CONSTRUCTOR SYMBOL* ('when' term (',' term)*)? '->' term
     ;
 
 application

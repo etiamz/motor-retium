@@ -22,7 +22,7 @@ isdivs n x =
 filter p xs =
     case xs of {
         Nil -> Nil;
-        Cons x xs | p x -> Cons x (filter p xs);
+        Cons x xs when p x -> Cons x (filter p xs);
         Cons _ xs -> filter p xs
     };
 
@@ -38,7 +38,7 @@ head xs =
 
 index xs n =
     case xs of {
-        Cons x _ | n == 0u64 -> x;
+        Cons x _ when n == 0u64 -> x;
         Cons _ xs -> index xs (n - 1u64)
     };
 

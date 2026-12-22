@@ -122,7 +122,7 @@ public final class OperatorSaturator {
 
     private Term.Case saturateCase(final Term.Case myCase) {
         if (!myCase.guards().isEmpty()) {
-            throw new IllegalStateException("`|`-guards must be already eliminated");
+            throw new IllegalStateException("`when`-guards must be already eliminated");
         }
         return new Term.Case(
                 myCase.name(),
