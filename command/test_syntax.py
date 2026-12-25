@@ -108,18 +108,15 @@ _TESTS: list[tuple[str, str]] = [
     ),
     (
         'main = let f x = f x in f "A";',
-        "<stdin>:1:8: Recursive `let` is not supported: "
-        "`f` occurs in its own definition",
+        "<stdin>:1:8: Recursive `let` is not supported: `f` occurs in its own definition",
     ),
     (
         'x = "A"; main = let x = x ++ "B" in x;',
-        "<stdin>:1:17: Recursive `let` is not supported: "
-        "`x` occurs in its own definition",
+        "<stdin>:1:17: Recursive `let` is not supported: `x` occurs in its own definition",
     ),
     (
         "data Box a = Box a; main = let Box x = Box x in x;",
-        "<stdin>:1:28: Recursive `let` is not supported: "
-        "`x` occurs in its own definition",
+        "<stdin>:1:28: Recursive `let` is not supported: `x` occurs in its own definition",
     ),
     (
         'data P a = P a a; main = let P x x = P "A" "B" in x;',
@@ -131,8 +128,7 @@ _TESTS: list[tuple[str, str]] = [
     ),
     # Constructors & their fields.
     (
-        "data List a = Nil | Cons a (List a); "
-        'main = let Cons x = Cons "A" Nil in x;',
+        'data List a = Nil | Cons a (List a); main = let Cons x = Cons "A" Nil in x;',
         "<stdin>:1:45: Constructor `Cons` expects 2 argument(s), but got 1",
     ),
     # Pattern matching & guards.
