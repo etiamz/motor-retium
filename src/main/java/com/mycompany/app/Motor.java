@@ -58,6 +58,9 @@ public final class Motor {
         if (BOOK != null) {
             throw new IllegalStateException("The machine is already initialized");
         }
+        if (HEARTBEAT <= 0) {
+            throw new IllegalArgumentException("`motor.heartbeat` must be a positive integer");
+        }
         POOL = new ForkJoinPool();
         BOOK = book;
         if (STATS) {
