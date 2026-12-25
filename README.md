@@ -687,7 +687,7 @@ find using this approximation sufficient.)
 ## Syntax & Semantics
 
 In this section, we specifie  the syntax &  semantics of our  `.rete`  language through a  series of
-examples.  Generally, in designing our language we  favoured Haskell for program structure & control
+examples.  Generally, we favoured Haskell 2010 (without extensions) for program  structure & control
 flow, while favouring Rust  for primitive data types & operations.  Our intrinsics on the other hand
 take their names & semantics from different existing languages.  The precise  language, except a few
 details such as capture  evaluation, is arguably the  most boring  piece of the puzzle, so let us at
