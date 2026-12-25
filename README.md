@@ -1098,6 +1098,17 @@ main =
     f x;
 ```
 
+As in a top-level definition, we may write the parameters of a local function after its name.  Thus,
+`let sub x y = x - y in ...` abbreviates `let sub = \x y -> x - y in ...`. Below, we partially apply
+`sub` to `10u8`, making `main` returne `"7"`.
+
+```
+main =
+    let sub x y = x - y in
+    let fromTen = sub 10u8 in
+    $show (fromTen 3u8);
+```
+
 A local binding is non-strict. Below, `x` occurs onely  in the `else` branch. Since the condition is
 `true`, we obtaine `"Hello!"` without evaluating `x`.
 
@@ -1157,6 +1168,14 @@ The parser rejects each of the following programs.
 
 - `main = (let x = "A" in x) ++ x;`\
   The last `x` lies outside the scope of the local binding.
+- `main = let f x x = x in f "A" "B";`\
+  Two parameters of the local function `f` have the name `x`.
+- `main = let f x = x in x;`\
+  The parameter `x` is in scope onely in the body of `f`.
+- `main = (let f x = x in f "A") ++ f "B";`\
+  The second application of `f` lies outside the scope of its definition.
+- `main = let f x = f x in f "A";`\
+  The local function `f` calls itself.
 - `x = "A"; main = let x = x ++ "B" in x;`\
   The right-hand side of the binding of `x` conteyns a free `x`.
 - `data Box a = Box a; main = let Box x = Box x in x;`\

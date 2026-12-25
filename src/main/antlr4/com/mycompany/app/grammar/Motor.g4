@@ -1,7 +1,7 @@
 grammar Motor;
 
 program
-    : dataDeclaration* definition+ EOF
+    : dataDeclaration* (definition ';')+ EOF
     ;
 
 dataDeclaration
@@ -28,7 +28,7 @@ typeAtom
     ;
 
 definition
-    : SYMBOL SYMBOL* '=' term ';'
+    : SYMBOL SYMBOL* '=' term
     ;
 
 term
@@ -52,7 +52,7 @@ term
     | '..' # rangeFullTerm
     | <assoc=right> term op=('$' | '$!') term # applyOpTerm
     | '\\' SYMBOL+ '->' term # lambdaTerm
-    | 'let' SYMBOL '=' term 'in' term # letTerm
+    | 'let' definition 'in' term # letTerm
     | 'let' CONSTRUCTOR SYMBOL* '=' term 'in' term # caseLetTerm
     | 'if' term 'then' term 'else' term # ifThenElseTerm
     | 'case' term 'of' '{' case (';' case)* '}' # caseTerm

@@ -95,6 +95,23 @@ _TESTS: list[tuple[str, str]] = [
         "<stdin>:1:30: Variable not in scope: `x`",
     ),
     (
+        'main = let f x x = x in f "A" "B";',
+        "<stdin>:1:12: Found a duplicate parameter in the definition: `x`",
+    ),
+    (
+        "main = let f x = x in x;",
+        "<stdin>:1:23: Variable not in scope: `x`",
+    ),
+    (
+        'main = (let f x = x in f "A") ++ f "B";',
+        "<stdin>:1:34: Variable not in scope: `f`",
+    ),
+    (
+        'main = let f x = f x in f "A";',
+        "<stdin>:1:8: Recursive `let` is not supported: "
+        "`f` occurs in its own definition",
+    ),
+    (
         'x = "A"; main = let x = x ++ "B" in x;',
         "<stdin>:1:17: Recursive `let` is not supported: "
         "`x` occurs in its own definition",

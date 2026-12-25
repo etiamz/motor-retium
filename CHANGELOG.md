@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## unreleased
 
+### Added
+
+ - Allow parameters in `let` definitions, as in `let f x y = x + y in f 1u8 2u8`. Same  restrictions
+   as in top-level definitions apply.
+
 ### Fixed
 
  - Check that _N_ in `motor.heartbeat=N` is a positive integer.

@@ -237,16 +237,7 @@ public final class Parser {
                 final String dName = d.SYMBOL(0).getText();
                 final var parameters = d.SYMBOL().subList(1, d.SYMBOL().size());
                 final List<String> parameterNames = bindingNames(d, parameters);
-                final var seen = new LinkedHashSet<String>();
-                for (final var x : parameterNames) {
-                    if (!seen.add(x)) {
-                        throw error(
-                                filename,
-                                d,
-                                "Found a duplicate parameter in the definition: `%s`",
-                                x);
-                    }
-                }
+                checkDefinitionParameters(d, parameterNames);
                 parameterNames.forEach(this::push);
                 Term body = visit(d.term());
                 parameterNames.forEach(this::pop);
@@ -495,10 +486,20 @@ public final class Parser {
 
         @Override
         public Term visitLetTerm(final MotorParser.LetTermContext ctx) {
-            final var x = bindingNames(ctx, List.of(ctx.SYMBOL())).getFirst();
-            final var t1 = visitNonRecursiveRhs(ctx, List.of(x), ctx.term(0));
+            final var definition = ctx.definition();
+            final var names = bindingNames(ctx, definition.SYMBOL());
+            final var x = names.getFirst();
+            final var parameters = names.subList(1, names.size());
+            checkDefinitionParameters(definition, parameters);
             push(x);
-            final var t2 = visit(ctx.term(1));
+            parameters.forEach(this::push);
+            Term t1 = visit(definition.term());
+            parameters.forEach(this::pop);
+            for (final var p : parameters.reversed()) {
+                t1 = new Term.Lambda(p, t1);
+            }
+            checkNonRecursiveRhs(ctx, List.of(x), t1);
+            final var t2 = visit(ctx.term());
             pop(x);
             return new Term.Let(x, t1, t2);
         }
@@ -519,8 +520,9 @@ public final class Parser {
                 }
             }
             checkArity(ctx, name, parameters.size());
-            final var s = visitNonRecursiveRhs(ctx, xs, ctx.term(0));
             xs.forEach(this::push);
+            final var s = visit(ctx.term(0));
+            checkNonRecursiveRhs(ctx, xs, s);
             final var continuation = visit(ctx.term(1));
             xs.forEach(this::pop);
             return new Term.Destructure(name, xs, s, continuation);
@@ -700,14 +702,26 @@ public final class Parser {
             throw error(filename, ctx, "Variable not in scope: `%s`", x);
         }
 
-        private Term visitNonRecursiveRhs(
+        private void checkDefinitionParameters(
+                final MotorParser.DefinitionContext definition,
+                final List<String> parameters) {
+            final var seen = new LinkedHashSet<String>();
+            for (final var p : parameters) {
+                if (!seen.add(p)) {
+                    throw error(
+                            filename,
+                            definition,
+                            "Found a duplicate parameter in the definition: `%s`",
+                            p);
+                }
+            }
+        }
+
+        private void checkNonRecursiveRhs(
                 final ParserRuleContext site,
                 final List<String> xs,
-                final MotorParser.TermContext ctx) {
-            xs.forEach(this::push);
-            final var e = visit(ctx);
-            xs.forEach(this::pop);
-            final var occurring = e.freeVariables();
+                final Term rhs) {
+            final var occurring = rhs.freeVariables();
             for (final var x : xs) {
                 if (occurring.contains(x)) {
                     throw error(
@@ -717,7 +731,6 @@ public final class Parser {
                             x);
                 }
             }
-            return e;
         }
 
         private void checkNotRange(final MotorParser.TermContext ctx) {
