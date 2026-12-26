@@ -9,14 +9,15 @@ nets.  `motor-retium`  translates   the  input   program  to  an   interaction  
 to weak-head  normal form  (WHNF) [^wrinf]  across  as many  CPU cores  as available.  Unlike  other
 parallel interaction-net interpreters, `motor-retium` does not reduce a subgraph whose result is not
 required,  thereby  always  achieving  the  same  number  of  interactions  between  any  two   runs
-[^parallelism-note]. To control  the rate of  parallel-task  promotion, we employ  the technique  of
-heartbeat scheduling [^heartbeat-scheduling].
+[^parallelism-note]. To avoid creating too many parallel tasks in the pool, our scheduling policy is
+to  promote  the oldest  deferred  operand to  parallel  evaluation  onely  if  enough  waiting  has
+accumulated since the last operand promotion.
 
 In the following,  we first present  our benchmarks to  quantifie the performance  of the  approach.
 Next, we dive  deeper into how  the approach workes.  Finally, we informally  specifie the syntax  &
 semantics of programs accepted by `motor-retium`.
 
-Installation:
+## Installation
 
 ```
 $ git clone https://github.com/etiamz/motor-retium.git
@@ -27,8 +28,6 @@ $ ./drive_chain_search.py 1000
 
 The JAR file `target/motor-retium.jar`, built by `mvn clean package`, accepts the following optional
 JVM system properties:
- - `-Dmotor.heartbeat=N` to set the heartbeat  value, i.e., the minimum number  of interactions that
-   happen between task promotions. Defaults to `128`.
  - `-Dmotor.stats=true` to print the  total number  of interactions to standard error. This value is
    supposed  to be stable across different runs of the  same program, provided that the program does
    not panic. Defaults to `false`.
@@ -65,9 +64,9 @@ interactions across runs.
   </a>
 </div>
 
-That is, `motor-retium` is faster than GHC `-O0 -fstrictness` **by 7.42–9.60x**, across the four JVM
+That is, `motor-retium` is faster than GHC `-O0 -fstrictness` **by 6.63–9.16x**, across the four JVM
 configurations. Although GHC with maximum optimization  level`-O2` is faster than `motor-retium`  by
-6.24–7.62x across the same four configurations, we  doe not consider it a negative result,  inasmuch
+6.54–8.52x across the same four configurations, we  doe not consider it a negative result,  inasmuch
 as  (1)  `motor-retium`  lackes  any  compile-time  optimizations  besides  first-order  strictnesse
 analysis, & (2)  many of  GHC's optimizations  can be mapped  to our  language with  some degree  of
 effort. The reader should therefore treat this  section purely as a comparison of reduction  methods
@@ -83,9 +82,9 @@ one socket to 192 workers across both sockets:
   </a>
 </div>
 
-As we can see, the speedup over one worker rises  from 46.0x at 96 workers to 68.5x at 128  workers,
-peaking at  72.2x at  160 workers  before falling  slightly to  71.2x at  192 workers.  Compared  to
-one worker, GHC `-O0 -fstrictness` is 9.56 times faster.
+As we can see, the speedup over one worker rises  from 45.9x at 96 workers to 66.3x at 128  workers,
+then to 68.0x  at 160 workers, before peaking at  71.9x at 192 workers. Compared to  one worker, GHC
+`-O0 -fstrictness` is 10.23 times faster.
 
 For the reasons of monitoring correctnesse &  performance regressions, we have also ported a  number
 of programs from GHC's  benchmark suite called  [nofib]. We have  specifically chosen programs  with
@@ -130,15 +129,15 @@ NUMA enabled on all the JVM configurations.
 
 `motor-retium` outperformed GHC `-O0 -fstrictness` on three of the ten nofib programs. All four  JVM
 configurations showed the largest  speedup on `fibonacci`,  where median wall  time fell from  1,104
-seconds with GHC to 79–166 seconds with  `motor-retium`, a **6.66–13.94x** speedup. The speedups  on
-`takeuchi` and `coins`  varied lesse  across configurations, at  **3.48–3.78x** and  **2.93–4.04x**,
+seconds with GHC to 91–169 seconds with  `motor-retium`, a **6.54–12.16x** speedup. The speedups  on
+`takeuchi` and `coins`  varied lesse  across configurations, at  **2.88–3.41x** and  **3.29–4.08x**,
 respectively. GHC `-O0 -fstrictness` was  faster on the  remaining seven programs,  & GHC `-O2`  was
 faster than `motor-retium` on all ten.
 
 Just like addition-chain search, matrix multiplication also benefitted from parallel execution,  but
 the speedup was insufficient  to approach the  performance of GHC  `-O0 -fstrictness`. Based on  our
-scaling inquiry, matrix multiplication  on GraalVM +  Parallel GC ran 7.99x  faster with 96  workers
-(35.19 s) &  7.44x faster  with 192 workers  (37.78 s)  than with one  worker (281.17  s). GHC  `-O0
+scaling inquiry, matrix multiplication  on GraalVM +  Parallel GC ran 17.24x faster with 96  workers
+(16.75 s) & 14.46x faster  with 192 workers  (19.96 s)  than with one  worker (288.72  s). GHC  `-O0
 -fstrictness` completed the same multiplication in 1.55  seconds. Why two sockets turned out  slower
 than one is a further question for investigation.
 
@@ -671,18 +670,26 @@ and (2)  make  `volatile` both  the write  whereby _A_ reconnects  $z_2$ (so tha
 that  completed wiring) &   the read  whereby  _B_ follows the  wire at  $z_2$  (so that  _B_,  upon
 reaching $K$ at $z_2$, sees those changes too).
 
-Finally, heartbeat  scheduling [^heartbeat-scheduling] is used to control  the rate of parallel-task
+Finally,  we adopt  what we  call a  "quadratic promotion  threshold" to  control the  rate of  task
 promotion. Suppose that an agent such as $\mathsf{@!}$  demands both operands. If neither operand is
-in WHNF yet,  we put the right  one aside & proceed  with the left. Each  task keeps a queue  of the
-operands thus put aside &  promotes the oldest of them to a parallel task at  most once in every _N_
-interactions it performes. Having  reduced the left operand to WHNF, we either  reduce the right one
-ourselves or join the  task forked for it. The advantage  of deferring the fork is that  we need not
-estimate the  cost of reducing  the right operand, which  is in general  not possible. On  the other
-hand, even if  the new task finishes almost at  once, its parent has already performed  at least _N_
-interactions used  to amortize  the cost  of the fork.  (Strictly speaking,  interactions are  not a
-proper measure of  computational steps, especially if the  cost is not bound  by $\mathcal{O}(1)$ --
-take big-integer  arithmetic or string  utilities as examples. However,  for our tested  programs we
-find using this approximation sufficient.)
+in WHNF yet,  we put the  right one aside & proceed  with the left.  Each task keeps a queue  of the
+operands thus put aside.  A counter `bypasses` is also kept, initially zero.  Now having reduced the
+left operand to WHNF, we either reduce the right one  ourselves -- if it has not been promoted -- or
+join the  task forked  for it. In  the former  case, we remove  the right operand  from the  queue &
+increment  `bypasses` by the number of operands left waiting. Whenever we put a right operand aside,
+let $n$  be the number of  operands in the  queue. If `bypasses`  is at least  $n^2$, we promote the
+oldest right  operand to  a parallel  task &  reset the  `bypasses` counter  to zero.  To discourage
+excessive promotion when  a deeply nested expression causes  many operands to be put  aside in quick
+succession, the threshold grows quadratically, whilst the  contribution of each inline evaluation to
+`bypasses` grows onely linearly with _n_.
+
+(We _could_ simply promote  the oldest deferred right operand every _N_  interactions, in which case
+our approach would be very similar to the technique of heartbeat scheduling [^heartbeat-scheduling].
+In  our realm,  however, the  cost of  an interaction  is not  bounded by  $\mathcal{O}(1)$ --  take
+big-integer arithmetic or string  utilities as examples -- so the _N_ parameter  would make no sense
+globally. Our solution, though imperfect, requires no tuning  of _N_. For a simple failure scenario,
+imagine some task with a non-empty queue of deferred right operands executing an expensive intrinsic
+while other threads are sitting idle.)
 
 ## Syntax & Semantics
 

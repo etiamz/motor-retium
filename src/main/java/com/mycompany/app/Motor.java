@@ -19,9 +19,7 @@ import java.util.concurrent.atomic.LongAdder;
 import java.util.stream.Collectors;
 
 public final class Motor {
-    // 128 is empirically established for our benchmarks.
-    private static final int HEARTBEAT = Integer.getInteger("motor.heartbeat", 128);
-
+    // Print the total interaction count if statistics are enabled.
     private static final boolean STATS = Boolean.getBoolean("motor.stats");
 
     // The canonical empty array of consumers to avoid unnecessary allocations.
@@ -57,9 +55,6 @@ public final class Motor {
     public static void initialize(final Map<String, Template> book) {
         if (BOOK != null) {
             throw new IllegalStateException("The machine is already initialized");
-        }
-        if (HEARTBEAT <= 0) {
-            throw new IllegalArgumentException("`motor.heartbeat` must be a positive integer");
         }
         POOL = new ForkJoinPool();
         BOOK = book;
@@ -101,7 +96,7 @@ public final class Motor {
         private final ArrayList<CompletableFuture<?>> futures;
         private final ArrayDeque<Consumer> offers; // unpromoted `FORCE_RIGHT` operands, in offer
                                                    // order
-        private int fuel;
+        private long bypasses; // the accumulated waiting of deferred right operands
 
         private Machine(final Consumer root) {
             this.root = root;
@@ -110,7 +105,7 @@ public final class Motor {
             this.operands = new ArrayList<>();
             this.futures = new ArrayList<>();
             this.offers = new ArrayDeque<>();
-            this.fuel = HEARTBEAT;
+            this.bypasses = 0;
             operands.add(root);
             code.add(REDUCE);
         }
@@ -127,7 +122,6 @@ public final class Motor {
                             final Consumer demand = operands.removeLast();
                             countInteraction();
                             interact(demand);
-                            beat();
                             plan(demand);
                         }
                         case DUPLICATE -> {
@@ -135,7 +129,6 @@ public final class Motor {
                             final var dup = (ADuplicator) demand.chase();
                             countInteraction();
                             final var result = dup.interact();
-                            beat();
                             switch (result) {
                                 case COMPLETE ->
                                     // The duplication has been executed normally; continue with
@@ -149,7 +142,10 @@ public final class Motor {
                         }
                         case FORCE_RIGHT -> {
                             if (!offers.isEmpty()) {
-                                plan(offers.removeLast());
+                                final var right = offers.removeLast();
+                                // Reducing `right` inline bypasses each pending offer.
+                                bypasses += offers.size();
+                                plan(right);
                             } else {
                                 code.add(AWAIT);
                             }
@@ -320,8 +316,7 @@ public final class Motor {
             final boolean rightReady = isWhnf(right.chase());
             if (!leftReady) {
                 if (!rightReady) {
-                    offers.addLast(right);
-                    code.add(FORCE_RIGHT);
+                    defer(right);
                 }
                 operands.add(left);
                 code.add(REDUCE);
@@ -331,28 +326,17 @@ public final class Motor {
             }
         }
 
-        // Whether to forke a right operand or reduce it inline depends on whether the work
-        // performed by the right operand will outweigh the cost of scheduling, which we cannot know
-        // in advance. As a solution to this problem, we adopt so-called "heartbeat scheduling" [1]
-        // for strict binary operators: instead of forking the right operand eagerly, we instead
-        // push it to a queue & promote the oldest pending one to a parallel task at most once every
-        // `HEARTBEAT` interactions (not VM instructions), thereby controlling the number of
-        // realized forks by performed machine work. Unlike other approaches, heartbeat scheduling
-        // is shown to be resistant to adversarial scenarios, which are so abundant in
-        // interaction-net workloads.
-        //
-        // [1] Acar, Umut A., et al. "Heartbeat scheduling: Provable efficiency for nested
-        // parallelism." Proceedings of the 39th ACM SIGPLAN Conference on Programming Language
-        // Design and Implementation. 2018.
-        private void beat() {
-            fuel = Math.max(0, fuel - 1);
-            if (fuel != 0) {
-                return;
-            }
-            final var offer = offers.pollFirst();
-            if (offer != null) {
-                futures.add(whnfAsync(offer));
-                fuel = HEARTBEAT;
+        private void defer(final Consumer right) {
+            offers.addLast(right);
+            code.add(FORCE_RIGHT);
+            // A deeply nested expression can defer many operands in quick succession. To discourage
+            // excessive promotion, we make the promotion threshold grow quadratically with the
+            // number of deferred operands, while the contribution of each inline evaluation to
+            // `bypasses` grows onely linearly.
+            final long n = offers.size();
+            if (bypasses >= n * n) {
+                bypasses = 0;
+                futures.add(whnfAsync(offers.removeFirst()));
             }
         }
     }

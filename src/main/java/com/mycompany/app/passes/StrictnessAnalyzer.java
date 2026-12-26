@@ -23,8 +23,8 @@ public final class StrictnessAnalyzer {
     // typical functional program are strict in nature. Our incentive is thus to strictifie as many
     // source program's applications as possible, inasmuch as doing so has a higher chance of
     // saturating all the target machine's cores with work.
-    // Thanks to heartbeat scheduling, there is no concern of strictifying "too many" applications,
-    // as long as each of them is strict in nature.
+    // The engine's promotional policy should handle the danger of "too many" strict applications,
+    // or duplex operators in general.
     public Program analyze(final Program program) {
         return switch (program) {
             case Program(var main, var definitions) -> {

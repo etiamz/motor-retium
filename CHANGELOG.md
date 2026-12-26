@@ -12,9 +12,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
  - Allow parameters in `let` definitions, as in `let f x y = x + y in f 1u8 2u8`. Same  restrictions
    as in top-level definitions apply.
 
-### Fixed
+### Changed
 
- - Check that _N_ in `motor.heartbeat=N` is a positive integer.
+ - Replace heartbeat scheduling with a quadratic promotion threshold. Whenever a task defers a right
+   operand, it promotes the one at the front of the queue if the accumulated waiting is at least the
+   square of the number of deferred right operands.
+
+### Removed
+
+ - Remove the `motor.heartbeat` JVM system property.
 
 ## 0.4.0 - 2026-12-22
 
