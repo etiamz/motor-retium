@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## unreleased
 
+## 0.5.0 - 2026-12-26
+
 ### Added
 
  - Allow parameters in `let` definitions, as in `let f x y = x + y in f 1u8 2u8`. Same  restrictions
