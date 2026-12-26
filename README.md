@@ -26,13 +26,8 @@ $ mvn clean package
 $ ./drive_chain_search.py 1000
 ```
 
-The JAR file `target/motor-retium.jar`, built by `mvn clean package`, accepts the following optional
-JVM system properties:
- - `-Dmotor.stats=true` to print the  total number  of interactions to standard error. This value is
-   supposed  to be stable across different runs of the  same program, provided that the program does
-   not panic. Defaults to `false`.
-
-Make sure to pass these properties before `-jar`.
+To print the total  number of interactions to standard error, specifie the  `-Dmotor.stats=true` JVM
+system property before `-jar target/motor-retium.jar`.
 
 ## Measurements
 
