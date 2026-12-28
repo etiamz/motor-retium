@@ -33,7 +33,7 @@ system property before `-jar target/motor-retium.jar`.
 
 We present  [`chain-search.rete`], a  program for  `motor-retium` that  searches for  minimal-length
 addition chains (MLACs) using bounds derived  in [^chain-bounds] and [^star-reduction]. The  program
-is both  (1) highly  parallelizeable  & (2)  employs built-in  language  primitives such  as  packed
+is both (1)  highly parallelizeable & (2) written  with built-in language primitives  such as packed
 strings, which makes it a good showcase  for our interpreter. (A multi-core algorithm for  searching
 MLACs has  been presented  before [^multicore-addition-chains],  although it  was  hand-parallelized
 using C++/OpenMP &  measured on 12  cores with onely  2.5x maximum speedup.)  An equivalent  Haskell
@@ -136,9 +136,9 @@ scaling inquiry, matrix multiplication  on GraalVM +  Parallel GC ran 17.24x fas
 -fstrictness` completed the same multiplication in 1.55  seconds. Why two sockets turned out  slower
 than one is a further question for investigation.
 
-As a rule of thumb, `motor-retium` performes best when (1) the workload is maximally parallelizeable
-& (2) it uses expensive string/big-integer intrinsics  that amortize the cost of interaction, as  is
-the case with `chain-search.rete`.
+As a rule of thumb, `motor-retium` performes best when the workload is (1) maximally parallelizeable
+& (2) written  with intrinsics that would correspond to  multiple interactions if implemented by the
+user, as is the case with `chain-search.rete`.
 
 The timings & versions of the JVMs & GHC are in [`nofib/timings-hpc8a.json`].
 
