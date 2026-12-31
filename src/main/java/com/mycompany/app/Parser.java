@@ -566,7 +566,7 @@ public final class Parser {
                 }
             }
             final var s = visit(ctx.term());
-            final var cases = ctx.case_().stream().map(myCase -> {
+            final var alternatives = ctx.case_().stream().map(myCase -> {
                 final var parameters = myCase.SYMBOL();
                 final var xs = bindingNames(myCase, parameters);
                 final var seen = new LinkedHashSet<String>();
@@ -587,9 +587,9 @@ public final class Parser {
                         .collect(io.vavr.collection.Vector.collector());
                 final var t = visit(terms.getLast());
                 xs.forEach(this::pop);
-                return new Term.Case(name, io.vavr.collection.Vector.ofAll(xs), guards, t);
+                return new Term.Alternative(name, io.vavr.collection.Vector.ofAll(xs), guards, t);
             }).collect(io.vavr.collection.Vector.collector());
-            return new Term.Match(s, cases);
+            return new Term.CaseOf(s, alternatives);
         }
 
         @Override

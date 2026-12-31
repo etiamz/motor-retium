@@ -173,9 +173,10 @@ public final class StrictnessAnalyzer {
                 final var t3Summary = summarize(phi, t3, locals);
                 yield t2Summary.intersect(t3Summary).demanding(t1Demand);
             }
-            case Term.Match(var s, var cases) -> {
+            case Term.CaseOf(var s, var alternatives) -> {
                 final var sDemand = computeDemand(phi, s, locals);
-                final var commonSummary = cases.map(myCase -> summarizeCase(phi, myCase, locals))
+                final var commonSummary = alternatives
+                        .map(alternative -> summarizeAlternative(phi, alternative, locals))
                         .reduceLeft(Summary::intersect);
                 yield commonSummary.demanding(sDemand);
             }
@@ -231,12 +232,13 @@ public final class StrictnessAnalyzer {
         };
     }
 
-    private static Summary summarizeCase(
+    private static Summary summarizeAlternative(
             final Phi phi,
-            final Term.Case myCase,
+            final Term.Alternative alternative,
             final Locals locals) {
-        return switch (myCase) {
-            case Term.Case(_, var xs, _, var t) -> summarize(phi, t, locals.shadow(xs)).without(xs);
+        return switch (alternative) {
+            case Term.Alternative(_, var xs, _, var t) ->
+                summarize(phi, t, locals.shadow(xs)).without(xs);
         };
     }
 
@@ -290,10 +292,11 @@ public final class StrictnessAnalyzer {
                 final var tsAnn = ts.map(t -> goAnnotate(phi, t, locals));
                 yield new Term.Constructor(name, tsAnn, 0);
             }
-            case Term.Match(var s, var cases) -> {
+            case Term.CaseOf(var s, var alternatives) -> {
                 final var sAnn = goAnnotate(phi, s, locals);
-                final var casesAnn = cases.map(myCase -> annotateCase(phi, myCase, locals));
-                yield new Term.Match(sAnn, casesAnn);
+                final var alternativesAnn = alternatives
+                        .map(alternative -> annotateAlternative(phi, alternative, locals));
+                yield new Term.CaseOf(sAnn, alternativesAnn);
             }
             case Term.IfThenElse(var t1, var t2, var t3) -> {
                 final var t1Ann = goAnnotate(phi, t1, locals);
@@ -346,22 +349,22 @@ public final class StrictnessAnalyzer {
         };
     }
 
-    private static Term.Case annotateCase(
+    private static Term.Alternative annotateAlternative(
             final Phi phi,
-            final Term.Case myCase,
+            final Term.Alternative alternative,
             final Locals locals) {
-        if (!myCase.guards().isEmpty()) {
+        if (!alternative.guards().isEmpty()) {
             throw new IllegalStateException("`when`-guards must be already eliminated");
         }
-        return new Term.Case(
-                myCase.name(),
-                myCase.xs(),
+        return new Term.Alternative(
+                alternative.name(),
+                alternative.xs(),
                 io.vavr.collection.Vector.empty(),
-                goAnnotate(phi, myCase.t(), locals.shadow(myCase.xs())));
+                goAnnotate(phi, alternative.t(), locals.shadow(alternative.xs())));
     }
 
     // If the demand of `t` conteyns at least one variable from `xs`, use the cheaper lowering
-    // `Term.Match`; otherwise, use Haskell's lazy lowering.
+    // `Term.CaseOf`; otherwise, use Haskell's lazy lowering.
     private static Term destructure(
             final Phi phi,
             final Term.Destructure term,
@@ -386,10 +389,10 @@ public final class StrictnessAnalyzer {
                 final var guards = io.vavr.collection.Vector.<Term>empty();
                 final var scrutinee = goAnnotate(phi, e, locals);
                 final var continuation = goAnnotate(phi, t, locals.shadow(xs));
-                yield new Term.Match(
+                yield new Term.CaseOf(
                         scrutinee,
                         io.vavr.collection.Vector
-                                .of(new Term.Case(name, xs, guards, continuation)));
+                                .of(new Term.Alternative(name, xs, guards, continuation)));
             }
         };
     }

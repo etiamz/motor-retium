@@ -50,7 +50,8 @@ public final class Renamer {
                 new Constructor(name, ts.map(this::rename), missing);
             case IfThenElse(var t1, var t2, var t3) ->
                 new IfThenElse(rename(t1), rename(t2), rename(t3));
-            case Match(var s, var cases) -> new Match(rename(s), cases.map(this::renameCase));
+            case CaseOf(var s, var alternatives) ->
+                new CaseOf(rename(s), alternatives.map(this::renameAlternative));
             case Select(var name, var index, var t) -> new Select(name, index, rename(t));
             case Not(var t) -> new Not(rename(t));
             case And(var t1, var t2) -> new And(rename(t1), rename(t2));
@@ -66,13 +67,13 @@ public final class Renamer {
         };
     }
 
-    private Case renameCase(final Case myCase) {
-        final var inner = bind(myCase.xs());
-        return new Case(
-                myCase.name(),
-                myCase.xs().map(x -> inner.renaming.get(x).get()),
-                myCase.guards().map(inner::rename),
-                inner.rename(myCase.t()));
+    private Alternative renameAlternative(final Alternative alternative) {
+        final var inner = bind(alternative.xs());
+        return new Alternative(
+                alternative.name(),
+                alternative.xs().map(x -> inner.renaming.get(x).get()),
+                alternative.guards().map(inner::rename),
+                inner.rename(alternative.t()));
     }
 
     private Renamer bind(final io.vavr.collection.Vector<String> xs) {

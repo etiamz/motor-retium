@@ -50,10 +50,12 @@ public sealed interface Term {
     public record IfThenElse(Term t1, Term t2, Term t3) implements Term {
     }
 
-    public record Match(Term s, io.vavr.collection.Vector<Case> cases) implements Term {
+    public record CaseOf(Term s, io.vavr.collection.Vector<Alternative> alternatives)
+            implements
+                Term {
     }
 
-    public record Case(
+    public record Alternative(
             String name,
             io.vavr.collection.Vector<String> xs,
             io.vavr.collection.Vector<Term> guards,
@@ -133,12 +135,14 @@ public sealed interface Term {
                     (acc, t) -> acc.union(t.freeVariables()));
             case IfThenElse(var t1, var t2, var t3) ->
                 t1.freeVariables().union(t2.freeVariables()).union(t3.freeVariables());
-            case Match(var s, var cases) -> cases.foldLeft(s.freeVariables(), (acc, myCase) -> {
-                final var caseFvSet = myCase.guards.foldLeft(
-                        myCase.t.freeVariables(),
-                        (vars, guard) -> vars.union(guard.freeVariables()));
-                return acc.union(caseFvSet.removeAll(myCase.xs));
-            });
+            case CaseOf(var s, var alternatives) -> alternatives
+                    .foldLeft(s.freeVariables(), (acc, alternative) -> switch (alternative) {
+                        case Alternative(_, var xs, var guards, var t) -> acc.union(
+                                guards.foldLeft(
+                                        t.freeVariables(),
+                                        (vars, guard) -> vars.union(guard.freeVariables()))
+                                        .removeAll(xs));
+                    });
             case Select(var _, var _, var t) -> t.freeVariables();
             case Not(var t) -> t.freeVariables();
             case And(var t1, var t2) -> t1.freeVariables().union(t2.freeVariables());

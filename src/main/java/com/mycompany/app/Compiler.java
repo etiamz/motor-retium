@@ -121,21 +121,22 @@ public final class Compiler {
                 }
                 yield captures;
             }
-            case Term.Match(var s, var cases) -> {
-                final var names = cases.toJavaStream().map(Term.Case::name).toArray(String[]::new);
-                final var arities = cases.toJavaStream().mapToInt(myCase -> myCase.xs().size())
-                        .toArray();
-                final var results = new Consumer[cases.size()];
+            case Term.CaseOf(var s, var alternatives) -> {
+                final var names = alternatives.toJavaStream().map(Term.Alternative::name)
+                        .toArray(String[]::new);
+                final var arities = alternatives.toJavaStream()
+                        .mapToInt(alternative -> alternative.xs().size()).toArray();
+                final var results = new Consumer[alternatives.size()];
                 final var branches = new ArrayList<TermInterface>();
                 // `parameters.get(i).get(j)` holds the usages of the `j`th pattern variable of the
-                // `i`th case.
+                // `i`th alternative.
                 final var parameters = new ArrayList<List<List<Consumer>>>();
-                for (int i = 0; i < cases.size(); i++) {
-                    final var myCase = cases.get(i);
-                    final var name = myCase.name();
-                    final var xs = myCase.xs();
-                    final var guards = myCase.guards();
-                    final var t = myCase.t();
+                for (int i = 0; i < alternatives.size(); i++) {
+                    final var alternative = alternatives.get(i);
+                    final var name = alternative.name();
+                    final var xs = alternative.xs();
+                    final var guards = alternative.guards();
+                    final var t = alternative.t();
                     if (!guards.isEmpty()) {
                         throw new IllegalStateException(
                                 String.format("Uneliminated `when`-guard for `%s`", name));
@@ -153,7 +154,7 @@ public final class Compiler {
                 final var shared = sharedSlots(branches);
                 final var agent = builder.mkMatcher(names, arities, shared.size());
                 output.setProducer(agent.b());
-                for (int i = 0; i < cases.size(); i++) {
+                for (int i = 0; i < alternatives.size(); i++) {
                     agent.handler(i).setProducer(results[i].producer());
                     final var myParameters = parameters.get(i);
                     for (int j = 0; j < myParameters.size(); j++) {

@@ -96,8 +96,8 @@ public final class OperatorSaturator {
                 new Term.Let(x, saturate(e), bind(io.vavr.collection.Vector.of(x)).saturate(t));
             case Term.Destructure(var name, var xs, var e, var t) ->
                 new Term.Destructure(name, xs, saturate(e), bind(xs).saturate(t));
-            case Term.Match(var s, var cases) ->
-                new Term.Match(saturate(s), cases.map(this::saturateCase));
+            case Term.CaseOf(var s, var alternatives) ->
+                new Term.CaseOf(saturate(s), alternatives.map(this::saturateAlternative));
             case Term.IfThenElse(var t1, var t2, var t3) ->
                 new Term.IfThenElse(saturate(t1), saturate(t2), saturate(t3));
             case Term.Select(var name, var index, var t) ->
@@ -117,15 +117,19 @@ public final class OperatorSaturator {
         };
     }
 
-    private Term.Case saturateCase(final Term.Case myCase) {
-        if (!myCase.guards().isEmpty()) {
-            throw new IllegalStateException("`when`-guards must be already eliminated");
-        }
-        return new Term.Case(
-                myCase.name(),
-                myCase.xs(),
-                io.vavr.collection.Vector.empty(),
-                bind(myCase.xs()).saturate(myCase.t()));
+    private Term.Alternative saturateAlternative(final Term.Alternative alternative) {
+        return switch (alternative) {
+            case Term.Alternative(var name, var xs, var guards, var t) -> {
+                if (!guards.isEmpty()) {
+                    throw new IllegalStateException("`when`-guards must be already eliminated");
+                }
+                yield new Term.Alternative(
+                        name,
+                        xs,
+                        io.vavr.collection.Vector.empty(),
+                        bind(xs).saturate(t));
+            }
+        };
     }
 
     private OperatorSaturator bind(final io.vavr.collection.Vector<String> xs) {
