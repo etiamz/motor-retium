@@ -3,9 +3,6 @@ package com.mycompany.app.passes;
 import com.mycompany.app.Program;
 import com.mycompany.app.Term;
 import java.util.LinkedHashMap;
-import java.util.LinkedHashSet;
-import java.util.List;
-import java.util.Map;
 
 public final class StrictnessAnalyzer {
     public StrictnessAnalyzer() {
@@ -29,24 +26,22 @@ public final class StrictnessAnalyzer {
         return switch (program) {
             case Program(var main, var definitions) -> {
                 final var phi = fix(definitions);
-                final var mainAnn = annotate(phi, main);
-                final var definitionsAnn = new LinkedHashMap<String, Term>();
-                definitions.forEach((name, t) -> definitionsAnn.put(name, annotate(phi, t)));
-                yield new Program(mainAnn, definitionsAnn);
+                yield new Program(
+                        annotate(phi, main),
+                        definitions.mapValues(t -> annotate(phi, t)));
             }
         };
     }
 
-    private static Phi fix(final Map<String, Term> definitions) {
+    private static Phi fix(final io.vavr.collection.Map<String, Term> definitions) {
         final var summaries = new LinkedHashMap<String, Long>();
         final Phi phi = summaries::get;
         definitions.forEach((name, _) -> summaries.put(name, -1L)); // greatest fixed-point analysis
         boolean changed;
         do {
             changed = false;
-            for (final var entry : definitions.entrySet()) {
-                final var name = entry.getKey();
-                final var term = entry.getValue();
+            for (final var name : definitions.keySet()) {
+                final var term = definitions.get(name).get();
                 final var signature = computeStrictParameters(phi, term, new Locals());
                 if (signature != summaries.put(name, signature)) {
                     changed = true;
@@ -75,7 +70,7 @@ public final class StrictnessAnalyzer {
             return new Summary(demand.remove(x), strictParameters);
         }
 
-        public Summary without(final List<String> xs) {
+        public Summary without(final io.vavr.collection.Vector<String> xs) {
             return new Summary(demand.removeAll(xs), strictParameters);
         }
     }
@@ -97,7 +92,7 @@ public final class StrictnessAnalyzer {
             return new Locals(bindings.remove(x));
         }
 
-        public Locals shadow(final List<String> xs) {
+        public Locals shadow(final io.vavr.collection.Vector<String> xs) {
             return new Locals(bindings.removeAll(xs));
         }
     }
@@ -131,9 +126,7 @@ public final class StrictnessAnalyzer {
                 // Unlike normal-order reduction, our closures are strict in captures. (The engine
                 // is however free to skip evaluation of a capture, depending on when the closure is
                 // applied during the course of reduction.)
-                yield new Summary(
-                        io.vavr.collection.HashSet.ofAll(term.freeVariables()),
-                        positions);
+                yield new Summary(term.freeVariables(), positions);
             }
             case Term.Let(var x, var e, var t) -> {
                 final var eSummary = summarize(phi, e, locals);
@@ -144,7 +137,7 @@ public final class StrictnessAnalyzer {
             }
             case Term.Destructure(var _, var xs, var e, var t) -> {
                 final var tSummary = summarize(phi, t, locals.shadow(xs));
-                yield xs.stream().anyMatch(tSummary.demand::contains)
+                yield xs.exists(tSummary.demand::contains)
                         ? tSummary.demanding(computeDemand(phi, e, locals)).without(xs)
                         : tSummary;
             }
@@ -182,10 +175,8 @@ public final class StrictnessAnalyzer {
             }
             case Term.Match(var s, var cases) -> {
                 final var sDemand = computeDemand(phi, s, locals);
-                var commonSummary = summarizeCase(phi, cases.getFirst(), locals);
-                for (final var myCase : cases.subList(1, cases.size())) {
-                    commonSummary = commonSummary.intersect(summarizeCase(phi, myCase, locals));
-                }
+                final var commonSummary = cases.map(myCase -> summarizeCase(phi, myCase, locals))
+                        .reduceLeft(Summary::intersect);
                 yield commonSummary.demanding(sDemand);
             }
             case Term.Select(var _, var _, var t) -> {
@@ -206,9 +197,9 @@ public final class StrictnessAnalyzer {
             }
             case Term.Range(var t1, var t2, var _) -> {
                 final var t1Demand = t1.map(t -> computeDemand(phi, t, locals))
-                        .orElseGet(io.vavr.collection.HashSet::empty);
+                        .getOrElse(io.vavr.collection.HashSet::empty);
                 final var t2Demand = t2.map(t -> computeDemand(phi, t, locals))
-                        .orElseGet(io.vavr.collection.HashSet::empty);
+                        .getOrElse(io.vavr.collection.HashSet::empty);
                 yield new Summary(t1Demand.union(t2Demand), 0L);
             }
             case Term.StrictOp1(var _, var t) -> {
@@ -231,7 +222,7 @@ public final class StrictnessAnalyzer {
                     throw new IllegalStateException("Constructors must be already saturated");
                 }
                 // Just like with lambdas, we treat constructors as strict in captures.
-                yield new Summary(io.vavr.collection.HashSet.ofAll(term.freeVariables()), 0L);
+                yield new Summary(term.freeVariables(), 0L);
             }
             case Term.Operator _ ->
                 throw new IllegalStateException("Operators must be already saturated");
@@ -296,13 +287,12 @@ public final class StrictnessAnalyzer {
                 if (missing != 0) {
                     throw new IllegalStateException("Constructors must be already saturated");
                 }
-                final var tsAnn = ts.stream().map(t -> goAnnotate(phi, t, locals)).toList();
+                final var tsAnn = ts.map(t -> goAnnotate(phi, t, locals));
                 yield new Term.Constructor(name, tsAnn, 0);
             }
             case Term.Match(var s, var cases) -> {
                 final var sAnn = goAnnotate(phi, s, locals);
-                final var casesAnn = cases.stream().map(myCase -> annotateCase(phi, myCase, locals))
-                        .toList();
+                final var casesAnn = cases.map(myCase -> annotateCase(phi, myCase, locals));
                 yield new Term.Match(sAnn, casesAnn);
             }
             case Term.IfThenElse(var t1, var t2, var t3) -> {
@@ -366,7 +356,7 @@ public final class StrictnessAnalyzer {
         return new Term.Case(
                 myCase.name(),
                 myCase.xs(),
-                List.of(),
+                io.vavr.collection.Vector.empty(),
                 goAnnotate(phi, myCase.t(), locals.shadow(myCase.xs())));
     }
 
@@ -379,7 +369,7 @@ public final class StrictnessAnalyzer {
         return switch (term) {
             case Term.Destructure(_, var xs, _, var t) -> {
                 final var myDemand = computeDemand(phi, t, locals.shadow(xs));
-                if (xs.stream().anyMatch(myDemand::contains)) {
+                if (xs.exists(myDemand::contains)) {
                     yield strictDestructure(phi, term, locals);
                 }
                 yield lazyDestructure(phi, term, locals);
@@ -393,12 +383,13 @@ public final class StrictnessAnalyzer {
             final Locals locals) {
         return switch (term) {
             case Term.Destructure(var name, var xs, var e, var t) -> {
-                final List<Term> guards = List.of();
+                final var guards = io.vavr.collection.Vector.<Term>empty();
                 final var scrutinee = goAnnotate(phi, e, locals);
                 final var continuation = goAnnotate(phi, t, locals.shadow(xs));
                 yield new Term.Match(
                         scrutinee,
-                        List.of(new Term.Case(name, xs, guards, continuation)));
+                        io.vavr.collection.Vector
+                                .of(new Term.Case(name, xs, guards, continuation)));
             }
         };
     }
@@ -411,9 +402,8 @@ public final class StrictnessAnalyzer {
             case Term.Destructure(var name, var xs, var e, var t) -> {
                 final var scrutinee = goAnnotate(phi, e, locals);
                 final var continuation = goAnnotate(phi, t, locals.shadow(xs));
-                final var banlist = new LinkedHashSet<>(t.freeVariables());
-                banlist.addAll(xs);
-                final var v = Term.freshen("v", banlist);
+                final var banlist = t.freeVariables().addAll(xs);
+                final var v = Term.freshen("v", banlist::contains);
                 Term result = continuation;
                 for (int i = xs.size() - 1; i >= 0; i--) {
                     result = new Term.Let(

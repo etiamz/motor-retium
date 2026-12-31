@@ -1,6 +1,4 @@
 package com.mycompany.app;
 
-import java.util.Map;
-
-public record Program(Term main, Map<String, Term> definitions) {
+public record Program(Term main, io.vavr.collection.Map<String, Term> definitions) {
 }

@@ -11,7 +11,6 @@ import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 import java.util.Set;
 import java.util.function.Predicate;
 import java.util.stream.IntStream;
@@ -152,7 +151,7 @@ public final class Parser {
         parser.addErrorListener(listener);
         final var builder = new Builder(filename);
         final var main = builder.visit(parser.program());
-        return new Program(main, builder.definitions);
+        return new Program(main, io.vavr.collection.LinkedHashMap.ofAll(builder.definitions));
     }
 
     private static final class ThrowingErrorListener extends BaseErrorListener {
@@ -395,8 +394,8 @@ public final class Parser {
             ctx.term().forEach(this::checkNotRange);
             final boolean inclusive = false;
             return new Term.Range(
-                    Optional.of(visit(ctx.term(0))),
-                    Optional.of(visit(ctx.term(1))),
+                    io.vavr.control.Option.some(visit(ctx.term(0))),
+                    io.vavr.control.Option.some(visit(ctx.term(1))),
                     inclusive);
         }
 
@@ -405,8 +404,8 @@ public final class Parser {
             ctx.term().forEach(this::checkNotRange);
             final boolean inclusive = true;
             return new Term.Range(
-                    Optional.of(visit(ctx.term(0))),
-                    Optional.of(visit(ctx.term(1))),
+                    io.vavr.control.Option.some(visit(ctx.term(0))),
+                    io.vavr.control.Option.some(visit(ctx.term(1))),
                     inclusive);
         }
 
@@ -414,27 +413,39 @@ public final class Parser {
         public Term visitRangeFromTerm(final MotorParser.RangeFromTermContext ctx) {
             checkNotRange(ctx.term());
             final boolean inclusive = false;
-            return new Term.Range(Optional.of(visit(ctx.term())), Optional.empty(), inclusive);
+            return new Term.Range(
+                    io.vavr.control.Option.some(visit(ctx.term())),
+                    io.vavr.control.Option.none(),
+                    inclusive);
         }
 
         @Override
         public Term visitRangeToTerm(final MotorParser.RangeToTermContext ctx) {
             checkNotRange(ctx.term());
             final boolean inclusive = false;
-            return new Term.Range(Optional.empty(), Optional.of(visit(ctx.term())), inclusive);
+            return new Term.Range(
+                    io.vavr.control.Option.none(),
+                    io.vavr.control.Option.some(visit(ctx.term())),
+                    inclusive);
         }
 
         @Override
         public Term visitInclusiveRangeToTerm(final MotorParser.InclusiveRangeToTermContext ctx) {
             checkNotRange(ctx.term());
             final boolean inclusive = true;
-            return new Term.Range(Optional.empty(), Optional.of(visit(ctx.term())), inclusive);
+            return new Term.Range(
+                    io.vavr.control.Option.none(),
+                    io.vavr.control.Option.some(visit(ctx.term())),
+                    inclusive);
         }
 
         @Override
         public Term visitRangeFullTerm(final MotorParser.RangeFullTermContext ctx) {
             final boolean inclusive = false;
-            return new Term.Range(Optional.empty(), Optional.empty(), inclusive);
+            return new Term.Range(
+                    io.vavr.control.Option.none(),
+                    io.vavr.control.Option.none(),
+                    inclusive);
         }
 
         @Override
@@ -452,10 +463,8 @@ public final class Parser {
         public Term visitCompositionTerm(final MotorParser.CompositionTermContext ctx) {
             final Term f = visit(ctx.term(0));
             final Term g = visit(ctx.term(1));
-            final var banlist = new LinkedHashSet<String>();
-            banlist.addAll(f.freeVariables());
-            banlist.addAll(g.freeVariables());
-            final var v = Term.freshen("v", banlist);
+            final var banlist = f.freeVariables().union(g.freeVariables());
+            final var v = Term.freshen("v", banlist::contains);
             return new Term.Lambda(
                     v,
                     new Term.Application(f, new Term.Application(g, new Term.Variable(v))));
@@ -525,7 +534,7 @@ public final class Parser {
             checkNonRecursiveRhs(ctx, xs, s);
             final var continuation = visit(ctx.term(1));
             xs.forEach(this::pop);
-            return new Term.Destructure(name, xs, s, continuation);
+            return new Term.Destructure(name, io.vavr.collection.Vector.ofAll(xs), s, continuation);
         }
 
         @Override
@@ -575,11 +584,11 @@ public final class Parser {
                 final var terms = myCase.term();
                 xs.forEach(this::push);
                 final var guards = terms.subList(0, terms.size() - 1).stream().map(this::visit)
-                        .toList();
+                        .collect(io.vavr.collection.Vector.collector());
                 final var t = visit(terms.getLast());
                 xs.forEach(this::pop);
-                return new Term.Case(name, xs, guards, t);
-            }).toList();
+                return new Term.Case(name, io.vavr.collection.Vector.ofAll(xs), guards, t);
+            }).collect(io.vavr.collection.Vector.collector());
             return new Term.Match(s, cases);
         }
 
@@ -625,7 +634,7 @@ public final class Parser {
             if (arity == null) {
                 throw error(filename, ctx, "Constructor not declared: `%s`", name);
             }
-            return new Term.Constructor(name, List.of(), arity);
+            return new Term.Constructor(name, io.vavr.collection.Vector.empty(), arity);
         }
 
         @Override
@@ -770,7 +779,7 @@ public final class Parser {
             return IntStream.range(0, parameters.size()).mapToObj(i -> {
                 final var p = parameters.get(i).getText();
                 if (p.equals("_")) {
-                    return Term.freshen("v" + i, banlist);
+                    return Term.freshen("v" + i, banlist::contains);
                 }
                 return p;
             }).toList();

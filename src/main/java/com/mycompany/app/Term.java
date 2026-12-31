@@ -1,12 +1,7 @@
 package com.mycompany.app;
 
 import com.mycompany.app.CheckedInteger.Value;
-import java.util.ArrayList;
-import java.util.LinkedHashSet;
-import java.util.List;
-import java.util.Optional;
-import java.util.Set;
-import java.util.stream.Stream;
+import java.util.function.Predicate;
 
 public sealed interface Term {
     public record Variable(String x) implements Term {
@@ -21,7 +16,9 @@ public sealed interface Term {
     public record Let(String x, Term e, Term t) implements Term {
     }
 
-    public record Destructure(String name, List<String> xs, Term e, Term t) implements Term {
+    public record Destructure(String name, io.vavr.collection.Vector<String> xs, Term e, Term t)
+            implements
+                Term {
     }
 
     public record Application(Term t1, Term t2) implements Term {
@@ -30,7 +27,9 @@ public sealed interface Term {
     public record StrictApplication(Term t1, Term t2, StrictnessSource source) implements Term {
     }
 
-    public record Constructor(String name, List<Term> ts, int missing) implements Term {
+    public record Constructor(String name, io.vavr.collection.Vector<Term> ts, int missing)
+            implements
+                Term {
     }
 
     public record Operator(Primitives.Operator op) implements Term {
@@ -51,10 +50,14 @@ public sealed interface Term {
     public record IfThenElse(Term t1, Term t2, Term t3) implements Term {
     }
 
-    public record Match(Term s, List<Case> cases) implements Term {
+    public record Match(Term s, io.vavr.collection.Vector<Case> cases) implements Term {
     }
 
-    public record Case(String name, List<String> xs, List<Term> guards, Term t) {
+    public record Case(
+            String name,
+            io.vavr.collection.Vector<String> xs,
+            io.vavr.collection.Vector<Term> guards,
+            Term t) {
     }
 
     public record Select(String name, int index, Term t) implements Term {
@@ -69,7 +72,10 @@ public sealed interface Term {
     public record Or(Term t1, Term t2) implements Term {
     }
 
-    public record Range(Optional<Term> t1, Optional<Term> t2, boolean inclusive) implements Term {
+    public record Range(
+            io.vavr.control.Option<Term> t1,
+            io.vavr.control.Option<Term> t2,
+            boolean inclusive) implements Term {
     }
 
     public record StrictOp1(Primitives.StrictOp1 op, Term t) implements Term {
@@ -85,88 +91,71 @@ public sealed interface Term {
         USER_SPECIFIED, INFERRED
     }
 
-    public record Spine(Term head, List<Term> arguments) {
+    public record Spine(Term head, io.vavr.collection.Vector<Term> arguments) {
     }
 
     public default Spine nonStrictSpine() {
-        final var arguments = new ArrayList<Term>();
+        var arguments = io.vavr.collection.Vector.<Term>empty();
         Term head = this;
         while (head instanceof Application(var rator, var rand)) {
-            arguments.addFirst(rand);
+            arguments = arguments.prepend(rand);
             head = rator;
         }
         return new Spine(head, arguments);
     }
 
-    public static List<String> freshNames(final int n, final Set<String> banlist) {
-        final var names = new ArrayList<String>();
-        for (int i = 0; i < n; i++) {
-            names.add(freshen("v" + i, banlist));
-        }
-        return names;
+    public static io.vavr.collection.Vector<String> freshNames(
+            final int n,
+            final Predicate<String> isTaken) {
+        return io.vavr.collection.Vector.tabulate(n, i -> freshen("v" + i, isTaken));
     }
 
-    public static String freshen(final String x, final Set<String> banlist) {
+    public static String freshen(final String x, final Predicate<String> isTaken) {
         var y = x;
-        while (banlist.contains(y)) {
+        while (isTaken.test(y)) {
             y += "'";
         }
         return y;
     }
 
-    public default Set<String> freeVariables() {
+    public default io.vavr.collection.Set<String> freeVariables() {
         return switch (this) {
-            case Variable(var x) -> new LinkedHashSet<>(List.of(x));
-            case Lambda(var x, var t) -> {
-                final var fvSet = t.freeVariables();
-                fvSet.remove(x);
-                yield fvSet;
-            }
-            case Let(var x, var e, var t) -> {
-                final var fvSet = t.freeVariables();
-                fvSet.remove(x);
-                fvSet.addAll(e.freeVariables());
-                yield fvSet;
-            }
-            case Destructure(var _, var xs, var e, var t) -> {
-                final var fvSet = t.freeVariables();
-                xs.forEach(fvSet::remove);
-                fvSet.addAll(e.freeVariables());
-                yield fvSet;
-            }
-            case Application(var t1, var t2) -> union(t1, t2);
-            case StrictApplication(var t1, var t2, var _) -> union(t1, t2);
-            case Constructor(var _, var ts, var _) -> union(ts.toArray(Term[]::new));
-            case IfThenElse(var t1, var t2, var t3) -> union(t1, t2, t3);
-            case Match(var s, var cases) -> {
-                final var fvSet = s.freeVariables();
-                for (final var myCase : cases) {
-                    final var caseFvSet = myCase.t.freeVariables();
-                    myCase.guards.forEach(guard -> caseFvSet.addAll(guard.freeVariables()));
-                    myCase.xs.forEach(caseFvSet::remove);
-                    fvSet.addAll(caseFvSet);
-                }
-                yield fvSet;
-            }
+            case Variable(var x) -> io.vavr.collection.LinkedHashSet.of(x);
+            case Lambda(var x, var t) -> t.freeVariables().remove(x);
+            case Let(var x, var e, var t) -> t.freeVariables().remove(x).union(e.freeVariables());
+            case Destructure(var _, var xs, var e, var t) ->
+                t.freeVariables().removeAll(xs).union(e.freeVariables());
+            case Application(var t1, var t2) -> t1.freeVariables().union(t2.freeVariables());
+            case StrictApplication(var t1, var t2, var _) ->
+                t1.freeVariables().union(t2.freeVariables());
+            case Constructor(var _, var ts, var _) -> ts.foldLeft(
+                    io.vavr.collection.LinkedHashSet.<String>empty(),
+                    (acc, t) -> acc.union(t.freeVariables()));
+            case IfThenElse(var t1, var t2, var t3) ->
+                t1.freeVariables().union(t2.freeVariables()).union(t3.freeVariables());
+            case Match(var s, var cases) -> cases.foldLeft(s.freeVariables(), (acc, myCase) -> {
+                final var caseFvSet = myCase.guards.foldLeft(
+                        myCase.t.freeVariables(),
+                        (vars, guard) -> vars.union(guard.freeVariables()));
+                return acc.union(caseFvSet.removeAll(myCase.xs));
+            });
             case Select(var _, var _, var t) -> t.freeVariables();
             case Not(var t) -> t.freeVariables();
-            case And(var t1, var t2) -> union(t1, t2);
-            case Or(var t1, var t2) -> union(t1, t2);
-            case Range(var t1, var t2, var _) ->
-                union(Stream.concat(t1.stream(), t2.stream()).toArray(Term[]::new));
+            case And(var t1, var t2) -> t1.freeVariables().union(t2.freeVariables());
+            case Or(var t1, var t2) -> t1.freeVariables().union(t2.freeVariables());
+            case Range(var t1, var t2, var _) -> {
+                final var left = t1.map(Term::freeVariables)
+                        .getOrElse(io.vavr.collection.LinkedHashSet::empty);
+                final var right = t2.map(Term::freeVariables)
+                        .getOrElse(io.vavr.collection.LinkedHashSet::empty);
+                yield left.union(right);
+            }
             case StrictOp1(var _, var t) -> t.freeVariables();
-            case StrictOp2(var t1, var _, var t2) -> union(t1, t2);
-            case StrictOp3(var _, var t1, var t2, var t3) -> union(t1, t2, t3);
+            case StrictOp2(var t1, var _, var t2) -> t1.freeVariables().union(t2.freeVariables());
+            case StrictOp3(var _, var t1, var t2, var t3) ->
+                t1.freeVariables().union(t2.freeVariables()).union(t3.freeVariables());
             case Operator _,Reference _,BooleanLiteral _,IntegerLiteral _,BigIntegerLiteral _,StringLiteral _ ->
-                new LinkedHashSet<>();
+                io.vavr.collection.LinkedHashSet.empty();
         };
-    }
-
-    private static Set<String> union(final Term... terms) {
-        final var fvSet = new LinkedHashSet<String>();
-        for (final var t : terms) {
-            fvSet.addAll(t.freeVariables());
-        }
-        return fvSet;
     }
 }

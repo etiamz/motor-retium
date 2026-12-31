@@ -1,49 +1,45 @@
 package com.mycompany.app;
 
 import com.mycompany.app.Term.*;
-import java.util.LinkedHashMap;
-import java.util.LinkedHashSet;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
 
 public final class Renamer {
-    private final Map<String, String> renaming;
-    private final Set<String> banlist;
+    private final io.vavr.collection.Map<String, String> renaming;
+    private final io.vavr.collection.Set<String> banlist;
 
-    public Renamer(final Map<String, String> renaming, final Set<String> banlist) {
+    public Renamer(
+            final io.vavr.collection.Map<String, String> renaming,
+            final io.vavr.collection.Set<String> banlist) {
         this.renaming = renaming;
         this.banlist = banlist;
     }
 
-    public Renamer(final List<String> from, final List<String> to, final Set<String> banlist) {
+    public Renamer(
+            final io.vavr.collection.Vector<String> from,
+            final io.vavr.collection.Vector<String> to,
+            final io.vavr.collection.Set<String> banlist) {
         if (from.size() != to.size()) {
             throw new IllegalStateException("Renaming source and target must be equally sized");
         }
-        final var renaming = new LinkedHashMap<String, String>();
-        for (int i = 0; i < from.size(); i++) {
-            renaming.put(from.get(i), to.get(i));
-        }
-        this.renaming = renaming;
+        this.renaming = io.vavr.collection.HashMap.ofEntries(from.zip(to));
         this.banlist = banlist;
     }
 
     public Term rename(final Term term) {
         return switch (term) {
-            case Variable(var x) -> new Variable(renaming.getOrDefault(x, x));
+            case Variable(var x) -> new Variable(renaming.getOrElse(x, x));
             case Lambda(var x, var t) -> {
-                final var inner = bind(List.of(x));
-                yield new Lambda(inner.renaming.get(x), inner.rename(t));
+                final var inner = bind(io.vavr.collection.Vector.of(x));
+                yield new Lambda(inner.renaming.get(x).get(), inner.rename(t));
             }
             case Let(var x, var e, var t) -> {
-                final var inner = bind(List.of(x));
-                yield new Let(inner.renaming.get(x), rename(e), inner.rename(t));
+                final var inner = bind(io.vavr.collection.Vector.of(x));
+                yield new Let(inner.renaming.get(x).get(), rename(e), inner.rename(t));
             }
             case Destructure(var name, var xs, var e, var t) -> {
                 final var inner = bind(xs);
                 yield new Destructure(
                         name,
-                        xs.stream().map(inner.renaming::get).toList(),
+                        xs.map(x -> inner.renaming.get(x).get()),
                         rename(e),
                         inner.rename(t));
             }
@@ -51,11 +47,10 @@ public final class Renamer {
             case StrictApplication(var t1, var t2, var source) ->
                 new StrictApplication(rename(t1), rename(t2), source);
             case Constructor(var name, var ts, var missing) ->
-                new Constructor(name, ts.stream().map(this::rename).toList(), missing);
+                new Constructor(name, ts.map(this::rename), missing);
             case IfThenElse(var t1, var t2, var t3) ->
                 new IfThenElse(rename(t1), rename(t2), rename(t3));
-            case Match(var s, var cases) ->
-                new Match(rename(s), cases.stream().map(this::renameCase).toList());
+            case Match(var s, var cases) -> new Match(rename(s), cases.map(this::renameCase));
             case Select(var name, var index, var t) -> new Select(name, index, rename(t));
             case Not(var t) -> new Not(rename(t));
             case And(var t1, var t2) -> new And(rename(t1), rename(t2));
@@ -75,18 +70,18 @@ public final class Renamer {
         final var inner = bind(myCase.xs());
         return new Case(
                 myCase.name(),
-                myCase.xs().stream().map(inner.renaming::get).toList(),
-                myCase.guards().stream().map(inner::rename).toList(),
+                myCase.xs().map(x -> inner.renaming.get(x).get()),
+                myCase.guards().map(inner::rename),
                 inner.rename(myCase.t()));
     }
 
-    private Renamer bind(final List<String> xs) {
-        final var myRenaming = new LinkedHashMap<>(renaming);
-        final var myBanlist = new LinkedHashSet<>(banlist);
+    private Renamer bind(final io.vavr.collection.Vector<String> xs) {
+        var myRenaming = renaming;
+        var myBanlist = banlist;
         for (final var x : xs) {
-            final var y = Term.freshen(x, myBanlist);
-            myRenaming.put(x, y);
-            myBanlist.add(y);
+            final var y = Term.freshen(x, myBanlist::contains);
+            myRenaming = myRenaming.put(x, y);
+            myBanlist = myBanlist.add(y);
         }
         return new Renamer(myRenaming, myBanlist);
     }

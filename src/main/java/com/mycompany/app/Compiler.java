@@ -122,8 +122,9 @@ public final class Compiler {
                 yield captures;
             }
             case Term.Match(var s, var cases) -> {
-                final var names = cases.stream().map(Term.Case::name).toArray(String[]::new);
-                final var arities = cases.stream().mapToInt(myCase -> myCase.xs().size()).toArray();
+                final var names = cases.toJavaStream().map(Term.Case::name).toArray(String[]::new);
+                final var arities = cases.toJavaStream().mapToInt(myCase -> myCase.xs().size())
+                        .toArray();
                 final var results = new Consumer[cases.size()];
                 final var branches = new ArrayList<TermInterface>();
                 // `parameters.get(i).get(j)` holds the usages of the `j`th pattern variable of the
@@ -201,20 +202,20 @@ public final class Compiler {
                 merge(fvSet, expand(builder, t2, agent.c()));
                 yield fvSet;
             }
-            case Term.Range(var t1, var t2, var inclusive) when t1.isPresent()
-                    && t2.isPresent() -> {
+            case Term.Range(var t1, var t2, var inclusive) when t1.isDefined()
+                    && t2.isDefined() -> {
                 final var agent = builder.mkDoRange(inclusive);
                 output.setProducer(agent.b());
                 final var fvSet = compile(builder, t1.get(), agent.a());
                 merge(fvSet, compile(builder, t2.get(), agent.c()));
                 yield fvSet;
             }
-            case Term.Range(var t1, var _, var _) when t1.isPresent() -> {
+            case Term.Range(var t1, var _, var _) when t1.isDefined() -> {
                 final var agent = builder.mkDoRangeFrom();
                 output.setProducer(agent.b());
                 yield compile(builder, t1.get(), agent.a());
             }
-            case Term.Range(var _, var t2, var inclusive) when t2.isPresent() -> {
+            case Term.Range(var _, var t2, var inclusive) when t2.isDefined() -> {
                 final var agent = builder.mkDoRangeTo(inclusive);
                 output.setProducer(agent.b());
                 yield compile(builder, t2.get(), agent.a());

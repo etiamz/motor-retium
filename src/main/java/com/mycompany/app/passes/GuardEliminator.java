@@ -3,20 +3,15 @@ package com.mycompany.app.passes;
 import com.mycompany.app.Program;
 import com.mycompany.app.Renamer;
 import com.mycompany.app.Term;
-import java.util.ArrayList;
-import java.util.LinkedHashMap;
-import java.util.LinkedHashSet;
-import java.util.List;
-import java.util.Set;
 
 public final class GuardEliminator {
-    private final Set<String> banlist;
+    private final io.vavr.collection.Set<String> banlist;
 
     public GuardEliminator() {
-        this(new LinkedHashSet<>());
+        this(io.vavr.collection.HashSet.empty());
     }
 
-    private GuardEliminator(final Set<String> banlist) {
+    private GuardEliminator(final io.vavr.collection.Set<String> banlist) {
         this.banlist = banlist;
     }
 
@@ -27,20 +22,17 @@ public final class GuardEliminator {
     // variables not occurring anywhere else.
     public Program eliminate(final Program program) {
         return switch (program) {
-            case Program(var main, var definitions) -> {
-                final var myMain = eliminate(main);
-                final var myDefinitions = new LinkedHashMap<String, Term>();
-                definitions.forEach((name, t) -> myDefinitions.put(name, eliminate(t)));
-                yield new Program(myMain, myDefinitions);
-            }
+            case Program(var main, var definitions) ->
+                new Program(eliminate(main), definitions.mapValues(this::eliminate));
         };
     }
 
     public Term eliminate(final Term term) {
         return switch (term) {
-            case Term.Lambda(var x, var t) -> new Term.Lambda(x, bind(List.of(x)).eliminate(t));
+            case Term.Lambda(var x, var t) ->
+                new Term.Lambda(x, bind(io.vavr.collection.Vector.of(x)).eliminate(t));
             case Term.Let(var x, var e, var t) ->
-                new Term.Let(x, eliminate(e), bind(List.of(x)).eliminate(t));
+                new Term.Let(x, eliminate(e), bind(io.vavr.collection.Vector.of(x)).eliminate(t));
             case Term.Destructure(var name, var xs, var e, var t) ->
                 new Term.Destructure(name, xs, eliminate(e), bind(xs).eliminate(t));
             case Term.Application(var t1, var t2) ->
@@ -48,12 +40,12 @@ public final class GuardEliminator {
             case Term.StrictApplication(var t1, var t2, var source) ->
                 new Term.StrictApplication(eliminate(t1), eliminate(t2), source);
             case Term.Constructor(var name, var ts, var missing) ->
-                new Term.Constructor(name, ts.stream().map(this::eliminate).toList(), missing);
+                new Term.Constructor(name, ts.map(this::eliminate), missing);
             case Term.Match(var s, var cases) -> {
                 final var myS = eliminate(s);
-                final var myCases = cases.stream().map(this::eliminateCase).toList();
-                final var myMyCases = groupCases(myCases).stream().map(this::renameCasesInGroup)
-                        .map(group -> foldGroup(group)).toList();
+                final var myCases = cases.map(this::eliminateCase);
+                final var myMyCases = groupCases(myCases).map(this::renameCasesInGroup)
+                        .map(GuardEliminator::foldGroup);
                 yield new Term.Match(myS, myMyCases);
             }
             case Term.IfThenElse(var t1, var t2, var t3) ->
@@ -80,29 +72,25 @@ public final class GuardEliminator {
         return new Term.Case(
                 myCase.name(),
                 myCase.xs(),
-                myCase.guards().stream().map(inner::eliminate).toList(),
+                myCase.guards().map(inner::eliminate),
                 inner.eliminate(myCase.t()));
     }
 
-    private GuardEliminator bind(final List<String> xs) {
-        final var myBanlist = new LinkedHashSet<>(banlist);
-        myBanlist.addAll(xs);
-        return new GuardEliminator(myBanlist);
+    private GuardEliminator bind(final io.vavr.collection.Vector<String> xs) {
+        return new GuardEliminator(banlist.addAll(xs));
     }
 
     // Groups the cases by constructor name, preserving the relative order of both the groups & the
     // order of cases within each group.
-    private static List<List<Term.Case>> groupCases(final List<Term.Case> cases) {
-        final var groups = new LinkedHashMap<String, List<Term.Case>>();
-        for (final var myCase : cases) {
-            groups.computeIfAbsent(myCase.name(), _ -> new ArrayList<>()).add(myCase);
-        }
-        for (final var group : groups.values()) {
-            final var representative = group.getFirst();
-            final var branches = group.subList(0, group.size() - 1);
-            final var fallback = group.getLast();
+    private static io.vavr.collection.Vector<io.vavr.collection.Vector<Term.Case>> groupCases(
+            final io.vavr.collection.Vector<Term.Case> cases) {
+        final var groups = cases.groupBy(Term.Case::name).values().toVector();
+        for (final var group : groups) {
+            final var representative = group.head();
+            final var branches = group.init();
+            final var fallback = group.last();
             final var name = representative.name();
-            if (branches.stream().anyMatch(myCase -> myCase.guards().isEmpty())) {
+            if (branches.exists(myCase -> myCase.guards().isEmpty())) {
                 throw new IllegalStateException(
                         String.format("Unreachable case(s) in the group `%s`", name));
             }
@@ -111,63 +99,57 @@ public final class GuardEliminator {
                         String.format("No fallback case in the group `%s`", name));
             }
         }
-        return List.copyOf(groups.values());
+        return groups;
     }
 
     // Unifies all the variable names in the provided case patterns; the fresh variable names will
     // constitute the new pattern.
-    private List<Term.Case> renameCasesInGroup(final List<Term.Case> group) {
+    private io.vavr.collection.Vector<Term.Case> renameCasesInGroup(
+            final io.vavr.collection.Vector<Term.Case> group) {
         if (group.isEmpty()) {
             throw new IllegalStateException("Case group must be non-empty");
         }
         if (group.size() == 1) {
             return group;
         }
-        final var representative = group.getFirst();
-        final var ys = Term.freshNames(representative.xs().size(), banlist);
-        final var myBanlist = new LinkedHashSet<>(banlist);
-        myBanlist.addAll(ys);
-        return group.stream().map(
+        final var representative = group.head();
+        final var ys = Term.freshNames(representative.xs().size(), banlist::contains);
+        final var myBanlist = banlist.addAll(ys);
+        return group.map(
                 myCase -> new Term.Case(
                         myCase.name(),
                         ys,
-                        myCase.guards().stream()
-                                .map(new Renamer(myCase.xs(), ys, myBanlist)::rename).toList(),
-                        new Renamer(myCase.xs(), ys, myBanlist).rename(myCase.t())))
-                .toList();
+                        myCase.guards().map(new Renamer(myCase.xs(), ys, myBanlist)::rename),
+                        new Renamer(myCase.xs(), ys, myBanlist).rename(myCase.t())));
     }
 
     // Once the pattern variables in the group are renamed, fold the group into a single case with
     // an if-then-else body.
-    private static Term.Case foldGroup(final List<Term.Case> group) {
+    private static Term.Case foldGroup(final io.vavr.collection.Vector<Term.Case> group) {
         if (group.isEmpty()) {
             throw new IllegalStateException("Case group must be non-empty");
         }
-        final var branches = group.subList(0, group.size() - 1);
-        final var fallback = group.getLast();
+        final var branches = group.init();
+        final var fallback = group.last();
         final var name = fallback.name();
         final var parameters = fallback.xs();
         if (!fallback.guards().isEmpty()) { // checked in `groupCases`
             throw new IllegalStateException("Fallback case must have no guards");
         }
-        Term body = fallback.t();
-        for (final var myCase : branches.reversed()) {
-            final var condition = foldGuards(myCase.guards());
-            final var consequent = myCase.t();
-            body = new Term.IfThenElse(condition, consequent, body);
-        }
-        return new Term.Case(name, parameters, List.of(), body);
+        final var body = branches.foldRight(
+                fallback.t(),
+                (myCase, rest) -> new Term.IfThenElse(
+                        foldGuards(myCase.guards()),
+                        myCase.t(),
+                        rest));
+        return new Term.Case(name, parameters, io.vavr.collection.Vector.empty(), body);
     }
 
-    private static Term foldGuards(final List<Term> guards) {
+    private static Term foldGuards(final io.vavr.collection.Vector<Term> guards) {
         if (guards.isEmpty()) { // checked in `groupCases`
             throw new IllegalStateException("Guard list must be non-empty");
         }
-        Term condition = guards.getLast();
         // Using Haskell's `infixr 3` association.
-        for (final var guard : guards.subList(0, guards.size() - 1).reversed()) {
-            condition = new Term.And(guard, condition);
-        }
-        return condition;
+        return guards.reduceRight(Term.And::new);
     }
 }

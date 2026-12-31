@@ -3,21 +3,16 @@ package com.mycompany.app.passes;
 import com.mycompany.app.Primitives;
 import com.mycompany.app.Program;
 import com.mycompany.app.Term;
-import java.util.ArrayList;
-import java.util.LinkedHashMap;
-import java.util.LinkedHashSet;
-import java.util.List;
-import java.util.Set;
 import java.util.function.Function;
 
 public final class OperatorSaturator {
-    private final Set<String> banlist;
+    private final io.vavr.collection.Set<String> banlist;
 
     public OperatorSaturator() {
-        this(new LinkedHashSet<>());
+        this(io.vavr.collection.HashSet.empty());
     }
 
-    private OperatorSaturator(final Set<String> banlist) {
+    private OperatorSaturator(final io.vavr.collection.Set<String> banlist) {
         this.banlist = banlist;
     }
 
@@ -38,12 +33,8 @@ public final class OperatorSaturator {
     // We doe not throw any errors on over-saturation.
     public Program saturate(final Program program) {
         return switch (program) {
-            case Program(var main, var definitions) -> {
-                final var myMain = saturate(main);
-                final var myDefinitions = new LinkedHashMap<String, Term>();
-                definitions.forEach((name, t) -> myDefinitions.put(name, saturate(t)));
-                yield new Program(myMain, myDefinitions);
-            }
+            case Program(var main, var definitions) ->
+                new Program(saturate(main), definitions.mapValues(this::saturate));
         };
     }
 
@@ -53,12 +44,13 @@ public final class OperatorSaturator {
                 new Term.StrictApplication(saturate(t1), saturate(t2), source);
             case Term.Application _ -> {
                 // We could use `Term.nonStrictSpine` here, but it would not be much simpler.
-                final var arguments = new ArrayList<Term>();
+                var arguments = io.vavr.collection.Vector.<Term>empty();
                 Term head = term;
                 while (head instanceof Term.Application(var rator, var rand)) {
-                    arguments.add(0, saturate(rand));
+                    arguments = arguments.prepend(saturate(rand));
                     head = rator;
                 }
+                final int supplied = arguments.size();
                 final int applied;
                 Term result;
                 switch (head) {
@@ -66,22 +58,22 @@ public final class OperatorSaturator {
                         if (!provided.isEmpty()) {
                             throw new IllegalStateException("Constructor arguments must be empty");
                         }
-                        applied = Math.min(arguments.size(), missing);
+                        applied = Math.min(supplied, missing);
                         result = wrap(
                                 ts -> new Term.Constructor(name, ts, 0),
-                                arguments.subList(0, applied),
+                                arguments.take(applied),
                                 missing - applied);
                     }
-                    case Term.Operator(var op) when arguments.size() >= op.arity() -> {
+                    case Term.Operator(var op) when supplied >= op.arity() -> {
                         applied = op.arity();
-                        result = apply(op, arguments.subList(0, applied));
+                        result = apply(op, arguments.take(applied));
                     }
                     default -> {
                         applied = 0;
                         result = saturate(head);
                     }
                 }
-                final var leftover = arguments.subList(applied, arguments.size());
+                final var leftover = arguments.drop(applied);
                 for (final var argument : leftover) {
                     result = new Term.Application(result, argument);
                 }
@@ -91,16 +83,21 @@ public final class OperatorSaturator {
                 if (!provided.isEmpty()) {
                     throw new IllegalStateException("Constructor arguments must be empty");
                 }
-                yield wrap(ts -> new Term.Constructor(name, ts, 0), List.of(), missing);
+                yield wrap(
+                        ts -> new Term.Constructor(name, ts, 0),
+                        io.vavr.collection.Vector.empty(),
+                        missing);
             }
-            case Term.Operator(var op) -> wrap(ts -> apply(op, ts), List.of(), op.arity());
-            case Term.Lambda(var x, var t) -> new Term.Lambda(x, bind(List.of(x)).saturate(t));
+            case Term.Operator(var op) ->
+                wrap(ts -> apply(op, ts), io.vavr.collection.Vector.empty(), op.arity());
+            case Term.Lambda(var x, var t) ->
+                new Term.Lambda(x, bind(io.vavr.collection.Vector.of(x)).saturate(t));
             case Term.Let(var x, var e, var t) ->
-                new Term.Let(x, saturate(e), bind(List.of(x)).saturate(t));
+                new Term.Let(x, saturate(e), bind(io.vavr.collection.Vector.of(x)).saturate(t));
             case Term.Destructure(var name, var xs, var e, var t) ->
                 new Term.Destructure(name, xs, saturate(e), bind(xs).saturate(t));
             case Term.Match(var s, var cases) ->
-                new Term.Match(saturate(s), cases.stream().map(this::saturateCase).toList());
+                new Term.Match(saturate(s), cases.map(this::saturateCase));
             case Term.IfThenElse(var t1, var t2, var t3) ->
                 new Term.IfThenElse(saturate(t1), saturate(t2), saturate(t3));
             case Term.Select(var name, var index, var t) ->
@@ -127,35 +124,28 @@ public final class OperatorSaturator {
         return new Term.Case(
                 myCase.name(),
                 myCase.xs(),
-                List.of(),
+                io.vavr.collection.Vector.empty(),
                 bind(myCase.xs()).saturate(myCase.t()));
     }
 
-    private OperatorSaturator bind(final List<String> xs) {
-        final var myBanlist = new LinkedHashSet<>(banlist);
-        myBanlist.addAll(xs);
-        return new OperatorSaturator(myBanlist);
+    private OperatorSaturator bind(final io.vavr.collection.Vector<String> xs) {
+        return new OperatorSaturator(banlist.addAll(xs));
     }
 
     // Submits exactly `provided.size() + remaining` arguments to `build`, wrapping lambdas for
     // `remaining` arguments.
     private Term wrap(
-            final Function<List<Term>, Term> build,
-            final List<Term> provided,
+            final Function<io.vavr.collection.Vector<Term>, Term> build,
+            final io.vavr.collection.Vector<Term> provided,
             final int remaining) {
-        final var parameters = Term.freshNames(remaining, banlist);
-        final var arguments = new ArrayList<Term>(provided);
-        for (final var x : parameters) {
-            arguments.add(new Term.Variable(x));
-        }
-        Term result = build.apply(arguments);
-        for (final var x : parameters.reversed()) {
-            result = new Term.Lambda(x, result);
-        }
-        return result;
+        final var parameters = Term.freshNames(remaining, banlist::contains);
+        final var arguments = provided.appendAll(parameters.map(Term.Variable::new));
+        return parameters.foldRight(build.apply(arguments), Term.Lambda::new);
     }
 
-    private static Term apply(final Primitives.Operator op, final List<Term> ts) {
+    private static Term apply(
+            final Primitives.Operator op,
+            final io.vavr.collection.Vector<Term> ts) {
         return switch (op) {
             case Primitives.Apply _ -> new Term.Application(ts.get(0), ts.get(1));
             case Primitives.StrictApply _ -> new Term.StrictApplication(
