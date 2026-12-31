@@ -2856,7 +2856,8 @@ public final class Motor {
     }
 
     private static <T> T typeError(final String op, final Agent... arguments) {
-        final var message = Arrays.stream(arguments).map(Motor::describe)
+        final var message = Arrays.stream(arguments)
+                .map(Motor::describe)
                 .collect(Collectors.joining(", "));
         return panic("Type error: %s: %s", op, message);
     }

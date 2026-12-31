@@ -122,10 +122,12 @@ public final class Compiler {
                 yield captures;
             }
             case Term.CaseOf(var s, var alternatives) -> {
-                final var names = alternatives.toJavaStream().map(Term.Alternative::name)
+                final var names = alternatives.toJavaStream()
+                        .map(Term.Alternative::name)
                         .toArray(String[]::new);
                 final var arities = alternatives.toJavaStream()
-                        .mapToInt(alternative -> alternative.xs().size()).toArray();
+                        .mapToInt(alternative -> alternative.xs().size())
+                        .toArray();
                 final var results = new Consumer[alternatives.size()];
                 final var branches = new ArrayList<TermInterface>();
                 // `parameters.get(i).get(j)` holds the usages of the `j`th pattern variable of the

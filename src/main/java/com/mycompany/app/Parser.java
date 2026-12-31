@@ -583,7 +583,9 @@ public final class Parser {
                 checkArity(myCase, name, parameters.size());
                 final var terms = myCase.term();
                 xs.forEach(this::push);
-                final var guards = terms.subList(0, terms.size() - 1).stream().map(this::visit)
+                final var guards = terms.subList(0, terms.size() - 1)
+                        .stream()
+                        .map(this::visit)
                         .collect(io.vavr.collection.Vector.collector());
                 final var t = visit(terms.getLast());
                 xs.forEach(this::pop);

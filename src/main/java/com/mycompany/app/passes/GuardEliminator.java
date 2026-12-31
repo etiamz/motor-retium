@@ -45,7 +45,8 @@ public final class GuardEliminator {
                     eliminate(s),
                     alternatives.map(this::eliminateAlternative)
                             .transform(GuardEliminator::groupAlternatives)
-                            .map(this::renameAlternativesInGroup).map(GuardEliminator::foldGroup));
+                            .map(this::renameAlternativesInGroup)
+                            .map(GuardEliminator::foldGroup));
             case Term.IfThenElse(var t1, var t2, var t3) ->
                 new Term.IfThenElse(eliminate(t1), eliminate(t2), eliminate(t3));
             case Term.Select(var name, var index, var t) ->
