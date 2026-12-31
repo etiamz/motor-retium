@@ -177,23 +177,20 @@ take n xs =
             Cons x xs -> Cons x (take (n - 1) xs)
 
 init :: List a -> List a
-init xs =
-    let Cons x rest = xs
-     in case rest of
-            Nil -> Nil
-            Cons _ _ -> Cons x (init rest)
+init = \(Cons x rest) ->
+    case rest of
+        Nil -> Nil
+        Cons _ _ -> Cons x (init rest)
 
 tail :: List a -> List a
-tail xs =
-    let Cons _ rest = xs
-     in rest
+tail =
+    \(Cons _ rest) -> rest
 
 last :: List a -> a
-last xs =
-    let Cons x rest = xs
-     in case rest of
-            Nil -> x
-            Cons _ _ -> last rest
+last = \(Cons x rest) ->
+    case rest of
+        Nil -> x
+        Cons _ _ -> last rest
 
 null :: List a -> Bool
 null xs =

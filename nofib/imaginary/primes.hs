@@ -24,9 +24,8 @@ prime n =
     index (map head (iterate theFilter (enumFromTo 2 (n * n)))) n
 
 theFilter :: List Word64 -> List Word64
-theFilter xs =
-    let Cons n ns = xs
-     in filter (isdivs n) ns
+theFilter =
+    \(Cons n ns) -> filter (isdivs n) ns
 
 isdivs :: Word64 -> Word64 -> Bool
 isdivs n x =
@@ -48,9 +47,8 @@ map f xs =
     case xs of Nil -> Nil; Cons x xs -> Cons (f x) (map f xs)
 
 head :: List a -> a
-head xs =
-    let Cons x _ = xs
-     in x
+head =
+    \(Cons x _) -> x
 
 index :: List a -> Word64 -> a
 index xs n =

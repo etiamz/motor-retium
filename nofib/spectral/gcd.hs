@@ -29,7 +29,7 @@ maxGcdE d =
          in let ns = enumFromTo n (n + d)
              in let ms = enumFromTo m (m + d)
                  in let pairs = concatMap (\x -> concatMap (\y -> Cons (Pair x y) Nil) ms) ns
-                     in let tripls = map (\xy -> let Pair x y = xy in Triple x y (gcdE x y)) pairs
+                     in let tripls = map (\(Pair x y) -> Triple x y (gcdE x y)) pairs
                          in let rs = map (\xyg -> let Triple _ _ guv = xyg in let Triple g u v = guv in abs (g + u + v)) tripls
                              in max' rs
 

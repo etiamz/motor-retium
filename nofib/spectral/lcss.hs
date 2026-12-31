@@ -130,9 +130,8 @@ enumFromThenTo n n' m =
             else Cons n (enumFromThenTo n' (n' + step) m)
 
 snd :: Pair a b -> b
-snd p =
-    let Pair _ y = p
-     in y
+snd =
+    \(Pair _ y) -> y
 
 id :: a -> a
 id x =

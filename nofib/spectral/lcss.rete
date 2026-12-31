@@ -134,9 +134,8 @@ enumFromThenTo n n' m =
     then Nil
     else Cons n (enumFromThenTo n' (n' + step) m);
 
-snd p =
-    let Pair _ y = p in
-    y;
+snd =
+    \(Pair _ y) -> y;
 
 id x =
     x;

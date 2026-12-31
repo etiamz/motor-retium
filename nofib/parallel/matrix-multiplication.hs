@@ -67,14 +67,12 @@ map f xs =
     case xs of Nil -> Nil; Cons x xs -> Cons (f x) (map f xs)
 
 head :: List a -> a
-head xs =
-    let Cons x _ = xs
-     in x
+head =
+    \(Cons x _) -> x
 
 tail :: List a -> List a
-tail xs =
-    let Cons _ rest = xs
-     in rest
+tail =
+    \(Cons _ rest) -> rest
 
 replicate :: Int64 -> a -> List a
 replicate n x =
