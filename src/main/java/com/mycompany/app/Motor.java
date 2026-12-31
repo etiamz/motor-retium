@@ -12,13 +12,14 @@ import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Map;
+import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ForkJoinPool;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.concurrent.atomic.LongAdder;
 import java.util.stream.Collectors;
 
-public final class Motor {
+public final class Motor implements AutoCloseable {
     // Print the total interaction count if statistics are enabled.
     private static final boolean STATS = Boolean.getBoolean("motor.stats");
 
@@ -27,56 +28,42 @@ public final class Motor {
     // Same for producers.
     private static final Producer[] NO_PRODUCERS = new Producer[0];
 
-    private static ForkJoinPool POOL;
-    private static Map<String, Template> BOOK;
-    private static LongAdder NINTERACTIONS;
+    private final ForkJoinPool POOL;
+    private final Map<String, Template> BOOK;
+    private final LongAdder NINTERACTIONS;
 
-    public static boolean statsEnabled() {
-        return STATS;
+    public Motor(final Map<String, Template> book) {
+        POOL = new ForkJoinPool();
+        BOOK = book;
+        NINTERACTIONS = STATS ? new LongAdder() : null;
     }
 
-    public static long ninteractions() {
-        if (!STATS) {
-            throw new IllegalStateException(
-                    "Statistics are disabled: `-Dmotor.stats=true` is not set");
-        }
-        return NINTERACTIONS.sum();
+    @Override
+    public void close() {
+        POOL.close();
     }
 
-    private static void countInteraction() {
+    public record Result(String output, Optional<Long> interactions) {
+    }
+
+    private void countInteraction() {
         if (STATS) {
             NINTERACTIONS.increment();
         }
     }
 
-    private Motor() {
-    }
-
-    public static void initialize(final Map<String, Template> book) {
-        if (BOOK != null) {
-            throw new IllegalStateException("The machine is already initialized");
-        }
-        POOL = new ForkJoinPool();
-        BOOK = book;
-        if (STATS) {
-            NINTERACTIONS = new LongAdder();
-        }
-    }
-
-    public static String whnf(final Consumer root) {
-        if (BOOK == null) {
-            throw new IllegalStateException("The machine is not initialized");
-        }
+    public Result whnf(final Consumer root) {
         final Agent result = whnfAsync(root).join();
-        return switch (result) {
+        final String output = switch (result) {
             case AString s -> s.data.toString();
             default -> panic(
                     "Expected a string program value, got %s; use the `$show` intrinsic for display",
                     describe(result));
         };
+        return new Result(output, Optional.ofNullable(NINTERACTIONS).map(LongAdder::sum));
     }
 
-    private static CompletableFuture<Agent> whnfAsync(final Consumer root) {
+    private CompletableFuture<Agent> whnfAsync(final Consumer root) {
         final var machine = new Machine(root);
         POOL.execute(machine);
         return machine.result;
@@ -88,7 +75,7 @@ public final class Motor {
     private static final byte AWAIT = 3; // suspend if the top future is still pending
     private static final byte DUPLICATE = 4; // interact under this worker's duplicator claim
 
-    private static final class Machine implements Runnable {
+    private final class Machine implements Runnable {
         private final Consumer root;
         private final CompletableFuture<Agent> result;
         private final ArrayList<Byte> code;
@@ -269,10 +256,10 @@ public final class Motor {
             }
         }
 
-        private static void interact(final Consumer demand) {
+        private void interact(final Consumer demand) {
             final Agent agent = demand.chase();
             switch (agent.kind) {
-                case K_REFERENCE -> ((AReference) agent).interact(demand);
+                case K_REFERENCE -> ((AReference) agent).interact(demand, BOOK);
                 case K_EXPANSION -> ((AExpansion) agent).interact(demand);
                 case K_STRICT_OP1 -> ((AStrictOp1) agent).interact();
                 case K_STRICT_OP2 -> ((AStrictOp2) agent).interact();
@@ -379,8 +366,8 @@ public final class Motor {
             this.a = new Producer(this);
         }
 
-        private void interact(final Consumer p) {
-            final Template body = BOOK.get(name);
+        private void interact(final Consumer p, final Map<String, Template> book) {
+            final Template body = book.get(name);
             if (body == null) {
                 crash("Cannot resolve a reference to `%s`", name);
             }

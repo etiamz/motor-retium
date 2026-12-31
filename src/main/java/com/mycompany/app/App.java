@@ -1,5 +1,6 @@
 package com.mycompany.app;
 
+import com.mycompany.app.Compiler.Compilation;
 import com.mycompany.app.passes.GuardEliminator;
 import com.mycompany.app.passes.OperatorSaturator;
 import com.mycompany.app.passes.StrictnessAnalyzer;
@@ -18,14 +19,19 @@ public final class App {
                             new OperatorSaturator().saturate(
                                     new GuardEliminator()
                                             .eliminate(Parser.parse("<stdin>", source)))));
-            Motor.initialize(compilation.book());
-            final var root = new Port.Consumer(null);
-            compilation.main().materialize(root, new Port.Producer[0]);
-            final String output = Motor.whnf(root);
-            System.out.println(output);
-            if (Motor.statsEnabled()) {
-                System.err.printf("Interactions: %d\n", Motor.ninteractions());
+            switch (compilation) {
+                case Compilation(var main, var book) -> {
+                    try (final var motor = new Motor(book)) {
+                        final var root = new Port.Consumer(null);
+                        main.materialize(root, new Port.Producer[0]);
+                        final var result = motor.whnf(root);
+                        System.out.println(result.output());
+                        result.interactions()
+                                .ifPresent(n -> System.err.printf("Interactions: %d\n", n));
+                    }
+                }
             }
+
         } catch (final SyntaxError e) {
             System.err.println(e.getMessage());
             System.exit(1);
