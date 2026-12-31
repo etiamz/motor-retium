@@ -1423,6 +1423,25 @@ main =
     };
 ```
 
+We may also use a constructor  pattern as any lambda parameter. Below, `first`  binds `x` to `"A"` &
+skips the second field, making `main` returne `"Abrrr"`:
+
+```
+data Pair a = Pair a a;
+
+first =
+    \(Pair x _) -> x ++ "brrr";
+
+main =
+    first (Pair "A" "B");
+```
+
+Here,  `\(Pair x _) -> x ++ "brrr"` abbreviates `\p -> case p of { Pair x _ -> x ++ "brrr" }`,  same
+as in Haskell 2010. As a result, the value passed to the pattern immediately evaluates, no matter if
+the bindings are actually demanded by the body.
+
+Same restrictions as in case-of pattern matching apply to constructor patterns in lambdas.
+
 #### Syntactic Restrictions
 
 The parser rejects each of the following programs.

@@ -472,8 +472,15 @@ public final class Parser {
 
         @Override
         public Term visitLambdaTerm(final MotorParser.LambdaTermContext ctx) {
-            final var parameters = ctx.SYMBOL();
-            final var parameterNames = bindingNames(ctx, parameters);
+            final var parameters = ctx.lambdaParameter();
+            final var symbols = new ArrayList<TerminalNode>();
+            for (final var p : parameters) {
+                if (p.CONSTRUCTOR() != null) {
+                    checkArity(p, p.CONSTRUCTOR().getText(), p.SYMBOL().size());
+                }
+                symbols.addAll(p.SYMBOL());
+            }
+            final var parameterNames = bindingNames(ctx, symbols);
             final var seen = new LinkedHashSet<String>();
             for (final var x : parameterNames) {
                 if (!seen.add(x)) {
@@ -487,8 +494,26 @@ public final class Parser {
             parameterNames.forEach(this::push);
             Term result = visit(ctx.term());
             parameterNames.forEach(this::pop);
-            for (final var x : parameterNames.reversed()) {
-                result = new Term.Lambda(x, result);
+            int end = parameterNames.size();
+            for (final var p : parameters.reversed()) {
+                final int start = end - p.SYMBOL().size();
+                final var xs = parameterNames.subList(start, end);
+                end = start;
+                if (p.CONSTRUCTOR() == null) {
+                    result = new Term.Lambda(xs.getFirst(), result);
+                } else {
+                    final var v = Term.freshen("v", result.freeVariables()::contains);
+                    final var alternative = new Term.Alternative(
+                            p.CONSTRUCTOR().getText(),
+                            io.vavr.collection.Vector.ofAll(xs),
+                            io.vavr.collection.Vector.empty(),
+                            result);
+                    result = new Term.Lambda(
+                            v,
+                            new Term.CaseOf(
+                                    new Term.Variable(v),
+                                    io.vavr.collection.Vector.of(alternative)));
+                }
             }
             return result;
         }

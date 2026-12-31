@@ -51,12 +51,18 @@ term
     | '..=' term # inclusiveRangeToTerm
     | '..' # rangeFullTerm
     | <assoc=right> term op=('$' | '$!') term # applyOpTerm
-    | '\\' SYMBOL+ '->' term # lambdaTerm
+    | '\\' lambdaParameter+ '->' term # lambdaTerm
     | 'let' definition 'in' term # letTerm
     | 'let' CONSTRUCTOR SYMBOL* '=' term 'in' term # caseLetTerm
     | 'if' term 'then' term 'else' term # ifThenElseTerm
     | 'case' term 'of' '{' case (';' case)* '}' # caseTerm
     | application # applicationTerm
+    ;
+
+lambdaParameter
+    : SYMBOL
+    | CONSTRUCTOR
+    | '(' CONSTRUCTOR SYMBOL* ')'
     ;
 
 case

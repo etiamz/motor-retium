@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## unreleased
 
+### Added
+
+ - Allow constructor patterns in lambda  parameters, as in `\(Pair x _) -> x`. Same  restrictions as
+   in ordinary pattern matching apply.
+
 ## 0.5.0 - 2026-12-26
 
 ### Added

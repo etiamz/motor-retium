@@ -89,6 +89,26 @@ _TESTS: list[tuple[str, str]] = [
         "main = (\\x -> x) x;",
         "<stdin>:1:18: Variable not in scope: `x`",
     ),
+    (
+        'data P a = P a a; main = (\\(P x x) -> x) (P "A" "B");',
+        "<stdin>:1:27: Found a duplicate parameter in the lambda function: `x`",
+    ),
+    (
+        'data P a = P a a; main = (\\(P x _) x -> x) (P "A" "B") "C";',
+        "<stdin>:1:27: Found a duplicate parameter in the lambda function: `x`",
+    ),
+    (
+        'data P a = P a a; main = (\\(P x) -> x) (P "A" "B");',
+        "<stdin>:1:28: Constructor `P` expects 2 argument(s), but got 1",
+    ),
+    (
+        'main = (\\(Box x) -> x) "A";',
+        "<stdin>:1:10: Constructor not declared: `Box`",
+    ),
+    (
+        'data P a = P a a; main = (\\(P x _) -> x) (P "A" "B") ++ x;',
+        "<stdin>:1:57: Variable not in scope: `x`",
+    ),
     # Local bindings & sharing.
     (
         'main = (let x = "A" in x) ++ x;',
