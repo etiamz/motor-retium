@@ -137,8 +137,10 @@ scaling inquiry, matrix multiplication  on GraalVM +  Parallel GC ran 17.24x fas
 than one is a further question for investigation.
 
 As a rule of thumb, `motor-retium` performes best when the workload is (1) maximally parallelizeable
-& (2) written  with intrinsics that would correspond to  multiple interactions if implemented by the
-user, as is the case with `chain-search.rete`.
+& (2) dependent upon intrinsics that would correspond to multiple interactions if implemented by the
+user, as is the case with  `chain-search.rete`. **However**, given that  long-running intrinsics can
+reduce the amount of  parallelisme visible to the interpreter, we recommend that each intrinsic call
+performes some bounded amount of work.
 
 The timings & versions of the JVMs & GHC are in [`nofib/timings-hpc8a.json`].
 
