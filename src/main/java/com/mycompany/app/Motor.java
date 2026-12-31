@@ -28,19 +28,19 @@ public final class Motor implements AutoCloseable {
     // Same for producers.
     private static final Producer[] NO_PRODUCERS = new Producer[0];
 
-    private final ForkJoinPool POOL;
-    private final Map<String, Template> BOOK;
-    private final LongAdder NINTERACTIONS;
+    private final ForkJoinPool pool;
+    private final Map<String, Template> book;
+    private final LongAdder ninteractions;
 
     public Motor(final Map<String, Template> book) {
-        POOL = new ForkJoinPool();
-        BOOK = book;
-        NINTERACTIONS = STATS ? new LongAdder() : null;
+        this.pool = new ForkJoinPool();
+        this.book = book;
+        this.ninteractions = STATS ? new LongAdder() : null;
     }
 
     @Override
     public void close() {
-        POOL.close();
+        pool.close();
     }
 
     public record Result(String output, Optional<Long> interactions) {
@@ -48,7 +48,7 @@ public final class Motor implements AutoCloseable {
 
     private void countInteraction() {
         if (STATS) {
-            NINTERACTIONS.increment();
+            ninteractions.increment();
         }
     }
 
@@ -60,12 +60,12 @@ public final class Motor implements AutoCloseable {
                     "Expected a string program value, got %s; use the `$show` intrinsic for display",
                     describe(result));
         };
-        return new Result(output, Optional.ofNullable(NINTERACTIONS).map(LongAdder::sum));
+        return new Result(output, Optional.ofNullable(ninteractions).map(LongAdder::sum));
     }
 
     private CompletableFuture<Agent> whnfAsync(final Consumer root) {
         final var machine = new Machine(root);
-        POOL.execute(machine);
+        pool.execute(machine);
         return machine.result;
     }
 
@@ -142,7 +142,7 @@ public final class Motor implements AutoCloseable {
                             if (future.isDone()) {
                                 continue;
                             }
-                            future.thenRunAsync(this, POOL);
+                            future.thenRunAsync(this, pool);
                             return;
                         }
                         default -> {
@@ -259,7 +259,7 @@ public final class Motor implements AutoCloseable {
         private void interact(final Consumer demand) {
             final Agent agent = demand.chase();
             switch (agent.kind) {
-                case K_REFERENCE -> ((AReference) agent).interact(demand, BOOK);
+                case K_REFERENCE -> ((AReference) agent).interact(demand, book);
                 case K_EXPANSION -> ((AExpansion) agent).interact(demand);
                 case K_STRICT_OP1 -> ((AStrictOp1) agent).interact();
                 case K_STRICT_OP2 -> ((AStrictOp2) agent).interact();
