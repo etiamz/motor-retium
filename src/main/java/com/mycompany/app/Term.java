@@ -169,44 +169,4 @@ public sealed interface Term {
         }
         return fvSet;
     }
-
-    public default Set<String> references() {
-        return switch (this) {
-            case Reference(var name) -> new LinkedHashSet<>(List.of(name));
-            case Lambda(var _, var t) -> t.references();
-            case Let(var _, var e, var t) -> unionReferences(e, t);
-            case Destructure(var _, var _, var e, var t) -> unionReferences(e, t);
-            case Application(var t1, var t2) -> unionReferences(t1, t2);
-            case StrictApplication(var t1, var t2, var _) -> unionReferences(t1, t2);
-            case Constructor(var _, var ts, var _) -> unionReferences(ts.toArray(Term[]::new));
-            case IfThenElse(var t1, var t2, var t3) -> unionReferences(t1, t2, t3);
-            case Match(var s, var cases) -> {
-                final var refs = s.references();
-                for (final var myCase : cases) {
-                    myCase.guards.forEach(guard -> refs.addAll(guard.references()));
-                    refs.addAll(myCase.t.references());
-                }
-                yield refs;
-            }
-            case Select(var _, var _, var t) -> t.references();
-            case Not(var t) -> t.references();
-            case And(var t1, var t2) -> unionReferences(t1, t2);
-            case Or(var t1, var t2) -> unionReferences(t1, t2);
-            case Range(var t1, var t2, var _) ->
-                unionReferences(Stream.concat(t1.stream(), t2.stream()).toArray(Term[]::new));
-            case StrictOp1(var _, var t) -> t.references();
-            case StrictOp2(var t1, var _, var t2) -> unionReferences(t1, t2);
-            case StrictOp3(var _, var t1, var t2, var t3) -> unionReferences(t1, t2, t3);
-            case Operator _,Variable _,BooleanLiteral _,IntegerLiteral _,BigIntegerLiteral _,StringLiteral _ ->
-                new LinkedHashSet<>();
-        };
-    }
-
-    private static Set<String> unionReferences(final Term... terms) {
-        final var refs = new LinkedHashSet<String>();
-        for (final var t : terms) {
-            refs.addAll(t.references());
-        }
-        return refs;
-    }
 }
